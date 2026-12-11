@@ -198,8 +198,8 @@ import { execFileSync, spawn as nodeSpawn } from "child_process";
 function isReviewScope(value) {
   return typeof value === "string" && REVIEW_SCOPES.includes(value);
 }
-function xaiApiKey(env4) {
-  return env4.XAI_API_KEY?.trim() || void 0;
+function xaiApiKey(env3) {
+  return env3.XAI_API_KEY?.trim() || void 0;
 }
 function registerBackend(backend) {
   registry.set(backend.name, backend);
@@ -214,9 +214,9 @@ function getBackend(name) {
   }
   return backend;
 }
-function isInPath(name, env4) {
+function isInPath(name, env3) {
   try {
-    execFileSync("which", [name], { stdio: "pipe", ...env4 ? { env: env4 } : {} });
+    execFileSync("which", [name], { stdio: "pipe", ...env3 ? { env: env3 } : {} });
     return true;
   } catch {
     return false;
@@ -2363,31 +2363,31 @@ function parseTimeout(raw) {
   if (problem) throw new Error(`${problem} (got "${raw}")`);
   return seconds;
 }
-function resolveConfig(cliOpts, env4 = process.env, repoRoot, xdgConfigHome) {
+function resolveConfig(cliOpts, env3 = process.env, repoRoot, xdgConfigHome) {
   const cfg = loadConfig(repoRoot, xdgConfigHome);
-  const backend = cliOpts.to ?? env4.PHONE_A_FRIEND_BACKEND ?? cfg.defaults.backend;
+  const backend = cliOpts.to ?? env3.PHONE_A_FRIEND_BACKEND ?? cfg.defaults.backend;
   const sandboxFromCli = cliOpts.sandbox !== void 0;
-  const resolvedSandbox = cliOpts.sandbox ?? env4.PHONE_A_FRIEND_SANDBOX ?? cfg.defaults.sandbox;
+  const resolvedSandbox = cliOpts.sandbox ?? env3.PHONE_A_FRIEND_SANDBOX ?? cfg.defaults.sandbox;
   const sandbox = backend === "antigravity" && !sandboxFromCli ? "read-only" : resolvedSandbox;
-  const timeoutRaw = cliOpts.timeout ?? env4.PHONE_A_FRIEND_TIMEOUT ?? String(cfg.defaults.timeout);
+  const timeoutRaw = cliOpts.timeout ?? env3.PHONE_A_FRIEND_TIMEOUT ?? String(cfg.defaults.timeout);
   const timeout = parseTimeout(timeoutRaw);
-  const includeDiffRaw = cliOpts.includeDiff ?? env4.PHONE_A_FRIEND_INCLUDE_DIFF;
+  const includeDiffRaw = cliOpts.includeDiff ?? env3.PHONE_A_FRIEND_INCLUDE_DIFF;
   const includeDiff = includeDiffRaw !== void 0 ? includeDiffRaw === "true" || includeDiffRaw === "1" : cfg.defaults.include_diff;
   const streamRaw = cliOpts.stream;
   const stream = streamRaw !== void 0 ? streamRaw === "true" || streamRaw === "1" : cfg.defaults.stream ?? true;
   const model = cliOpts.model ?? cfg.backends?.[backend]?.model ?? cfg[backend]?.model ?? void 0;
-  const reviewBase = cliOpts.base ?? env4.PHONE_A_FRIEND_REVIEW_BASE ?? cfg.defaults.review_base ?? void 0;
+  const reviewBase = cliOpts.base ?? env3.PHONE_A_FRIEND_REVIEW_BASE ?? cfg.defaults.review_base ?? void 0;
   const opencodeProvider = cfg.backends?.opencode?.provider ?? "ollama";
   const opencodePure = cfg.backends?.opencode?.pure ?? false;
   const opencodeStandalone = cfg.backends?.opencode?.standalone ?? false;
-  const peerMessagingRaw = cliOpts.peerMessaging ?? env4.PHONE_A_FRIEND_CLAUDE_PEER_MESSAGING ?? cfg.backends?.claude?.peer_messaging ?? "native";
+  const peerMessagingRaw = cliOpts.peerMessaging ?? env3.PHONE_A_FRIEND_CLAUDE_PEER_MESSAGING ?? cfg.backends?.claude?.peer_messaging ?? "native";
   if (!CLAUDE_PEER_MESSAGING_MODES.includes(peerMessagingRaw)) {
     throw new Error(
       `Invalid Claude peer messaging mode: ${String(peerMessagingRaw)}. Allowed values: ${CLAUDE_PEER_MESSAGING_MODES.join(", ")}`
     );
   }
   const claudePeerMessaging = peerMessagingRaw;
-  const taskHistoryRaw = cliOpts.taskHistory ?? env4.PHONE_A_FRIEND_TASK_HISTORY ?? cfg.defaults.task_history ?? "results";
+  const taskHistoryRaw = cliOpts.taskHistory ?? env3.PHONE_A_FRIEND_TASK_HISTORY ?? cfg.defaults.task_history ?? "results";
   if (!TASK_HISTORY_MODES.includes(taskHistoryRaw)) {
     throw new Error(
       `Invalid task history mode: ${String(taskHistoryRaw)}. Allowed values: ${TASK_HISTORY_MODES.join(", ")}`
@@ -2490,8 +2490,8 @@ function safeRealpath(path4) {
     return path4;
   }
 }
-function resolveExecutableCandidates(command, env4 = process.env) {
-  const pathValue = env4.PATH ?? "/usr/bin:/bin";
+function resolveExecutableCandidates(command, env3 = process.env) {
+  const pathValue = env3.PATH ?? "/usr/bin:/bin";
   const seen = /* @__PURE__ */ new Set();
   const out = [];
   for (const dir of pathValue.split(pathDelimiter)) {
@@ -2512,7 +2512,7 @@ function parseVersionOutput(stdout, stderr) {
   return null;
 }
 function probeVersion(path4, deps = {}) {
-  const { execFileFn, timeoutMs, env: env4 } = defaultDeps(deps);
+  const { execFileFn, timeoutMs, env: env3 } = defaultDeps(deps);
   return new Promise((resolve5) => {
     execFileFn(
       path4,
@@ -2522,7 +2522,7 @@ function probeVersion(path4, deps = {}) {
         killSignal: "SIGKILL",
         maxBuffer: 64 * 1024,
         windowsHide: true,
-        env: env4,
+        env: env3,
         encoding: "utf8"
       },
       (err, stdout, stderr) => {
@@ -3021,23 +3021,23 @@ function isSupportedPiVersion(version) {
   }
   return true;
 }
-function detectPiVersion(env4, opts = {}) {
+function detectPiVersion(env3, opts = {}) {
   const spawnCwd = opts.cwd ?? process.cwd();
-  const absolutePath = (env4.PATH ?? "").split(pathDelimiter3).map((dir) => resolvePath3(spawnCwd, dir || ".")).join(pathDelimiter3);
-  const candidate = resolveExecutableCandidates("pi", { ...env4, PATH: absolutePath })[0];
+  const absolutePath = (env3.PATH ?? "").split(pathDelimiter3).map((dir) => resolvePath3(spawnCwd, dir || ".")).join(pathDelimiter3);
+  const candidate = resolveExecutableCandidates("pi", { ...env3, PATH: absolutePath })[0];
   if (!candidate) return Promise.resolve({ status: "missing" });
   const key = `${candidate.resolvedPath}\0${absolutePath}`;
   const cached = versionCache.get(key);
   if (cached) return cached;
   const probe = probeVersion(candidate.path, {
-    env: env4,
+    env: env3,
     timeoutMs: opts.timeoutMs ?? PI_VERSION_PROBE_TIMEOUT_MS
   }).then((result) => result.version ? { status: "ok", path: candidate.path, version: result.version } : { status: "unreadable", path: candidate.path, reason: result.versionError ?? result.versionStatus }).catch(() => ({ status: "unreadable", path: candidate.path, reason: "probe failed" }));
   versionCache.set(key, probe);
   return probe;
 }
-async function assertSupportedPi(env4, cwd2) {
-  const probe = await detectPiVersion(env4, { cwd: cwd2 });
+async function assertSupportedPi(env3, cwd2) {
+  const probe = await detectPiVersion(env3, { cwd: cwd2 });
   if (probe.status === "missing") {
     throw new PiBackendError(`pi CLI not found in PATH. Install it: ${INSTALL_HINTS.pi}`);
   }
@@ -3052,11 +3052,11 @@ async function assertSupportedPi(env4, cwd2) {
     );
   }
 }
-function isPiHostEnv(env4) {
-  return env4.PI_CODING_AGENT === "true" || env4.PHONE_A_FRIEND_HOST?.toLowerCase() === "pi";
+function isPiHostEnv(env3) {
+  return env3.PI_CODING_AGENT === "true" || env3.PHONE_A_FRIEND_HOST?.toLowerCase() === "pi";
 }
-function assertNotPiHost(env4) {
-  if (!isPiHostEnv(env4)) return;
+function assertNotPiHost(env3) {
+  if (!isPiHostEnv(env3)) return;
   throw new PiBackendError(
     "pi is already the host for this Phone-a-Friend invocation. Choose another friend backend such as antigravity, codex, gemini, claude, ollama, or xai."
   );
@@ -3422,6 +3422,594 @@ var init_pi = __esm({
   }
 });
 
+// node_modules/chalk/source/utilities.js
+function stringReplaceAll(string, substring, postfix) {
+  let index = string.indexOf(substring);
+  if (index === -1) {
+    return string;
+  }
+  const substringLength = substring.length;
+  let endIndex = 0;
+  let returnValue = "";
+  do {
+    returnValue += string.slice(endIndex, index) + substring + postfix;
+    endIndex = index + substringLength;
+    index = string.indexOf(substring, endIndex);
+  } while (index !== -1);
+  returnValue += string.slice(endIndex);
+  return returnValue;
+}
+function stringEncaseCRLFWithFirstIndex(string, prefix, postfix, index) {
+  let endIndex = 0;
+  let returnValue = "";
+  do {
+    const isGotCR = string[index - 1] === "\r";
+    returnValue += string.slice(endIndex, isGotCR ? index - 1 : index) + prefix + (isGotCR ? "\r\n" : "\n") + postfix;
+    endIndex = index + 1;
+    index = string.indexOf("\n", endIndex);
+  } while (index !== -1);
+  returnValue += string.slice(endIndex);
+  return returnValue;
+}
+var init_utilities = __esm({
+  "node_modules/chalk/source/utilities.js"() {
+    "use strict";
+  }
+});
+
+// node_modules/chalk/source/vendor/ansi-styles/index.js
+function assembleStyles() {
+  const codes = /* @__PURE__ */ new Map();
+  for (const [groupName, group] of Object.entries(styles)) {
+    for (const [styleName, style] of Object.entries(group)) {
+      styles[styleName] = {
+        open: `\x1B[${style[0]}m`,
+        close: `\x1B[${style[1]}m`
+      };
+      group[styleName] = styles[styleName];
+      codes.set(Number.parseInt(style[0], 10), style[1]);
+    }
+    Object.defineProperty(styles, groupName, {
+      value: group,
+      enumerable: false
+    });
+  }
+  Object.defineProperty(styles, "codes", {
+    value: codes,
+    enumerable: false
+  });
+  styles.color.close = "\x1B[39m";
+  styles.bgColor.close = "\x1B[49m";
+  styles.underlineColor.close = "\x1B[59m";
+  styles.color.ansi = wrapAnsi16();
+  styles.color.ansi256 = wrapAnsi256();
+  styles.color.ansi16m = wrapAnsi16m();
+  styles.bgColor.ansi = wrapAnsi16(ANSI_BACKGROUND_OFFSET);
+  styles.bgColor.ansi256 = wrapAnsi256(ANSI_BACKGROUND_OFFSET);
+  styles.bgColor.ansi16m = wrapAnsi16m(ANSI_BACKGROUND_OFFSET);
+  styles.underlineColor.ansi = wrapUnderlineAnsi;
+  styles.underlineColor.ansi256 = wrapAnsi256(ANSI_UNDERLINE_OFFSET);
+  styles.underlineColor.ansi16m = wrapAnsi16m(ANSI_UNDERLINE_OFFSET);
+  Object.defineProperties(styles, {
+    rgbToAnsi256: {
+      value(red2, green2, blue2) {
+        if (red2 === green2 && green2 === blue2) {
+          if (red2 < 8) {
+            return 16;
+          }
+          if (red2 > 248) {
+            return 231;
+          }
+          return Math.round((red2 - 8) / 247 * 24) + 232;
+        }
+        return 16 + 36 * Math.round(red2 / 255 * 5) + 6 * Math.round(green2 / 255 * 5) + Math.round(blue2 / 255 * 5);
+      },
+      enumerable: false
+    },
+    hexToRgb: {
+      value(hex) {
+        const matches = /[\da-f]{6}|[\da-f]{3}/i.exec(hex.toString(16));
+        if (!matches) {
+          return [0, 0, 0];
+        }
+        let [colorString] = matches;
+        if (colorString.length === 3) {
+          colorString = [...colorString].map((character) => character + character).join("");
+        }
+        const integer = Number.parseInt(colorString, 16);
+        return [
+          /* eslint-disable no-bitwise -- We need the speed */
+          integer >> 16 & 255,
+          integer >> 8 & 255,
+          integer & 255
+          /* eslint-enable no-bitwise */
+        ];
+      },
+      enumerable: false
+    },
+    hexToAnsi256: {
+      value: (hex) => styles.rgbToAnsi256(...styles.hexToRgb(hex)),
+      enumerable: false
+    },
+    ansi256ToAnsi: {
+      value(code) {
+        if (code < 8) {
+          return 30 + code;
+        }
+        if (code < 16) {
+          return 90 + (code - 8);
+        }
+        let red2;
+        let green2;
+        let blue2;
+        if (code >= 232) {
+          red2 = ((code - 232) * 10 + 8) / 255;
+          green2 = red2;
+          blue2 = red2;
+        } else {
+          code -= 16;
+          const remainder = code % 36;
+          red2 = Math.floor(code / 36) / 5;
+          green2 = Math.floor(remainder / 6) / 5;
+          blue2 = remainder % 6 / 5;
+        }
+        const value = Math.max(red2, green2, blue2) * 2;
+        if (value === 0) {
+          return 30;
+        }
+        let result = 30 + (Math.round(blue2) << 2 | Math.round(green2) << 1 | Math.round(red2));
+        if (value === 2) {
+          result += 60;
+        }
+        return result;
+      },
+      enumerable: false
+    },
+    rgbToAnsi: {
+      value: (red2, green2, blue2) => styles.ansi256ToAnsi(styles.rgbToAnsi256(red2, green2, blue2)),
+      enumerable: false
+    },
+    hexToAnsi: {
+      value: (hex) => styles.ansi256ToAnsi(styles.hexToAnsi256(hex)),
+      enumerable: false
+    }
+  });
+  return styles;
+}
+var ANSI_BACKGROUND_OFFSET, ANSI_UNDERLINE_OFFSET, wrapAnsi16, wrapAnsi256, wrapAnsi16m, wrapUnderlineAnsi, styles, modifierNames, foregroundColorNames, backgroundColorNames, underlineColorNames, colorNames, ansiStyles, ansi_styles_default;
+var init_ansi_styles = __esm({
+  "node_modules/chalk/source/vendor/ansi-styles/index.js"() {
+    "use strict";
+    ANSI_BACKGROUND_OFFSET = 10;
+    ANSI_UNDERLINE_OFFSET = 20;
+    wrapAnsi16 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
+    wrapAnsi256 = (offset = 0) => (code) => `\x1B[${38 + offset};5;${code}m`;
+    wrapAnsi16m = (offset = 0) => (red2, green2, blue2) => `\x1B[${38 + offset};2;${red2};${green2};${blue2}m`;
+    wrapUnderlineAnsi = (code) => `\x1B[58;5;${code < 90 ? code - 30 : code - 90 + 8}m`;
+    styles = {
+      modifier: {
+        reset: [0, 0],
+        // 21 isn't widely supported and 22 does the same thing
+        bold: [1, 22],
+        dim: [2, 22],
+        italic: [3, 23],
+        underline: [4, 24],
+        // Extended underline styles (`SGR 4:x` sub-parameters). Not in upstream `ansi-styles`.
+        underlineDouble: ["4:2", 24],
+        underlineCurly: ["4:3", 24],
+        underlineDotted: ["4:4", 24],
+        underlineDashed: ["4:5", 24],
+        overline: [53, 55],
+        inverse: [7, 27],
+        hidden: [8, 28],
+        strikethrough: [9, 29]
+      },
+      color: {
+        black: [30, 39],
+        red: [31, 39],
+        green: [32, 39],
+        yellow: [33, 39],
+        blue: [34, 39],
+        magenta: [35, 39],
+        cyan: [36, 39],
+        white: [37, 39],
+        // Bright color
+        blackBright: [90, 39],
+        gray: [90, 39],
+        // Alias of `blackBright`
+        grey: [90, 39],
+        // Alias of `blackBright`
+        redBright: [91, 39],
+        greenBright: [92, 39],
+        yellowBright: [93, 39],
+        blueBright: [94, 39],
+        magentaBright: [95, 39],
+        cyanBright: [96, 39],
+        whiteBright: [97, 39]
+      },
+      bgColor: {
+        bgBlack: [40, 49],
+        bgRed: [41, 49],
+        bgGreen: [42, 49],
+        bgYellow: [43, 49],
+        bgBlue: [44, 49],
+        bgMagenta: [45, 49],
+        bgCyan: [46, 49],
+        bgWhite: [47, 49],
+        // Bright color
+        bgBlackBright: [100, 49],
+        bgGray: [100, 49],
+        // Alias of `bgBlackBright`
+        bgGrey: [100, 49],
+        // Alias of `bgBlackBright`
+        bgRedBright: [101, 49],
+        bgGreenBright: [102, 49],
+        bgYellowBright: [103, 49],
+        bgBlueBright: [104, 49],
+        bgMagentaBright: [105, 49],
+        bgCyanBright: [106, 49],
+        bgWhiteBright: [107, 49]
+      },
+      // Underline color (`SGR 58`/`59`). Not in upstream `ansi-styles`.
+      underlineColor: {
+        underlineBlack: ["58;5;0", 59],
+        underlineRed: ["58;5;1", 59],
+        underlineGreen: ["58;5;2", 59],
+        underlineYellow: ["58;5;3", 59],
+        underlineBlue: ["58;5;4", 59],
+        underlineMagenta: ["58;5;5", 59],
+        underlineCyan: ["58;5;6", 59],
+        underlineWhite: ["58;5;7", 59],
+        // Bright color
+        underlineBlackBright: ["58;5;8", 59],
+        underlineGray: ["58;5;8", 59],
+        // Alias of `underlineBlackBright`
+        underlineGrey: ["58;5;8", 59],
+        // Alias of `underlineBlackBright`
+        underlineRedBright: ["58;5;9", 59],
+        underlineGreenBright: ["58;5;10", 59],
+        underlineYellowBright: ["58;5;11", 59],
+        underlineBlueBright: ["58;5;12", 59],
+        underlineMagentaBright: ["58;5;13", 59],
+        underlineCyanBright: ["58;5;14", 59],
+        underlineWhiteBright: ["58;5;15", 59]
+      }
+    };
+    modifierNames = Object.keys(styles.modifier);
+    foregroundColorNames = Object.keys(styles.color);
+    backgroundColorNames = Object.keys(styles.bgColor);
+    underlineColorNames = Object.keys(styles.underlineColor);
+    colorNames = [...foregroundColorNames, ...backgroundColorNames];
+    ansiStyles = assembleStyles();
+    ansi_styles_default = ansiStyles;
+  }
+});
+
+// node_modules/chalk/source/vendor/supports-color/index.js
+import process3 from "process";
+import os from "os";
+import tty from "tty";
+function hasFlag(flag, argv = globalThis.Deno ? globalThis.Deno.args : process3.argv) {
+  const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
+  const position = argv.indexOf(prefix + flag);
+  const terminatorPosition = argv.indexOf("--");
+  return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
+}
+function hasNumericForceColor() {
+  return /^\d+$/.test(env.FORCE_COLOR);
+}
+function envForceColor() {
+  if (!("FORCE_COLOR" in env)) {
+    return;
+  }
+  if (env.FORCE_COLOR === "false") {
+    return 0;
+  }
+  if (env.FORCE_COLOR === "true" || env.FORCE_COLOR.length === 0) {
+    return 1;
+  }
+  if (!hasNumericForceColor()) {
+    return;
+  }
+  return Math.min(Number.parseInt(env.FORCE_COLOR, 10), 3);
+}
+function translateLevel(level) {
+  if (level === 0) {
+    return false;
+  }
+  return {
+    level,
+    hasBasic: true,
+    has256: level >= 2,
+    has16m: level >= 3
+  };
+}
+function _supportsColor(haveStream, { streamIsTTY, sniffFlags = true } = {}) {
+  const noFlagForceColor = envForceColor();
+  if (noFlagForceColor !== void 0) {
+    flagForceColor = noFlagForceColor;
+  }
+  const forceColor = sniffFlags ? flagForceColor : noFlagForceColor;
+  if (forceColor === 0) {
+    return 0;
+  }
+  if (sniffFlags) {
+    if (hasFlag("color=16m") || hasFlag("color=full") || hasFlag("color=truecolor")) {
+      return 3;
+    }
+    if (hasFlag("color=256")) {
+      return 2;
+    }
+  }
+  if (forceColor !== void 0 && hasNumericForceColor()) {
+    return forceColor;
+  }
+  if ("TF_BUILD" in env && "AGENT_NAME" in env) {
+    return 1;
+  }
+  if (haveStream && !streamIsTTY && forceColor === void 0) {
+    return 0;
+  }
+  const min = forceColor || 0;
+  if (env.TERM === "dumb") {
+    return min;
+  }
+  if (process3.platform === "win32") {
+    const osRelease = os.release().split(".");
+    if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
+      return Number(osRelease[2]) >= 14931 ? 3 : 2;
+    }
+    return 1;
+  }
+  if ("CI" in env) {
+    if (["GITHUB_ACTIONS", "GITEA_ACTIONS", "CIRCLECI"].some((key) => key in env)) {
+      return 3;
+    }
+    if (["TRAVIS", "APPVEYOR", "GITLAB_CI", "BUILDKITE", "DRONE"].some((sign) => sign in env) || env.CI_NAME === "codeship") {
+      return 1;
+    }
+    return min;
+  }
+  if ("TEAMCITY_VERSION" in env) {
+    return /^(?:9\.0*[1-9]\d*\.|\d{2,}\.)/.test(env.TEAMCITY_VERSION) ? 1 : 0;
+  }
+  if (env.COLORTERM === "truecolor") {
+    return 3;
+  }
+  if (env.TERM === "xterm-kitty") {
+    return 3;
+  }
+  if (env.TERM === "xterm-ghostty") {
+    return 3;
+  }
+  if (env.TERM === "wezterm") {
+    return 3;
+  }
+  if ("TERM_PROGRAM" in env) {
+    const version = Number.parseInt((env.TERM_PROGRAM_VERSION || "").split(".", 1)[0], 10);
+    switch (env.TERM_PROGRAM) {
+      case "iTerm.app": {
+        return version >= 3 ? 3 : 2;
+      }
+      case "Apple_Terminal": {
+        return 2;
+      }
+    }
+  }
+  if (/-256(?:color)?$/i.test(env.TERM)) {
+    return 2;
+  }
+  if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env.TERM)) {
+    return 1;
+  }
+  if ("COLORTERM" in env) {
+    return 1;
+  }
+  return min;
+}
+function createSupportsColor(stream, options = {}) {
+  const level = _supportsColor(stream, {
+    streamIsTTY: stream && stream.isTTY,
+    ...options
+  });
+  return translateLevel(level);
+}
+var env, flagForceColor, supportsColor, supports_color_default;
+var init_supports_color = __esm({
+  "node_modules/chalk/source/vendor/supports-color/index.js"() {
+    "use strict";
+    ({ env } = process3);
+    if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false") || hasFlag("color=never")) {
+      flagForceColor = 0;
+    } else if (hasFlag("color") || hasFlag("colors") || hasFlag("color=true") || hasFlag("color=always")) {
+      flagForceColor = 1;
+    }
+    supportsColor = {
+      stdout: createSupportsColor({ isTTY: tty.isatty(1) }),
+      stderr: createSupportsColor({ isTTY: tty.isatty(2) })
+    };
+    supports_color_default = supportsColor;
+  }
+});
+
+// node_modules/chalk/source/index.js
+function createChalk(options) {
+  return chalkFactory(options);
+}
+var stdoutColor, stderrColor, GENERATOR, STYLER, IS_EMPTY, LEVEL, styles2, assertValidLevel, levelDescriptor, applyOptions, chalkFactory, createModelConverters, usedModels, proto, createStyler, createBuilder, applyStyle, chalk, chalkStderr, source_default;
+var init_source = __esm({
+  "node_modules/chalk/source/index.js"() {
+    "use strict";
+    init_utilities();
+    init_ansi_styles();
+    init_supports_color();
+    init_ansi_styles();
+    ({ stdout: stdoutColor, stderr: stderrColor } = supports_color_default);
+    GENERATOR = /* @__PURE__ */ Symbol("GENERATOR");
+    STYLER = /* @__PURE__ */ Symbol("STYLER");
+    IS_EMPTY = /* @__PURE__ */ Symbol("IS_EMPTY");
+    LEVEL = /* @__PURE__ */ Symbol("LEVEL");
+    styles2 = /* @__PURE__ */ Object.create(null);
+    assertValidLevel = (level) => {
+      if (!Number.isSafeInteger(level) || level < 0 || level > 3) {
+        throw new Error("The `level` should be an integer from 0 to 3");
+      }
+    };
+    levelDescriptor = {
+      enumerable: true,
+      get() {
+        return this[LEVEL];
+      },
+      set(level) {
+        assertValidLevel(level);
+        this[LEVEL] = level;
+      }
+    };
+    applyOptions = (object, options = {}) => {
+      if (options.level !== void 0) {
+        assertValidLevel(options.level);
+      }
+      const colorLevel = stdoutColor ? stdoutColor.level : 0;
+      object[LEVEL] = options.level === void 0 ? colorLevel : options.level;
+    };
+    chalkFactory = (options) => {
+      const chalk2 = (...strings) => strings.join(" ");
+      applyOptions(chalk2, options);
+      Object.setPrototypeOf(chalk2, createChalk.prototype);
+      return chalk2;
+    };
+    Object.setPrototypeOf(createChalk.prototype, Function.prototype);
+    for (const [styleName, style] of Object.entries(ansi_styles_default)) {
+      styles2[styleName] = {
+        get() {
+          const builder = createBuilder(this, createStyler(style.open, style.close, this[STYLER]), this[IS_EMPTY]);
+          Object.defineProperty(this, styleName, { value: builder });
+          return builder;
+        }
+      };
+    }
+    styles2.visible = {
+      get() {
+        const builder = createBuilder(this, this[STYLER], true);
+        Object.defineProperty(this, "visible", { value: builder });
+        return builder;
+      }
+    };
+    createModelConverters = (model, type) => {
+      const style = ansi_styles_default[type];
+      if (model === "rgb") {
+        const ansi2 = (red2, green2, blue2) => style.ansi(ansi_styles_default.rgbToAnsi(red2, green2, blue2));
+        const ansi256 = (red2, green2, blue2) => style.ansi256(ansi_styles_default.rgbToAnsi256(red2, green2, blue2));
+        return [ansi2, ansi2, ansi256, style.ansi16m];
+      }
+      if (model === "hex") {
+        const ansi2 = (hex) => style.ansi(ansi_styles_default.hexToAnsi(hex));
+        const ansi256 = (hex) => style.ansi256(ansi_styles_default.hexToAnsi256(hex));
+        return [ansi2, ansi2, ansi256, (hex) => style.ansi16m(...ansi_styles_default.hexToRgb(hex))];
+      }
+      const ansi = (code) => style.ansi(ansi_styles_default.ansi256ToAnsi(code));
+      return [ansi, ansi, style.ansi256, style.ansi256];
+    };
+    usedModels = ["rgb", "hex", "ansi256"];
+    for (const model of usedModels) {
+      const capitalizedModel = model[0].toUpperCase() + model.slice(1);
+      for (const [styleName, type] of [
+        [model, "color"],
+        ["bg" + capitalizedModel, "bgColor"],
+        ["underline" + capitalizedModel, "underlineColor"]
+      ]) {
+        const { close } = ansi_styles_default[type];
+        const converters = createModelConverters(model, type);
+        styles2[styleName] = {
+          get() {
+            const styleFunction = function(first, second, third) {
+              const open = converters[this.level](first, second, third);
+              return createBuilder(this, createStyler(open, close, this[STYLER]), this[IS_EMPTY]);
+            };
+            Object.defineProperty(this, styleName, { value: styleFunction });
+            return styleFunction;
+          }
+        };
+      }
+    }
+    proto = Object.defineProperties(
+      () => {
+      },
+      {
+        ...styles2,
+        level: {
+          enumerable: true,
+          get() {
+            return this[GENERATOR].level;
+          },
+          set(level) {
+            this[GENERATOR].level = level;
+          }
+        }
+      }
+    );
+    createStyler = (open, close, parent) => {
+      let openAll;
+      let closeAll;
+      if (parent === void 0) {
+        openAll = open;
+        closeAll = close;
+      } else {
+        openAll = parent.openAll + open;
+        closeAll = close + parent.closeAll;
+      }
+      return {
+        open,
+        close,
+        openAll,
+        closeAll,
+        parent
+      };
+    };
+    createBuilder = (self2, _styler, _isEmpty) => {
+      const builder = (...arguments_) => {
+        if (arguments_.length === 1) {
+          return applyStyle(builder, "" + arguments_[0]);
+        }
+        if (arguments_.length === 2) {
+          return applyStyle(builder, `${arguments_[0] ?? ""} ${arguments_[1] ?? ""}`);
+        }
+        return applyStyle(builder, arguments_.join(" "));
+      };
+      Object.setPrototypeOf(builder, proto);
+      builder[GENERATOR] = self2[GENERATOR] ?? self2;
+      builder[STYLER] = _styler;
+      builder[IS_EMPTY] = _isEmpty;
+      return builder;
+    };
+    applyStyle = (self2, string) => {
+      if (self2[GENERATOR][LEVEL] <= 0 || !string) {
+        return self2[IS_EMPTY] ? "" : string;
+      }
+      let styler = self2[STYLER];
+      if (styler === void 0) {
+        return string;
+      }
+      const { openAll, closeAll } = styler;
+      if (string.includes("\x1B")) {
+        while (styler !== void 0) {
+          string = stringReplaceAll(string, styler.close, styler.open);
+          styler = styler.parent;
+        }
+      }
+      const lfIndex = string.indexOf("\n");
+      if (lfIndex !== -1) {
+        string = stringEncaseCRLFWithFirstIndex(string, closeAll, openAll, lfIndex);
+      }
+      return openAll + string + closeAll;
+    };
+    Object.defineProperties(createChalk.prototype, { ...styles2, level: levelDescriptor });
+    chalk = createChalk();
+    chalkStderr = createChalk({ level: stderrColor ? stderrColor.level : 0 });
+    source_default = chalk;
+  }
+});
+
 // node_modules/signal-exit/dist/mjs/signals.js
 var signals;
 var init_signals = __esm({
@@ -3458,7 +4046,7 @@ var init_mjs = __esm({
   "node_modules/signal-exit/dist/mjs/index.js"() {
     "use strict";
     init_signals();
-    processOk = (process23) => !!process23 && typeof process23 === "object" && typeof process23.removeListener === "function" && typeof process23.emit === "function" && typeof process23.reallyExit === "function" && typeof process23.listeners === "function" && typeof process23.kill === "function" && typeof process23.pid === "number" && typeof process23.on === "function";
+    processOk = (process22) => !!process22 && typeof process22 === "object" && typeof process22.removeListener === "function" && typeof process22.emit === "function" && typeof process22.reallyExit === "function" && typeof process22.listeners === "function" && typeof process22.kill === "function" && typeof process22.pid === "number" && typeof process22.on === "function";
     kExitEmitter = /* @__PURE__ */ Symbol.for("signal-exit emitter");
     global2 = globalThis;
     ObjectDefineProperty = Object.defineProperty.bind(Object);
@@ -3551,15 +4139,15 @@ var init_mjs = __esm({
       #originalProcessReallyExit;
       #sigListeners = {};
       #loaded = false;
-      constructor(process23) {
+      constructor(process22) {
         super();
-        this.#process = process23;
+        this.#process = process22;
         this.#sigListeners = {};
         for (const sig of signals) {
           this.#sigListeners[sig] = () => {
             const listeners = this.#process.listeners(sig);
             let { count } = this.#emitter;
-            const p = process23;
+            const p = process22;
             if (typeof p.__signal_exit_emitter__ === "object" && typeof p.__signal_exit_emitter__.count === "number") {
               count += p.__signal_exit_emitter__.count;
             }
@@ -3568,12 +4156,12 @@ var init_mjs = __esm({
               const ret = this.#emitter.emit("exit", null, sig);
               const s = sig === "SIGHUP" ? this.#hupSig : sig;
               if (!ret)
-                process23.kill(process23.pid, s);
+                process22.kill(process22.pid, s);
             }
           };
         }
-        this.#originalProcessReallyExit = process23.reallyExit;
-        this.#originalProcessEmit = process23.emit;
+        this.#originalProcessReallyExit = process22.reallyExit;
+        this.#originalProcessEmit = process22.emit;
       }
       onExit(cb, opts) {
         if (!processOk(this.#process)) {
@@ -3737,7 +4325,7 @@ var init_lookup_data = __esm({
 
 // node_modules/get-east-asian-width/utilities.js
 var isInRange;
-var init_utilities = __esm({
+var init_utilities2 = __esm({
   "node_modules/get-east-asian-width/utilities.js"() {
     "use strict";
     isInRange = (ranges, codePoint) => {
@@ -3781,7 +4369,7 @@ var init_lookup = __esm({
   "node_modules/get-east-asian-width/lookup.js"() {
     "use strict";
     init_lookup_data();
-    init_utilities();
+    init_utilities2();
     minimumAmbiguousCodePoint = ambiguousRanges[0];
     maximumAmbiguousCodePoint = ambiguousRanges.at(-1);
     minimumFullWidthCodePoint = fullwidthRanges[0];
@@ -4844,12 +5432,12 @@ function nextRelayEnv() {
   if (depth >= MAX_RELAY_DEPTH) {
     throw new RelayError("Relay depth limit reached; refusing nested relay invocation");
   }
-  const env4 = {};
+  const env3 = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== void 0) env4[key] = value;
+    if (value !== void 0) env3[key] = value;
   }
-  env4.PHONE_A_FRIEND_DEPTH = String(depth + 1);
-  return env4;
+  env3.PHONE_A_FRIEND_DEPTH = String(depth + 1);
+  return env3;
 }
 function refuseUnsupportedRelaySession(backendName, session, backendSession) {
   if (!session && !backendSession) return;
@@ -4920,12 +5508,12 @@ function prepareRelay(opts) {
     diffText,
     localFileAccess: selectedBackend.localFileAccess
   }), "relay");
-  const env4 = nextRelayEnv();
+  const env3 = nextRelayEnv();
   return {
     selectedBackend,
     fullPrompt,
     resolvedRepo,
-    env: env4,
+    env: env3,
     timeoutSeconds,
     sandbox,
     model,
@@ -4943,7 +5531,7 @@ async function executeSessionRun(req) {
     selectedBackend,
     fullPrompt,
     resolvedRepo,
-    env: env4,
+    env: env3,
     timeoutSeconds,
     sandbox,
     model,
@@ -4985,7 +5573,7 @@ async function executeSessionRun(req) {
         timeoutSeconds,
         sandbox,
         model,
-        env: env4,
+        env: env3,
         schema,
         sessionId: backendSession,
         persistSession: Boolean(session),
@@ -5045,7 +5633,7 @@ async function executeSessionRun(req) {
       timeoutSeconds,
       sandbox,
       model,
-      env: env4,
+      env: env3,
       schema,
       sessionId: backendSessionId,
       persistSession: Boolean(session),
@@ -5111,7 +5699,7 @@ async function* relayStream(opts) {
     selectedBackend,
     fullPrompt,
     resolvedRepo,
-    env: env4,
+    env: env3,
     timeoutSeconds,
     sandbox,
     model,
@@ -5132,7 +5720,7 @@ async function* relayStream(opts) {
     timeoutSeconds,
     sandbox,
     model,
-    env: env4,
+    env: env3,
     schema,
     fast,
     peerMessaging,
@@ -5203,7 +5791,7 @@ async function reviewRelay(opts) {
   refuseUnsupportedRelaySession(selectedBackend.name, session, backendSession);
   const resolvedContext = resolveContextText(opts.contextFile ?? null, opts.contextText ?? null);
   const base = opts.base ?? detectDefaultBranch(resolvedRepo);
-  const env4 = nextRelayEnv();
+  const env3 = nextRelayEnv();
   const collectedDiff = collectReviewDiff(resolvedRepo, base, scope);
   if (!collectedDiff) return noChangesReviewResponse(scope, verdictJson);
   const observer = opts.observer;
@@ -5218,7 +5806,7 @@ async function reviewRelay(opts) {
         timeoutSeconds,
         sandbox,
         model,
-        env: env4,
+        env: env3,
         base,
         scope,
         prompt,
@@ -5250,7 +5838,7 @@ async function reviewRelay(opts) {
     selectedBackend,
     fullPrompt,
     resolvedRepo,
-    env: env4,
+    env: env3,
     timeoutSeconds,
     sandbox,
     model,
@@ -5310,594 +5898,6 @@ var init_relay = __esm({
       }
     };
     BASE_REMOTES = ["origin", "upstream"];
-  }
-});
-
-// node_modules/chalk/source/utilities.js
-function stringReplaceAll2(string, substring, postfix) {
-  let index = string.indexOf(substring);
-  if (index === -1) {
-    return string;
-  }
-  const substringLength = substring.length;
-  let endIndex = 0;
-  let returnValue = "";
-  do {
-    returnValue += string.slice(endIndex, index) + substring + postfix;
-    endIndex = index + substringLength;
-    index = string.indexOf(substring, endIndex);
-  } while (index !== -1);
-  returnValue += string.slice(endIndex);
-  return returnValue;
-}
-function stringEncaseCRLFWithFirstIndex2(string, prefix, postfix, index) {
-  let endIndex = 0;
-  let returnValue = "";
-  do {
-    const isGotCR = string[index - 1] === "\r";
-    returnValue += string.slice(endIndex, isGotCR ? index - 1 : index) + prefix + (isGotCR ? "\r\n" : "\n") + postfix;
-    endIndex = index + 1;
-    index = string.indexOf("\n", endIndex);
-  } while (index !== -1);
-  returnValue += string.slice(endIndex);
-  return returnValue;
-}
-var init_utilities2 = __esm({
-  "node_modules/chalk/source/utilities.js"() {
-    "use strict";
-  }
-});
-
-// node_modules/chalk/source/vendor/ansi-styles/index.js
-function assembleStyles2() {
-  const codes = /* @__PURE__ */ new Map();
-  for (const [groupName, group] of Object.entries(styles3)) {
-    for (const [styleName, style] of Object.entries(group)) {
-      styles3[styleName] = {
-        open: `\x1B[${style[0]}m`,
-        close: `\x1B[${style[1]}m`
-      };
-      group[styleName] = styles3[styleName];
-      codes.set(Number.parseInt(style[0], 10), style[1]);
-    }
-    Object.defineProperty(styles3, groupName, {
-      value: group,
-      enumerable: false
-    });
-  }
-  Object.defineProperty(styles3, "codes", {
-    value: codes,
-    enumerable: false
-  });
-  styles3.color.close = "\x1B[39m";
-  styles3.bgColor.close = "\x1B[49m";
-  styles3.underlineColor.close = "\x1B[59m";
-  styles3.color.ansi = wrapAnsi162();
-  styles3.color.ansi256 = wrapAnsi2562();
-  styles3.color.ansi16m = wrapAnsi16m2();
-  styles3.bgColor.ansi = wrapAnsi162(ANSI_BACKGROUND_OFFSET2);
-  styles3.bgColor.ansi256 = wrapAnsi2562(ANSI_BACKGROUND_OFFSET2);
-  styles3.bgColor.ansi16m = wrapAnsi16m2(ANSI_BACKGROUND_OFFSET2);
-  styles3.underlineColor.ansi = wrapUnderlineAnsi;
-  styles3.underlineColor.ansi256 = wrapAnsi2562(ANSI_UNDERLINE_OFFSET);
-  styles3.underlineColor.ansi16m = wrapAnsi16m2(ANSI_UNDERLINE_OFFSET);
-  Object.defineProperties(styles3, {
-    rgbToAnsi256: {
-      value(red2, green2, blue2) {
-        if (red2 === green2 && green2 === blue2) {
-          if (red2 < 8) {
-            return 16;
-          }
-          if (red2 > 248) {
-            return 231;
-          }
-          return Math.round((red2 - 8) / 247 * 24) + 232;
-        }
-        return 16 + 36 * Math.round(red2 / 255 * 5) + 6 * Math.round(green2 / 255 * 5) + Math.round(blue2 / 255 * 5);
-      },
-      enumerable: false
-    },
-    hexToRgb: {
-      value(hex) {
-        const matches = /[\da-f]{6}|[\da-f]{3}/i.exec(hex.toString(16));
-        if (!matches) {
-          return [0, 0, 0];
-        }
-        let [colorString] = matches;
-        if (colorString.length === 3) {
-          colorString = [...colorString].map((character) => character + character).join("");
-        }
-        const integer = Number.parseInt(colorString, 16);
-        return [
-          /* eslint-disable no-bitwise -- We need the speed */
-          integer >> 16 & 255,
-          integer >> 8 & 255,
-          integer & 255
-          /* eslint-enable no-bitwise */
-        ];
-      },
-      enumerable: false
-    },
-    hexToAnsi256: {
-      value: (hex) => styles3.rgbToAnsi256(...styles3.hexToRgb(hex)),
-      enumerable: false
-    },
-    ansi256ToAnsi: {
-      value(code) {
-        if (code < 8) {
-          return 30 + code;
-        }
-        if (code < 16) {
-          return 90 + (code - 8);
-        }
-        let red2;
-        let green2;
-        let blue2;
-        if (code >= 232) {
-          red2 = ((code - 232) * 10 + 8) / 255;
-          green2 = red2;
-          blue2 = red2;
-        } else {
-          code -= 16;
-          const remainder = code % 36;
-          red2 = Math.floor(code / 36) / 5;
-          green2 = Math.floor(remainder / 6) / 5;
-          blue2 = remainder % 6 / 5;
-        }
-        const value = Math.max(red2, green2, blue2) * 2;
-        if (value === 0) {
-          return 30;
-        }
-        let result = 30 + (Math.round(blue2) << 2 | Math.round(green2) << 1 | Math.round(red2));
-        if (value === 2) {
-          result += 60;
-        }
-        return result;
-      },
-      enumerable: false
-    },
-    rgbToAnsi: {
-      value: (red2, green2, blue2) => styles3.ansi256ToAnsi(styles3.rgbToAnsi256(red2, green2, blue2)),
-      enumerable: false
-    },
-    hexToAnsi: {
-      value: (hex) => styles3.ansi256ToAnsi(styles3.hexToAnsi256(hex)),
-      enumerable: false
-    }
-  });
-  return styles3;
-}
-var ANSI_BACKGROUND_OFFSET2, ANSI_UNDERLINE_OFFSET, wrapAnsi162, wrapAnsi2562, wrapAnsi16m2, wrapUnderlineAnsi, styles3, modifierNames2, foregroundColorNames2, backgroundColorNames2, underlineColorNames, colorNames2, ansiStyles2, ansi_styles_default2;
-var init_ansi_styles = __esm({
-  "node_modules/chalk/source/vendor/ansi-styles/index.js"() {
-    "use strict";
-    ANSI_BACKGROUND_OFFSET2 = 10;
-    ANSI_UNDERLINE_OFFSET = 20;
-    wrapAnsi162 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
-    wrapAnsi2562 = (offset = 0) => (code) => `\x1B[${38 + offset};5;${code}m`;
-    wrapAnsi16m2 = (offset = 0) => (red2, green2, blue2) => `\x1B[${38 + offset};2;${red2};${green2};${blue2}m`;
-    wrapUnderlineAnsi = (code) => `\x1B[58;5;${code < 90 ? code - 30 : code - 90 + 8}m`;
-    styles3 = {
-      modifier: {
-        reset: [0, 0],
-        // 21 isn't widely supported and 22 does the same thing
-        bold: [1, 22],
-        dim: [2, 22],
-        italic: [3, 23],
-        underline: [4, 24],
-        // Extended underline styles (`SGR 4:x` sub-parameters). Not in upstream `ansi-styles`.
-        underlineDouble: ["4:2", 24],
-        underlineCurly: ["4:3", 24],
-        underlineDotted: ["4:4", 24],
-        underlineDashed: ["4:5", 24],
-        overline: [53, 55],
-        inverse: [7, 27],
-        hidden: [8, 28],
-        strikethrough: [9, 29]
-      },
-      color: {
-        black: [30, 39],
-        red: [31, 39],
-        green: [32, 39],
-        yellow: [33, 39],
-        blue: [34, 39],
-        magenta: [35, 39],
-        cyan: [36, 39],
-        white: [37, 39],
-        // Bright color
-        blackBright: [90, 39],
-        gray: [90, 39],
-        // Alias of `blackBright`
-        grey: [90, 39],
-        // Alias of `blackBright`
-        redBright: [91, 39],
-        greenBright: [92, 39],
-        yellowBright: [93, 39],
-        blueBright: [94, 39],
-        magentaBright: [95, 39],
-        cyanBright: [96, 39],
-        whiteBright: [97, 39]
-      },
-      bgColor: {
-        bgBlack: [40, 49],
-        bgRed: [41, 49],
-        bgGreen: [42, 49],
-        bgYellow: [43, 49],
-        bgBlue: [44, 49],
-        bgMagenta: [45, 49],
-        bgCyan: [46, 49],
-        bgWhite: [47, 49],
-        // Bright color
-        bgBlackBright: [100, 49],
-        bgGray: [100, 49],
-        // Alias of `bgBlackBright`
-        bgGrey: [100, 49],
-        // Alias of `bgBlackBright`
-        bgRedBright: [101, 49],
-        bgGreenBright: [102, 49],
-        bgYellowBright: [103, 49],
-        bgBlueBright: [104, 49],
-        bgMagentaBright: [105, 49],
-        bgCyanBright: [106, 49],
-        bgWhiteBright: [107, 49]
-      },
-      // Underline color (`SGR 58`/`59`). Not in upstream `ansi-styles`.
-      underlineColor: {
-        underlineBlack: ["58;5;0", 59],
-        underlineRed: ["58;5;1", 59],
-        underlineGreen: ["58;5;2", 59],
-        underlineYellow: ["58;5;3", 59],
-        underlineBlue: ["58;5;4", 59],
-        underlineMagenta: ["58;5;5", 59],
-        underlineCyan: ["58;5;6", 59],
-        underlineWhite: ["58;5;7", 59],
-        // Bright color
-        underlineBlackBright: ["58;5;8", 59],
-        underlineGray: ["58;5;8", 59],
-        // Alias of `underlineBlackBright`
-        underlineGrey: ["58;5;8", 59],
-        // Alias of `underlineBlackBright`
-        underlineRedBright: ["58;5;9", 59],
-        underlineGreenBright: ["58;5;10", 59],
-        underlineYellowBright: ["58;5;11", 59],
-        underlineBlueBright: ["58;5;12", 59],
-        underlineMagentaBright: ["58;5;13", 59],
-        underlineCyanBright: ["58;5;14", 59],
-        underlineWhiteBright: ["58;5;15", 59]
-      }
-    };
-    modifierNames2 = Object.keys(styles3.modifier);
-    foregroundColorNames2 = Object.keys(styles3.color);
-    backgroundColorNames2 = Object.keys(styles3.bgColor);
-    underlineColorNames = Object.keys(styles3.underlineColor);
-    colorNames2 = [...foregroundColorNames2, ...backgroundColorNames2];
-    ansiStyles2 = assembleStyles2();
-    ansi_styles_default2 = ansiStyles2;
-  }
-});
-
-// node_modules/chalk/source/vendor/supports-color/index.js
-import process10 from "process";
-import os2 from "os";
-import tty3 from "tty";
-function hasFlag2(flag, argv = globalThis.Deno ? globalThis.Deno.args : process10.argv) {
-  const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
-  const position = argv.indexOf(prefix + flag);
-  const terminatorPosition = argv.indexOf("--");
-  return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
-}
-function hasNumericForceColor() {
-  return /^\d+$/.test(env2.FORCE_COLOR);
-}
-function envForceColor2() {
-  if (!("FORCE_COLOR" in env2)) {
-    return;
-  }
-  if (env2.FORCE_COLOR === "false") {
-    return 0;
-  }
-  if (env2.FORCE_COLOR === "true" || env2.FORCE_COLOR.length === 0) {
-    return 1;
-  }
-  if (!hasNumericForceColor()) {
-    return;
-  }
-  return Math.min(Number.parseInt(env2.FORCE_COLOR, 10), 3);
-}
-function translateLevel2(level) {
-  if (level === 0) {
-    return false;
-  }
-  return {
-    level,
-    hasBasic: true,
-    has256: level >= 2,
-    has16m: level >= 3
-  };
-}
-function _supportsColor2(haveStream, { streamIsTTY, sniffFlags = true } = {}) {
-  const noFlagForceColor = envForceColor2();
-  if (noFlagForceColor !== void 0) {
-    flagForceColor2 = noFlagForceColor;
-  }
-  const forceColor = sniffFlags ? flagForceColor2 : noFlagForceColor;
-  if (forceColor === 0) {
-    return 0;
-  }
-  if (sniffFlags) {
-    if (hasFlag2("color=16m") || hasFlag2("color=full") || hasFlag2("color=truecolor")) {
-      return 3;
-    }
-    if (hasFlag2("color=256")) {
-      return 2;
-    }
-  }
-  if (forceColor !== void 0 && hasNumericForceColor()) {
-    return forceColor;
-  }
-  if ("TF_BUILD" in env2 && "AGENT_NAME" in env2) {
-    return 1;
-  }
-  if (haveStream && !streamIsTTY && forceColor === void 0) {
-    return 0;
-  }
-  const min = forceColor || 0;
-  if (env2.TERM === "dumb") {
-    return min;
-  }
-  if (process10.platform === "win32") {
-    const osRelease = os2.release().split(".");
-    if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
-      return Number(osRelease[2]) >= 14931 ? 3 : 2;
-    }
-    return 1;
-  }
-  if ("CI" in env2) {
-    if (["GITHUB_ACTIONS", "GITEA_ACTIONS", "CIRCLECI"].some((key) => key in env2)) {
-      return 3;
-    }
-    if (["TRAVIS", "APPVEYOR", "GITLAB_CI", "BUILDKITE", "DRONE"].some((sign) => sign in env2) || env2.CI_NAME === "codeship") {
-      return 1;
-    }
-    return min;
-  }
-  if ("TEAMCITY_VERSION" in env2) {
-    return /^(?:9\.0*[1-9]\d*\.|\d{2,}\.)/.test(env2.TEAMCITY_VERSION) ? 1 : 0;
-  }
-  if (env2.COLORTERM === "truecolor") {
-    return 3;
-  }
-  if (env2.TERM === "xterm-kitty") {
-    return 3;
-  }
-  if (env2.TERM === "xterm-ghostty") {
-    return 3;
-  }
-  if (env2.TERM === "wezterm") {
-    return 3;
-  }
-  if ("TERM_PROGRAM" in env2) {
-    const version = Number.parseInt((env2.TERM_PROGRAM_VERSION || "").split(".", 1)[0], 10);
-    switch (env2.TERM_PROGRAM) {
-      case "iTerm.app": {
-        return version >= 3 ? 3 : 2;
-      }
-      case "Apple_Terminal": {
-        return 2;
-      }
-    }
-  }
-  if (/-256(?:color)?$/i.test(env2.TERM)) {
-    return 2;
-  }
-  if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env2.TERM)) {
-    return 1;
-  }
-  if ("COLORTERM" in env2) {
-    return 1;
-  }
-  return min;
-}
-function createSupportsColor2(stream, options = {}) {
-  const level = _supportsColor2(stream, {
-    streamIsTTY: stream && stream.isTTY,
-    ...options
-  });
-  return translateLevel2(level);
-}
-var env2, flagForceColor2, supportsColor2, supports_color_default2;
-var init_supports_color = __esm({
-  "node_modules/chalk/source/vendor/supports-color/index.js"() {
-    "use strict";
-    ({ env: env2 } = process10);
-    if (hasFlag2("no-color") || hasFlag2("no-colors") || hasFlag2("color=false") || hasFlag2("color=never")) {
-      flagForceColor2 = 0;
-    } else if (hasFlag2("color") || hasFlag2("colors") || hasFlag2("color=true") || hasFlag2("color=always")) {
-      flagForceColor2 = 1;
-    }
-    supportsColor2 = {
-      stdout: createSupportsColor2({ isTTY: tty3.isatty(1) }),
-      stderr: createSupportsColor2({ isTTY: tty3.isatty(2) })
-    };
-    supports_color_default2 = supportsColor2;
-  }
-});
-
-// node_modules/chalk/source/index.js
-function createChalk2(options) {
-  return chalkFactory2(options);
-}
-var stdoutColor2, stderrColor2, GENERATOR2, STYLER2, IS_EMPTY2, LEVEL, styles4, assertValidLevel, levelDescriptor, applyOptions2, chalkFactory2, createModelConverters, usedModels2, proto2, createStyler2, createBuilder2, applyStyle2, chalk2, chalkStderr2, source_default2;
-var init_source = __esm({
-  "node_modules/chalk/source/index.js"() {
-    "use strict";
-    init_utilities2();
-    init_ansi_styles();
-    init_supports_color();
-    init_ansi_styles();
-    ({ stdout: stdoutColor2, stderr: stderrColor2 } = supports_color_default2);
-    GENERATOR2 = /* @__PURE__ */ Symbol("GENERATOR");
-    STYLER2 = /* @__PURE__ */ Symbol("STYLER");
-    IS_EMPTY2 = /* @__PURE__ */ Symbol("IS_EMPTY");
-    LEVEL = /* @__PURE__ */ Symbol("LEVEL");
-    styles4 = /* @__PURE__ */ Object.create(null);
-    assertValidLevel = (level) => {
-      if (!Number.isSafeInteger(level) || level < 0 || level > 3) {
-        throw new Error("The `level` should be an integer from 0 to 3");
-      }
-    };
-    levelDescriptor = {
-      enumerable: true,
-      get() {
-        return this[LEVEL];
-      },
-      set(level) {
-        assertValidLevel(level);
-        this[LEVEL] = level;
-      }
-    };
-    applyOptions2 = (object, options = {}) => {
-      if (options.level !== void 0) {
-        assertValidLevel(options.level);
-      }
-      const colorLevel = stdoutColor2 ? stdoutColor2.level : 0;
-      object[LEVEL] = options.level === void 0 ? colorLevel : options.level;
-    };
-    chalkFactory2 = (options) => {
-      const chalk3 = (...strings) => strings.join(" ");
-      applyOptions2(chalk3, options);
-      Object.setPrototypeOf(chalk3, createChalk2.prototype);
-      return chalk3;
-    };
-    Object.setPrototypeOf(createChalk2.prototype, Function.prototype);
-    for (const [styleName, style] of Object.entries(ansi_styles_default2)) {
-      styles4[styleName] = {
-        get() {
-          const builder = createBuilder2(this, createStyler2(style.open, style.close, this[STYLER2]), this[IS_EMPTY2]);
-          Object.defineProperty(this, styleName, { value: builder });
-          return builder;
-        }
-      };
-    }
-    styles4.visible = {
-      get() {
-        const builder = createBuilder2(this, this[STYLER2], true);
-        Object.defineProperty(this, "visible", { value: builder });
-        return builder;
-      }
-    };
-    createModelConverters = (model, type) => {
-      const style = ansi_styles_default2[type];
-      if (model === "rgb") {
-        const ansi2 = (red2, green2, blue2) => style.ansi(ansi_styles_default2.rgbToAnsi(red2, green2, blue2));
-        const ansi256 = (red2, green2, blue2) => style.ansi256(ansi_styles_default2.rgbToAnsi256(red2, green2, blue2));
-        return [ansi2, ansi2, ansi256, style.ansi16m];
-      }
-      if (model === "hex") {
-        const ansi2 = (hex) => style.ansi(ansi_styles_default2.hexToAnsi(hex));
-        const ansi256 = (hex) => style.ansi256(ansi_styles_default2.hexToAnsi256(hex));
-        return [ansi2, ansi2, ansi256, (hex) => style.ansi16m(...ansi_styles_default2.hexToRgb(hex))];
-      }
-      const ansi = (code) => style.ansi(ansi_styles_default2.ansi256ToAnsi(code));
-      return [ansi, ansi, style.ansi256, style.ansi256];
-    };
-    usedModels2 = ["rgb", "hex", "ansi256"];
-    for (const model of usedModels2) {
-      const capitalizedModel = model[0].toUpperCase() + model.slice(1);
-      for (const [styleName, type] of [
-        [model, "color"],
-        ["bg" + capitalizedModel, "bgColor"],
-        ["underline" + capitalizedModel, "underlineColor"]
-      ]) {
-        const { close } = ansi_styles_default2[type];
-        const converters = createModelConverters(model, type);
-        styles4[styleName] = {
-          get() {
-            const styleFunction = function(first, second, third) {
-              const open = converters[this.level](first, second, third);
-              return createBuilder2(this, createStyler2(open, close, this[STYLER2]), this[IS_EMPTY2]);
-            };
-            Object.defineProperty(this, styleName, { value: styleFunction });
-            return styleFunction;
-          }
-        };
-      }
-    }
-    proto2 = Object.defineProperties(
-      () => {
-      },
-      {
-        ...styles4,
-        level: {
-          enumerable: true,
-          get() {
-            return this[GENERATOR2].level;
-          },
-          set(level) {
-            this[GENERATOR2].level = level;
-          }
-        }
-      }
-    );
-    createStyler2 = (open, close, parent) => {
-      let openAll;
-      let closeAll;
-      if (parent === void 0) {
-        openAll = open;
-        closeAll = close;
-      } else {
-        openAll = parent.openAll + open;
-        closeAll = close + parent.closeAll;
-      }
-      return {
-        open,
-        close,
-        openAll,
-        closeAll,
-        parent
-      };
-    };
-    createBuilder2 = (self2, _styler, _isEmpty) => {
-      const builder = (...arguments_) => {
-        if (arguments_.length === 1) {
-          return applyStyle2(builder, "" + arguments_[0]);
-        }
-        if (arguments_.length === 2) {
-          return applyStyle2(builder, `${arguments_[0] ?? ""} ${arguments_[1] ?? ""}`);
-        }
-        return applyStyle2(builder, arguments_.join(" "));
-      };
-      Object.setPrototypeOf(builder, proto2);
-      builder[GENERATOR2] = self2[GENERATOR2] ?? self2;
-      builder[STYLER2] = _styler;
-      builder[IS_EMPTY2] = _isEmpty;
-      return builder;
-    };
-    applyStyle2 = (self2, string) => {
-      if (self2[GENERATOR2][LEVEL] <= 0 || !string) {
-        return self2[IS_EMPTY2] ? "" : string;
-      }
-      let styler = self2[STYLER2];
-      if (styler === void 0) {
-        return string;
-      }
-      const { openAll, closeAll } = styler;
-      if (string.includes("\x1B")) {
-        while (styler !== void 0) {
-          string = stringReplaceAll2(string, styler.close, styler.open);
-          styler = styler.parent;
-        }
-      }
-      const lfIndex = string.indexOf("\n");
-      if (lfIndex !== -1) {
-        string = stringEncaseCRLFWithFirstIndex2(string, closeAll, openAll, lfIndex);
-      }
-      return openAll + string + closeAll;
-    };
-    Object.defineProperties(createChalk2.prototype, { ...styles4, level: levelDescriptor });
-    chalk2 = createChalk2();
-    chalkStderr2 = createChalk2({ level: stderrColor2 ? stderrColor2.level : 0 });
-    source_default2 = chalk2;
   }
 });
 
@@ -7009,10 +7009,10 @@ function isKeybinding(value) {
   return keybindingLookup.has(value);
 }
 function getDefaultKeybindings() {
-  const env4 = process.env["INQUIRER_KEYBINDINGS"];
-  if (!env4)
+  const env3 = process.env["INQUIRER_KEYBINDINGS"];
+  if (!env3)
     return [];
-  return Array.from(new Set(env4.toLowerCase().split(/[\s,]+/).filter(isKeybinding)));
+  return Array.from(new Set(env3.toLowerCase().split(/[\s,]+/).filter(isKeybinding)));
 }
 var keybindings, keybindingLookup, isUpKey, isDownKey, isSpaceKey, isBackspaceKey, isTabKey, isNumberKey, isEnterKey;
 var init_key = __esm({
@@ -7079,7 +7079,8 @@ function createStore(rl) {
     hooksEffect: [],
     index: 0,
     handleChange() {
-    }
+    },
+    deferredPaint: null
   };
   return store;
 }
@@ -7109,17 +7110,39 @@ function withUpdates(fn) {
     const store = getStore();
     let shouldUpdate = false;
     const oldHandleChange = store.handleChange;
-    store.handleChange = () => {
+    const recordChange = () => {
       shouldUpdate = true;
     };
+    store.handleChange = recordChange;
     const returnValue = fn(...args);
     if (shouldUpdate) {
+      let flushedUpdate = false;
+      store.handleChange = () => {
+        flushedUpdate = true;
+      };
       oldHandleChange();
+      store.handleChange = oldHandleChange;
+      if (flushedUpdate) {
+        scheduleDeferredPaint(store, oldHandleChange);
+      }
+    } else {
+      store.handleChange = oldHandleChange;
     }
-    store.handleChange = oldHandleChange;
     return returnValue;
   };
   return AsyncResource.bind(wrapped);
+}
+function scheduleDeferredPaint(store, paint) {
+  if (store.deferredPaint !== null)
+    return;
+  store.deferredPaint = AsyncResource.bind(paint);
+  nativeQueueMicrotask(() => {
+    const pending = store.deferredPaint;
+    if (pending === null)
+      return;
+    store.deferredPaint = null;
+    pending();
+  });
 }
 function withPointer(cb) {
   const store = getStore();
@@ -7140,11 +7163,12 @@ function withPointer(cb) {
 function handleChange() {
   getStore().handleChange();
 }
-var hookStorage, effectScheduler;
+var nativeQueueMicrotask, hookStorage, effectScheduler;
 var init_hook_engine = __esm({
   "node_modules/@inquirer/core/dist/lib/hook-engine.js"() {
     "use strict";
     init_errors();
+    nativeQueueMicrotask = globalThis.queueMicrotask;
     hookStorage = new AsyncLocalStorage();
     effectScheduler = {
       queue(cb) {
@@ -7175,6 +7199,7 @@ var init_hook_engine = __esm({
         });
         store.hooksEffect.length = 0;
         store.hooksCleanup.length = 0;
+        store.deferredPaint = null;
       }
     };
   }
@@ -7232,16 +7257,16 @@ var init_use_effect = __esm({
 });
 
 // node_modules/@inquirer/figures/dist/index.js
-import process11 from "process";
+import process10 from "process";
 function isUnicodeSupported2() {
-  if (!process11.platform.startsWith("win")) {
-    return process11.env["TERM"] !== "linux";
+  if (!process10.platform.startsWith("win")) {
+    return process10.env["TERM"] !== "linux";
   }
-  return Boolean(process11.env["CI"]) || // CI environments generally support unicode
-  Boolean(process11.env["WT_SESSION"]) || // Windows Terminal
-  Boolean(process11.env["TERMINUS_SUBLIME"]) || // Terminus (<0.2.27)
-  process11.env["ConEmuTask"] === "{cmd::Cmder}" || // ConEmu and cmder
-  process11.env["TERM_PROGRAM"] === "Terminus-Sublime" || process11.env["TERM_PROGRAM"] === "vscode" || process11.env["TERM"] === "xterm-256color" || process11.env["TERM"] === "alacritty" || process11.env["TERMINAL_EMULATOR"] === "JetBrains-JediTerm";
+  return Boolean(process10.env["CI"]) || // CI environments generally support unicode
+  Boolean(process10.env["WT_SESSION"]) || // Windows Terminal
+  Boolean(process10.env["TERMINUS_SUBLIME"]) || // Terminus (<0.2.27)
+  process10.env["ConEmuTask"] === "{cmd::Cmder}" || // ConEmu and cmder
+  process10.env["TERM_PROGRAM"] === "Terminus-Sublime" || process10.env["TERM_PROGRAM"] === "vscode" || process10.env["TERM"] === "xterm-256color" || process10.env["TERM"] === "alacritty" || process10.env["TERMINAL_EMULATOR"] === "JetBrains-JediTerm";
 }
 var common, specialMainSymbols, specialFallbackSymbols, mainSymbols, fallbackSymbols, shouldUseMain, figures, dist_default, replacements;
 var init_dist2 = __esm({
@@ -7561,7 +7586,8 @@ var init_theme = __esm({
         defaultAnswer: (text) => styleText("dim", `(${text})`),
         help: (text) => styleText("dim", text),
         highlight: (text) => styleText("cyan", text),
-        key: (text) => styleText("cyan", styleText("bold", `<${text}>`))
+        key: (text) => styleText("cyan", styleText("bold", `<${text}>`)),
+        keysHelpTip: (keys) => keys.map(([key, action]) => `${styleText("bold", key)} ${styleText("dim", action)}`).join(styleText("dim", " \u2022 "))
       }
     };
   }
@@ -7571,16 +7597,18 @@ var init_theme = __esm({
 function isPlainObject(value) {
   if (typeof value !== "object" || value === null)
     return false;
-  let proto3 = value;
-  while (Object.getPrototypeOf(proto3) !== null) {
-    proto3 = Object.getPrototypeOf(proto3);
+  let proto2 = value;
+  while (Object.getPrototypeOf(proto2) !== null) {
+    proto2 = Object.getPrototypeOf(proto2);
   }
-  return Object.getPrototypeOf(value) === proto3;
+  return Object.getPrototypeOf(value) === proto2;
 }
 function deepMerge2(...objects) {
   const output = {};
   for (const obj of objects) {
     for (const [key, value] of Object.entries(obj)) {
+      if (value === void 0)
+        continue;
       const prevValue = output[key];
       output[key] = isPlainObject(prevValue) && isPlainObject(value) ? deepMerge2(prevValue, value) : value;
     }
@@ -7674,12 +7702,23 @@ var init_use_ref = __esm({
 function useKeypress(userHandler) {
   const signal = useRef(userHandler);
   signal.current = userHandler;
+  const [failure, setFailure] = useState(void 0);
+  if (failure)
+    throw failure.error;
   useEffect((rl) => {
     let ignore = false;
+    const fail = (error2) => {
+      if (!ignore)
+        setFailure({ error: error2 });
+    };
     const handler = withUpdates((_input, event) => {
       if (ignore)
         return;
-      void signal.current(event, rl);
+      try {
+        Promise.resolve(signal.current(event, rl)).catch(fail);
+      } catch (error2) {
+        fail(error2);
+      }
     });
     rl.input.on("keypress", handler);
     return () => {
@@ -7692,6 +7731,7 @@ var init_use_keypress = __esm({
   "node_modules/@inquirer/core/dist/lib/use-keypress.js"() {
     "use strict";
     init_use_ref();
+    init_use_state();
     init_use_effect();
     init_hook_engine();
   }
@@ -7892,7 +7932,7 @@ var init_dist4 = __esm({
 function wrapAnsi(string, columns, options) {
   return String(string).normalize().split(CRLF_OR_LF).map((line) => exec(line, columns, options)).join("\n");
 }
-var ESC, CSI, END_CODE, ANSI_ESCAPE_BELL, ANSI_CSI, ANSI_OSC, ANSI_SGR_TERMINATOR, ANSI_ESCAPE_LINK, GROUP_REGEX, getClosingCode, wrapAnsiCode, wrapAnsiHyperlink, wrapWord, stringVisibleTrimSpacesRight, exec, CRLF_OR_LF;
+var ESC, CSI, END_CODE, ANSI_ESCAPE_BELL, ANSI_CSI, ANSI_OSC, ANSI_SGR_TERMINATOR, ANSI_ESCAPE_LINK, GROUP_REGEX, ESC_REGEX, getClosingCode, wrapAnsiCode, wrapAnsiHyperlink, hasSegmenter, segmenter3, NON_ASCII_REGEX, wrapWord, NON_PRINTABLE_ASCII_REGEX, stringVisibleTrimSpacesRight, exec, CRLF_OR_LF;
 var init_main = __esm({
   "node_modules/fast-wrap-ansi/lib/main.js"() {
     "use strict";
@@ -7905,7 +7945,9 @@ var init_main = __esm({
     ANSI_OSC = "]";
     ANSI_SGR_TERMINATOR = "m";
     ANSI_ESCAPE_LINK = `${ANSI_OSC}8;;`;
-    GROUP_REGEX = new RegExp(`(?:\\${ANSI_CSI}(?<code>\\d+)m|\\${ANSI_ESCAPE_LINK}(?<uri>.*)${ANSI_ESCAPE_BELL})`, "y");
+    GROUP_REGEX = new RegExp(`(?:\\${ANSI_CSI}(?<code>\\d+)m|\\${ANSI_ESCAPE_LINK}(?<uri>[^${ANSI_ESCAPE_BELL}]*)${ANSI_ESCAPE_BELL})`, "y");
+    ESC_REGEX = new RegExp(`[${ESC}${CSI}
+]`, "g");
     getClosingCode = (openingCode) => {
       if (openingCode >= 30 && openingCode <= 37)
         return 39;
@@ -7933,8 +7975,11 @@ var init_main = __esm({
     };
     wrapAnsiCode = (code) => `${ESC}${ANSI_CSI}${code}${ANSI_SGR_TERMINATOR}`;
     wrapAnsiHyperlink = (url) => `${ESC}${ANSI_ESCAPE_LINK}${url}${ANSI_ESCAPE_BELL}`;
+    hasSegmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function";
+    segmenter3 = hasSegmenter ? new Intl.Segmenter() : void 0;
+    NON_ASCII_REGEX = /\P{ASCII}/u;
     wrapWord = (rows, word, columns) => {
-      const characters = word[Symbol.iterator]();
+      const characters = (segmenter3 && NON_ASCII_REGEX.test(word) ? Array.from(segmenter3.segment(word), (segment) => segment.segment) : word)[Symbol.iterator]();
       let isInsideEscape = false;
       let isInsideLinkEscape = false;
       let lastRow = rows.at(-1);
@@ -7961,7 +8006,7 @@ var init_main = __esm({
               isInsideEscape = false;
               isInsideLinkEscape = false;
             }
-          } else if (character === ANSI_SGR_TERMINATOR) {
+          } else if (character[0] === ANSI_SGR_TERMINATOR) {
             isInsideEscape = false;
           }
         } else {
@@ -7980,7 +8025,15 @@ var init_main = __esm({
         rows[rows.length - 2] += rows.pop();
       }
     };
+    NON_PRINTABLE_ASCII_REGEX = /[^\x20-\x7E]/;
     stringVisibleTrimSpacesRight = (string) => {
+      if (!NON_PRINTABLE_ASCII_REGEX.test(string)) {
+        let end = string.length;
+        while (end && string.charCodeAt(end - 1) === 32) {
+          end--;
+        }
+        return end === string.length ? string : string.slice(0, end);
+      }
       const words = string.split(" ");
       let last = words.length;
       while (last) {
@@ -8057,45 +8110,68 @@ var init_main = __esm({
         rows = rows.map((row) => stringVisibleTrimSpacesRight(row));
       }
       const preString = rows.join("\n");
-      let inSurrogate = false;
-      for (let i = 0; i < preString.length; i++) {
-        const character = preString[i];
-        returnValue += character;
-        if (!inSurrogate) {
-          inSurrogate = character >= "\uD800" && character <= "\uDBFF";
-          if (inSurrogate) {
-            continue;
-          }
-        } else {
-          inSurrogate = false;
+      const length = preString.length;
+      const close = () => {
+        if (escapeUrl) {
+          returnValue += wrapAnsiHyperlink("");
         }
-        if (character === ESC || character === CSI) {
-          GROUP_REGEX.lastIndex = i + 1;
-          const groupsResult = GROUP_REGEX.exec(preString);
-          const groups = groupsResult?.groups;
+        const closingCode = escapeCode ? getClosingCode(escapeCode) : void 0;
+        if (escapeCode && closingCode) {
+          returnValue += wrapAnsiCode(closingCode);
+        }
+      };
+      const reopen = () => {
+        if (escapeCode && getClosingCode(escapeCode)) {
+          returnValue += wrapAnsiCode(escapeCode);
+        }
+        if (escapeUrl) {
+          returnValue += wrapAnsiHyperlink(escapeUrl);
+        }
+      };
+      let i = 0;
+      while (i < length) {
+        ESC_REGEX.lastIndex = i;
+        const special = ESC_REGEX.exec(preString);
+        if (special === null) {
+          returnValue += preString.slice(i);
+          break;
+        }
+        const index = special.index;
+        if (index > i) {
+          returnValue += preString.slice(i, index);
+          if (preString[index] === "\n") {
+            close();
+          }
+        }
+        const character = preString[index];
+        returnValue += character;
+        if (character === "\n") {
+          if (preString[index + 1] === "\n") {
+            close();
+          } else {
+            reopen();
+          }
+          i = index + 1;
+          continue;
+        }
+        let end = index;
+        GROUP_REGEX.lastIndex = index + 1;
+        const groupsResult = GROUP_REGEX.exec(preString);
+        if (groupsResult) {
+          const groups = groupsResult.groups;
           if (groups?.code !== void 0) {
             const code = Number.parseFloat(groups.code);
             escapeCode = code === END_CODE ? void 0 : code;
           } else if (groups?.uri !== void 0) {
             escapeUrl = groups.uri.length === 0 ? void 0 : groups.uri;
           }
+          returnValue += groupsResult[0];
+          end += groupsResult[0].length;
         }
-        if (preString[i + 1] === "\n") {
-          if (escapeUrl) {
-            returnValue += wrapAnsiHyperlink("");
-          }
-          const closingCode = escapeCode ? getClosingCode(escapeCode) : void 0;
-          if (escapeCode && closingCode) {
-            returnValue += wrapAnsiCode(closingCode);
-          }
-        } else if (character === "\n") {
-          if (escapeCode && getClosingCode(escapeCode)) {
-            returnValue += wrapAnsiCode(escapeCode);
-          }
-          if (escapeUrl) {
-            returnValue += wrapAnsiHyperlink(escapeUrl);
-          }
+        if (preString[end + 1] === "\n") {
+          close();
         }
+        i = end + 1;
       }
       return returnValue;
     };
@@ -8105,7 +8181,16 @@ var init_main = __esm({
 
 // node_modules/@inquirer/core/dist/lib/utils.js
 function breakLines(content, width) {
-  return content.split("\n").flatMap((line) => wrapAnsi(line, width, { trim: false, wordWrap: false }).split("\n").map((str) => str.trimEnd())).join("\n");
+  return wrapContent(content, width).text;
+}
+function wrapContent(content, width) {
+  const wrappedLines = content.split("\n").map((line) => wrapAnsi(line, width, { trim: false, wordWrap: false }).split("\n"));
+  const finalLine = wrappedLines.at(-1) ?? [];
+  return {
+    text: wrappedLines.flat().map((line) => line.trimEnd()).join("\n"),
+    lastRow: finalLine.at(-1) ?? "",
+    finalLineRows: finalLine.length
+  };
 }
 function readlineWidth() {
   return (0, import_cli_width.default)({ defaultWidth: 80, output: readline().output });
@@ -8399,6 +8484,7 @@ var height, lastLine, ScreenManager;
 var init_screen_manager = __esm({
   "node_modules/@inquirer/core/dist/lib/screen-manager.js"() {
     "use strict";
+    init_dist4();
     init_utils2();
     init_dist6();
     height = (content) => content.split("\n").length;
@@ -8428,13 +8514,16 @@ var init_screen_manager = __esm({
         this.rl.setPrompt(prompt);
         this.cursorPos = this.rl.getCursorPos();
         const width = readlineWidth();
-        content = breakLines(content, width);
+        const wrapped = wrapContent(content, width);
+        content = wrapped.text;
         bottomContent = breakLines(bottomContent, width);
-        if (rawPromptLine.length % width === 0) {
+        const lastRowWidth = dist_default3(stripVTControlCharacters4(wrapped.lastRow));
+        const atRightEdge = lastRowWidth >= width;
+        if (atRightEdge || rawPromptLine.length === 0) {
           content += "\n";
         }
         let output = content + (bottomContent ? "\n" + bottomContent : "");
-        const promptLineUpDiff = Math.floor(rawPromptLine.length / width) - this.cursorPos.rows;
+        const promptLineUpDiff = wrapped.finalLineRows - 1 + Number(atRightEdge) - this.cursorPos.rows;
         const bottomContentHeight = promptLineUpDiff + (bottomContent ? height(bottomContent) : 0);
         if (bottomContentHeight > 0)
           output += cursorUp(bottomContentHeight);
@@ -8535,7 +8624,9 @@ function createPrompt(view) {
         rejectPrompt(new ExitPromptError(`User force closed the prompt with ${code} ${signal2}`));
       }));
       cleanups.add(listenTo(rl, "SIGINT", () => rejectPrompt(new ExitPromptError(`User force closed the prompt with SIGINT`))));
-      cleanups.add(listenTo(rl, "close", clearEffects));
+      const isTTY = "isTTY" in input && input.isTTY;
+      const onReadlineClose = isTTY ? () => rejectPrompt(new ExitPromptError("User force closed the prompt with EOF")) : clearEffects;
+      cleanups.add(listenTo(rl, "close", onReadlineClose));
       const startCycle = () => {
         cleanups.add(listenTo(rl.input, "keypress", () => screen.checkCursorPos()));
         let pendingDone = null;
@@ -8571,7 +8662,7 @@ function createPrompt(view) {
           }
         });
       };
-      if ("readableFlowing" in input && input.isTTY) {
+      if ("readableFlowing" in input && isTTY) {
         const immediate = nativeSetImmediate(startCycle);
         cleanups.add(() => nativeClearImmediate(immediate));
       } else {
@@ -8706,8 +8797,7 @@ var init_dist8 = __esm({
       style: {
         disabled: (text) => styleText3("dim", text),
         renderSelectedChoices: (selectedChoices) => selectedChoices.map((choice) => choice.short).join(", "),
-        description: (text) => styleText3("cyan", text),
-        keysHelpTip: (keys) => keys.map(([key, action]) => `${styleText3("bold", key)} ${styleText3("dim", action)}`).join(styleText3("dim", " \u2022 "))
+        description: (text) => styleText3("cyan", text)
       },
       i18n: { disabledError: "This option is disabled and cannot be toggled." }
     };
@@ -8769,8 +8859,10 @@ var init_dist8 = __esm({
           }
         } else if (key.name === shortcuts.all) {
           const selectAll = items.some((choice) => isSelectable(choice) && !choice.checked);
+          setError(void 0);
           setItems(items.map(check(selectAll)));
         } else if (key.name === shortcuts.invert) {
+          setError(void 0);
           setItems(items.map(toggle));
         } else if (isNumberKey(key)) {
           const selectedIndex = Number(key.name) - 1;
@@ -8782,9 +8874,14 @@ var init_dist8 = __esm({
             return selectableIndex === selectedIndex;
           });
           const selectedItem = items[position];
-          if (selectedItem && isSelectable(selectedItem)) {
-            setActive(position);
-            setItems(items.map((choice, i) => i === position ? toggle(choice) : choice));
+          if (selectedItem && !Separator.isSeparator(selectedItem)) {
+            if (selectedItem.disabled) {
+              setError(theme2.i18n.disabledError);
+            } else {
+              setError(void 0);
+              setActive(position);
+              setItems(items.map((choice, i) => i === position ? toggle(choice) : choice));
+            }
           }
         }
       });
@@ -18754,8 +18851,8 @@ function parseEditorCommand(editor) {
       bin = editor.slice(1);
       rest = "";
     } else {
-      bin = editor.substring(1, closeQuote);
-      rest = editor.substring(closeQuote + 1).trim();
+      bin = editor.slice(1, closeQuote);
+      rest = editor.slice(closeQuote + 1).trim();
     }
   } else {
     const firstSpace = editor.indexOf(" ");
@@ -18763,8 +18860,8 @@ function parseEditorCommand(editor) {
       bin = editor;
       rest = "";
     } else {
-      bin = editor.substring(0, firstSpace);
-      rest = editor.substring(firstSpace + 1).trim();
+      bin = editor.slice(0, firstSpace);
+      rest = editor.slice(firstSpace + 1).trim();
     }
   }
   return { bin, args: rest ? rest.split(/\s+/) : [] };
@@ -18779,12 +18876,12 @@ var init_parse_editor_command = __esm({
 import { spawn as spawn5, spawnSync } from "child_process";
 import { mkdtempSync as mkdtempSync3, readFileSync as readFileSync10, rmSync as rmSync4, writeFileSync as writeFileSync7 } from "fs";
 import path3 from "path";
-import os3 from "os";
+import os2 from "os";
 import { randomUUID as randomUUID4 } from "crypto";
 function sanitizeAffix(affix) {
   if (!affix)
     return "";
-  return affix.replace(/[^a-zA-Z0-9_.-]/g, "_");
+  return affix.replaceAll(/[^a-zA-Z0-9_.-]/g, "_");
 }
 var import_chardet, import_iconv_lite, editAsync, ExternalEditor;
 var init_dist9 = __esm({
@@ -18857,7 +18954,7 @@ var init_dist9 = __esm({
           this.cleanup();
         });
         if (callback) {
-          promise.then((text) => callback(void 0, text), (err) => callback(err instanceof Error ? err : new Error(String(err)), void 0));
+          promise.then((text) => callback(void 0, text), (error2) => callback(error2 instanceof Error ? error2 : new Error(String(error2)), void 0));
         }
         return promise;
       }
@@ -18874,7 +18971,7 @@ var init_dist9 = __esm({
       }
       createTempFile() {
         try {
-          const baseDir = path3.resolve(this.fileOptions.dir ?? os3.tmpdir());
+          const baseDir = path3.resolve(this.fileOptions.dir ?? os2.tmpdir());
           this.tempDir = mkdtempSync3(path3.join(baseDir, "inquirer-editor-"));
           const id = randomUUID4();
           const prefix = sanitizeAffix(this.fileOptions.prefix);
@@ -18882,7 +18979,7 @@ var init_dist9 = __esm({
           const filename = `${prefix}${id}${postfix}`;
           this.tempFile = path3.join(this.tempDir, filename);
           const opt = { encoding: "utf8", flag: "wx" };
-          if (Object.prototype.hasOwnProperty.call(this.fileOptions, "mode")) {
+          if (Object.hasOwn(this.fileOptions, "mode")) {
             opt.mode = this.fileOptions.mode;
           }
           writeFileSync7(this.tempFile, this.text, opt);
@@ -18924,7 +19021,8 @@ var init_dist10 = __esm({
       validationFailureMode: "keep",
       style: {
         loadingMessage: () => "Validating...",
-        waitingMessage: (enterKey) => `Press ${enterKey} to launch your preferred editor.`
+        waitingMessage: (enterKey) => `Press ${enterKey} to launch your preferred editor.`,
+        validationError: "You must provide a valid value"
       }
     };
     dist_default5 = createPrompt((config, done) => {
@@ -18936,27 +19034,32 @@ var init_dist10 = __esm({
       const prefix = usePrefix({ status, theme: theme2 });
       async function startEditor(rl) {
         rl.pause();
+        let answer;
         try {
-          const answer = await editAsync(value, { postfix, ...fileProps });
+          answer = await editAsync(value, { postfix, ...fileProps });
+        } catch (error3) {
           rl.resume();
-          setStatus("loading");
+          setError(String(error3));
+          return;
+        }
+        rl.resume();
+        setStatus("loading");
+        const validationFailed = (errorMsg2) => {
+          setValue(theme2.validationFailureMode === "clear" ? config.default : answer);
+          setError(errorMsg2);
+          setStatus("idle");
+        };
+        try {
           const isValid = await validate2(answer);
           if (isValid === true) {
             setError(void 0);
             setStatus("done");
             done(answer);
           } else {
-            if (theme2.validationFailureMode === "clear") {
-              setValue(config.default);
-            } else {
-              setValue(answer);
-            }
-            setError(isValid || "You must provide a valid value");
-            setStatus("idle");
+            validationFailed(isValid || theme2.style.validationError);
           }
         } catch (error3) {
-          rl.resume();
-          setError(String(error3));
+          validationFailed(String(error3));
         }
       }
       useEffect((rl) => {
@@ -18991,11 +19094,15 @@ var init_dist10 = __esm({
 
 // node_modules/@inquirer/confirm/dist/index.js
 import { styleText as styleText4 } from "util";
-var confirmTheme, dist_default6;
+function keywordInitial(keyword) {
+  return segmenter4.segment(keyword).containing(0)?.segment.toLowerCase() ?? "";
+}
+var segmenter4, confirmTheme, dist_default6;
 var init_dist11 = __esm({
   "node_modules/@inquirer/confirm/dist/index.js"() {
     "use strict";
     init_dist7();
+    segmenter4 = new Intl.Segmenter();
     confirmTheme = {
       keywords: {
         yes: "Yes",
@@ -19004,11 +19111,10 @@ var init_dist11 = __esm({
       },
       style: {
         confirmDefault: (text) => {
-          const first = text[0] ?? "";
-          if (first.toLowerCase() === first.toUpperCase()) {
+          if (text.toLowerCase() === text.toUpperCase()) {
             return styleText4("cyan", text);
           }
-          return first.toUpperCase() + text.slice(1);
+          return text.toUpperCase();
         }
       }
     };
@@ -19019,8 +19125,8 @@ var init_dist11 = __esm({
       const theme2 = makeTheme(confirmTheme, config.theme);
       const prefix = usePrefix({ status, theme: theme2 });
       const { yes, no } = theme2.keywords;
-      const yesHint = (yes[0] ?? "").toLowerCase();
-      const noHint = (no[0] ?? "").toLowerCase();
+      const yesHint = keywordInitial(yes);
+      const noHint = keywordInitial(no);
       const hint = config.default === false ? `${yesHint}/${theme2.style.confirmDefault(noHint)}` : `${theme2.style.confirmDefault(yesHint)}/${noHint}`;
       function boolToString(value2) {
         return value2 ? yes : no;
@@ -19030,9 +19136,19 @@ var init_dist11 = __esm({
         const v = value2.trim().toLowerCase();
         if (v === "")
           return config.default !== false;
-        if (yes.toLowerCase().startsWith(v))
+        const yesKeyword = yes.toLowerCase();
+        const noKeyword = no.toLowerCase();
+        if (v === yesKeyword)
           return true;
-        if (no.toLowerCase().startsWith(v))
+        if (v === noKeyword)
+          return false;
+        if (v === "y" || v === "yes")
+          return true;
+        if (v === "n" || v === "no")
+          return false;
+        if (yesKeyword.startsWith(v))
+          return true;
+        if (noKeyword.startsWith(v))
           return false;
         if ("yes".startsWith(v))
           return true;
@@ -19102,7 +19218,7 @@ var init_dist12 = __esm({
         if (required && !value2) {
           return "You must provide a value";
         }
-        if (pattern && !pattern.test(value2)) {
+        if (pattern && value2.search(pattern) === -1) {
           return patternError;
         }
         if (typeof config.validate === "function") {
@@ -19119,10 +19235,12 @@ var init_dist12 = __esm({
           setStatus("loading");
           const isValid = await validate2(answer);
           if (isValid === true) {
+            setError(void 0);
             setValue(answer);
             setStatus("done");
             done(answer);
           } else {
+            rl.clearLine(0);
             if (theme2.validationFailureMode === "clear") {
               setValue("");
             } else {
@@ -19145,6 +19263,7 @@ var init_dist12 = __esm({
       });
       useEffect((rl) => {
         if (prefill === "editable" && defaultValue2) {
+          setDefaultValue("");
           rl.write(defaultValue2);
           setValue(defaultValue2);
         }
@@ -19203,7 +19322,7 @@ var init_is_step_of = __esm({
 
 // node_modules/@inquirer/number/dist/index.js
 function validateNumber(value, { min, max, step }) {
-  if (value == null || Number.isNaN(value)) {
+  if (value == null || !Number.isFinite(value)) {
     return false;
   } else if (value < min || value > max) {
     return `Value must be between ${min} and ${max}`;
@@ -19212,12 +19331,13 @@ function validateNumber(value, { min, max, step }) {
   }
   return true;
 }
-var dist_default8;
+var PLAIN_DECIMAL, dist_default8;
 var init_dist13 = __esm({
   "node_modules/@inquirer/number/dist/index.js"() {
     "use strict";
     init_dist7();
     init_is_step_of();
+    PLAIN_DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
     dist_default8 = createPrompt((config, done) => {
       const { validate: validate2 = () => true, min = -Infinity, max = Infinity, step = 1, required = false } = config;
       const theme2 = makeTheme(config.theme);
@@ -19233,20 +19353,24 @@ var init_dist13 = __esm({
         }
         if (isEnterKey(key)) {
           const input = value.trim() || defaultValue2;
-          const answer = input === "" ? void 0 : Number(input);
+          const answer = input === "" ? void 0 : PLAIN_DECIMAL.test(input) ? Number(input) : Number.NaN;
           setStatus("loading");
           let isValid = true;
           if (required || answer != null) {
             isValid = validateNumber(answer, { min, max, step });
           }
-          if (isValid === true && answer != null) {
-            isValid = await validate2(answer);
+          if (isValid === true) {
+            isValid = await validate2(
+              // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+              answer
+            );
           }
           if (isValid === true) {
             setValue(String(answer ?? ""));
             setStatus("done");
             done(answer);
           } else {
+            rl.clearLine(0);
             rl.write(value);
             setError(isValid || "You must provide a valid numeric value");
             setStatus("idle");
@@ -19324,6 +19448,7 @@ var init_dist14 = __esm({
         if (isEnterKey(event)) {
           const answer = (value.trim() || defaultKey).toLowerCase();
           if (answer === "h" && !expanded) {
+            setValue("");
             setExpanded(true);
           } else {
             const selectedChoice = choices.find((choice) => !Separator.isSeparator(choice) && choice.key === answer);
@@ -19334,6 +19459,7 @@ var init_dist14 = __esm({
             } else if (value === "") {
               setError("Please input a value");
             } else {
+              rl.write(value);
               setError(`"${styleText5("red", value)}" isn't an available option`);
             }
           }
@@ -19410,13 +19536,16 @@ function normalizeChoices3(choices) {
       };
     }
     const name = choice.name ?? String(choice.value);
-    return {
+    const normalizedChoice = {
       value: choice.value,
       name,
       short: choice.short ?? name,
-      key: choice.key ?? String(index),
-      description: choice.description
+      key: choice.key ?? String(index)
     };
+    if (choice.description) {
+      normalizedChoice.description = choice.description;
+    }
+    return normalizedChoice;
   });
 }
 function getSelectedChoice(input, choices) {
@@ -19424,8 +19553,8 @@ function getSelectedChoice(input, choices) {
   const selectableChoices = choices.filter(isSelectableChoice);
   const trimmedInput = input.trim();
   selectedChoice = selectableChoices.find((choice) => choice.key === input || choice.key === trimmedInput);
-  if (!selectedChoice && numberRegex.test(input)) {
-    const answer = Number.parseInt(input, 10) - 1;
+  if (!selectedChoice && numberRegex.test(trimmedInput)) {
+    const answer = Number.parseInt(trimmedInput, 10) - 1;
     selectedChoice = selectableChoices[answer];
   }
   return selectedChoice ? [selectedChoice, choices.indexOf(selectedChoice)] : [void 0, void 0];
@@ -19435,7 +19564,7 @@ var init_dist15 = __esm({
   "node_modules/@inquirer/rawlist/dist/index.js"() {
     "use strict";
     init_dist7();
-    numberRegex = /\d+/;
+    numberRegex = /^\d+$/;
     rawlistTheme = {
       style: {
         description: (text) => styleText6("cyan", text)
@@ -19446,7 +19575,7 @@ var init_dist15 = __esm({
       const choices = useMemo(() => normalizeChoices3(config.choices), [config.choices]);
       const [status, setStatus] = useState("idle");
       const [value, setValue] = useState(() => {
-        const defaultChoice = config.default == null ? void 0 : choices.find((choice) => isSelectableChoice(choice) && choice.value === config.default);
+        const defaultChoice = config.default === void 0 ? void 0 : choices.find((choice) => isSelectableChoice(choice) && choice.value === config.default);
         return defaultChoice?.key ?? "";
       });
       const [errorMsg, setError] = useState();
@@ -19457,7 +19586,7 @@ var init_dist15 = __esm({
         const first = choices.findIndex(isSelectableChoice);
         const last = choices.findLastIndex(isSelectableChoice);
         if (first === -1) {
-          throw new ValidationError("[select prompt] No selectable choices. All choices are disabled.");
+          throw new ValidationError("[rawlist prompt] No selectable choices. All choices are disabled.");
         }
         return { first, last };
       }, [choices]);
@@ -19471,14 +19600,17 @@ var init_dist15 = __esm({
           } else if (value === "") {
             setError("Please input a value");
           } else {
+            rl.write(value);
             setError(`"${styleText6("red", value)}" isn't an available option`);
           }
         } else if (isUpKey(key, keybindings2) || isDownKey(key, keybindings2)) {
+          const lineHadInput = rl.line !== "";
           rl.clearLine(0);
           const [selectedChoice2, active] = getSelectedChoice(value, choices);
           if (!selectedChoice2) {
             const firstChoice = isDownKey(key, keybindings2) ? choices.find(isSelectableChoice) : choices.findLast(isSelectableChoice);
             setValue(firstChoice.key);
+            rl.write(firstChoice.key);
           } else if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
             const offset = isUpKey(key, keybindings2) ? -1 : 1;
             let next = active;
@@ -19488,6 +19620,9 @@ var init_dist15 = __esm({
               nextChoice = choices[next];
             } while (!isSelectableChoice(nextChoice));
             setValue(nextChoice.key);
+            rl.write(nextChoice.key);
+          } else if (lineHadInput) {
+            rl.write(value);
           }
         } else {
           setValue(rl.line);
@@ -19526,7 +19661,6 @@ var init_dist15 = __esm({
 });
 
 // node_modules/@inquirer/password/dist/index.js
-import { styleText as styleText7 } from "util";
 var passwordTheme, dist_default11;
 var init_dist16 = __esm({
   "node_modules/@inquirer/password/dist/index.js"() {
@@ -19535,8 +19669,7 @@ var init_dist16 = __esm({
     init_dist6();
     passwordTheme = {
       style: {
-        maskedText: "[input is masked]",
-        keysHelpTip: (keys) => keys.map(([key, action]) => `${styleText7("bold", key)} ${styleText7("dim", action)}`).join(styleText7("dim", " \u2022 "))
+        maskedText: "[input is masked]"
       }
     };
     dist_default11 = createPrompt((config, done) => {
@@ -19560,6 +19693,7 @@ var init_dist16 = __esm({
             setStatus("done");
             done(answer);
           } else {
+            rl.clearLine(0);
             rl.write(value);
             setError(isValid || "You must provide a valid value");
             setStatus("idle");
@@ -19598,7 +19732,7 @@ var init_dist16 = __esm({
 });
 
 // node_modules/@inquirer/search/dist/index.js
-import { styleText as styleText8 } from "util";
+import { styleText as styleText7 } from "util";
 function isSelectable2(item) {
   return !Separator.isSeparator(item) && !item.disabled;
 }
@@ -19637,10 +19771,9 @@ var init_dist17 = __esm({
     searchTheme = {
       icon: { cursor: dist_default.pointer },
       style: {
-        disabled: (text) => styleText8("dim", `- ${text}`),
-        searchTerm: (text) => styleText8("cyan", text),
-        description: (text) => styleText8("cyan", text),
-        keysHelpTip: (keys) => keys.map(([key, action]) => `${styleText8("bold", key)} ${styleText8("dim", action)}`).join(styleText8("dim", " \u2022 "))
+        disabled: (text) => styleText7("dim", `- ${text}`),
+        searchTerm: (text) => styleText7("cyan", text),
+        description: (text) => styleText7("cyan", text)
       }
     };
     dist_default12 = createPrompt((config, done) => {
@@ -19651,7 +19784,10 @@ var init_dist17 = __esm({
       const [searchResults, setSearchResults] = useState([]);
       const [searchError, setSearchError] = useState();
       const defaultApplied = useRef(false);
-      const prefix = usePrefix({ status, theme: theme2 });
+      const prefix = usePrefix({
+        status: status === "validating" ? "loading" : status,
+        theme: theme2
+      });
       const bounds = useMemo(() => {
         const first = searchResults.findIndex(isSelectable2);
         const last = searchResults.findLastIndex(isSelectable2);
@@ -19686,8 +19822,12 @@ var init_dist17 = __esm({
               setStatus("idle");
             }
           } catch (error3) {
-            if (!controller.signal.aborted && error3 instanceof Error) {
-              setSearchError(error3.message);
+            if (!controller.signal.aborted) {
+              const message2 = error3 instanceof Error && error3.message ? error3.message : "Search failed";
+              setSearchError(message2);
+              setActive(void 0);
+              setSearchResults([]);
+              setStatus("idle");
             }
           }
         };
@@ -19698,17 +19838,24 @@ var init_dist17 = __esm({
       }, [searchTerm]);
       const selectedChoice = searchResults[active];
       useKeypress(async (key, rl) => {
+        if (status === "validating") {
+          rl.clearLine(0);
+          rl.write(searchTerm);
+          return;
+        }
         if (isEnterKey(key)) {
           if (selectedChoice && status === "idle") {
-            setStatus("loading");
+            setStatus("validating");
             const isValid = await validate2(selectedChoice.value);
             setStatus("idle");
             if (isValid === true) {
               setStatus("done");
               done(selectedChoice.value);
             } else if (selectedChoice.name === searchTerm) {
+              rl.write(searchTerm);
               setSearchError(isValid || "You must provide a valid value");
             } else {
+              rl.clearLine(0);
               rl.write(selectedChoice.name);
               setSearchTerm(selectedChoice.name);
             }
@@ -19721,6 +19868,7 @@ var init_dist17 = __esm({
           setSearchTerm(selectedChoice.name);
         } else if (status !== "loading" && (isUpKey(key) || isDownKey(key))) {
           rl.clearLine(0);
+          rl.write(searchTerm);
           if (isUpKey(key) && active !== bounds.first || isDownKey(key) && active !== bounds.last) {
             const offset = isUpKey(key) ? -1 : 1;
             let next = active;
@@ -19733,7 +19881,7 @@ var init_dist17 = __esm({
           setSearchTerm(rl.line);
         }
       });
-      const message = theme2.style.message(config.message, status);
+      const message = theme2.style.message(config.message, status === "validating" ? "loading" : status);
       const helpLine = theme2.style.keysHelpTip([
         ["\u2191\u2193", "navigate"],
         ["\u23CE", "select"]
@@ -19782,7 +19930,7 @@ var init_dist17 = __esm({
 });
 
 // node_modules/@inquirer/select/dist/index.js
-import { styleText as styleText9 } from "util";
+import { styleText as styleText8 } from "util";
 function isSelectable3(item) {
   return !Separator.isSeparator(item) && !item.disabled;
 }
@@ -19815,19 +19963,19 @@ function normalizeChoices5(choices) {
     return normalizedChoice;
   });
 }
-var selectTheme, dist_default13;
+var numberLineRegex, selectTheme, dist_default13;
 var init_dist18 = __esm({
   "node_modules/@inquirer/select/dist/index.js"() {
     "use strict";
     init_dist7();
     init_dist6();
     init_dist2();
+    numberLineRegex = /^\d+$/;
     selectTheme = {
       icon: { cursor: dist_default.pointer },
       style: {
-        disabled: (text) => styleText9("dim", text),
-        description: (text) => styleText9("cyan", text),
-        keysHelpTip: (keys) => keys.map(([key, action]) => `${styleText9("bold", key)} ${styleText9("dim", action)}`).join(styleText9("dim", " \u2022 "))
+        disabled: (text) => styleText8("dim", text),
+        description: (text) => styleText8("cyan", text)
       },
       i18n: { disabledError: "This option is disabled and cannot be selected." },
       indexMode: "hidden"
@@ -19882,7 +20030,7 @@ var init_dist18 = __esm({
             } while (!isNavigable2(items[next]));
             setActive(next);
           }
-        } else if (isNumberKey(key) && !Number.isNaN(Number(rl.line))) {
+        } else if (isNumberKey(key) && numberLineRegex.test(rl.line)) {
           const selectedIndex = Number(rl.line) - 1;
           let selectableIndex = -1;
           const position = items.findIndex((item2) => {
@@ -19900,7 +20048,7 @@ var init_dist18 = __esm({
           }, 700);
         } else if (isBackspaceKey(key)) {
           rl.clearLine(0);
-        } else if (searchEnabled) {
+        } else if (searchEnabled && rl.line !== "") {
           const searchTerm = rl.line.toLowerCase();
           const matchIndex = items.findIndex((item) => {
             if (Separator.isSeparator(item) || !isSelectable3(item))
@@ -19913,6 +20061,8 @@ var init_dist18 = __esm({
           searchTimeoutRef.current = setTimeout(() => {
             rl.clearLine(0);
           }, 700);
+        } else {
+          rl.clearLine(0);
         }
       });
       useEffect(() => () => {
@@ -20142,8 +20292,8 @@ function decorateOpenCodeModels(report, whichFn = isInPath) {
     }
   }
 }
-function detectApiBackends(env4 = process.env) {
-  const available = xaiApiKey(env4) !== void 0;
+function detectApiBackends(env3 = process.env) {
+  const available = xaiApiKey(env3) !== void 0;
   return [{
     name: "xai",
     category: "api",
@@ -21846,8 +21996,8 @@ __export(base_exports, {
   setCwd: () => setCwd,
   synchronizedOutput: () => synchronizedOutput
 });
-import process12 from "process";
-import os4 from "os";
+import process11 from "process";
+import os3 from "os";
 var ESC3, OSC, BEL, SEP, isTerminalApp, isWindows2, isTmux, cwdFunction, wrapOsc, cursorTo2, cursorMove, cursorUp2, cursorDown2, cursorForward, cursorBackward, cursorLeft2, cursorSavePosition, cursorRestorePosition, cursorGetPosition, cursorNextLine, cursorPrevLine, cursorHide2, cursorShow2, eraseLines2, eraseEndLine, eraseStartLine, eraseLine2, eraseDown, eraseUp, eraseScreen, scrollUp, scrollDown, clearScreen, clearViewport, isOldWindows, clearTerminal, enterAlternativeScreen, exitAlternativeScreen, beginSynchronizedOutput, endSynchronizedOutput, synchronizedOutput, beep, link, image, iTerm, ConEmu, setCwd;
 var init_base = __esm({
   "node_modules/ansi-escapes/base.js"() {
@@ -21857,12 +22007,12 @@ var init_base = __esm({
     OSC = "\x1B]";
     BEL = "\x07";
     SEP = ";";
-    isTerminalApp = !isBrowser && process12.env.TERM_PROGRAM === "Apple_Terminal";
-    isWindows2 = !isBrowser && process12.platform === "win32";
-    isTmux = !isBrowser && (process12.env.TERM?.startsWith("screen") || process12.env.TERM?.startsWith("tmux") || process12.env.TMUX !== void 0);
+    isTerminalApp = !isBrowser && process11.env.TERM_PROGRAM === "Apple_Terminal";
+    isWindows2 = !isBrowser && process11.platform === "win32";
+    isTmux = !isBrowser && (process11.env.TERM?.startsWith("screen") || process11.env.TERM?.startsWith("tmux") || process11.env.TMUX !== void 0);
     cwdFunction = isBrowser ? () => {
       throw new Error("`process.cwd()` only works in Node.js, not the browser.");
-    } : process12.cwd;
+    } : process11.cwd;
     wrapOsc = (sequence) => {
       if (isTmux) {
         return "\x1BPtmux;" + sequence.replaceAll("\x1B", "\x1B\x1B") + "\x1B\\";
@@ -21931,7 +22081,7 @@ var init_base = __esm({
       if (isBrowser || !isWindows2) {
         return false;
       }
-      const parts = os4.release().split(".");
+      const parts = os3.release().split(".");
       const major = Number(parts[0]);
       const build = Number(parts[2] ?? 0);
       if (major < 10) {
@@ -22004,12 +22154,12 @@ var init_ansi_escapes = __esm({
 });
 
 // node_modules/is-in-ci/index.js
-import { env as env3 } from "process";
+import { env as env2 } from "process";
 var check2, isInCi, is_in_ci_default;
 var init_is_in_ci = __esm({
   "node_modules/is-in-ci/index.js"() {
     "use strict";
-    check2 = (key) => key in env3 && env3[key] !== "0" && env3[key] !== "false";
+    check2 = (key) => key in env2 && env2[key] !== "0" && env2[key] !== "false";
     isInCi = check2("CI") || check2("CONTINUOUS_INTEGRATION");
     is_in_ci_default = isInCi;
   }
@@ -22096,11 +22246,11 @@ var require_signals = __commonJS({
 var require_signal_exit = __commonJS({
   "node_modules/ink/node_modules/signal-exit/index.js"(exports, module) {
     "use strict";
-    var process23 = global.process;
-    var processOk2 = function(process24) {
-      return process24 && typeof process24 === "object" && typeof process24.removeListener === "function" && typeof process24.emit === "function" && typeof process24.reallyExit === "function" && typeof process24.listeners === "function" && typeof process24.kill === "function" && typeof process24.pid === "number" && typeof process24.on === "function";
+    var process22 = global.process;
+    var processOk2 = function(process23) {
+      return process23 && typeof process23 === "object" && typeof process23.removeListener === "function" && typeof process23.emit === "function" && typeof process23.reallyExit === "function" && typeof process23.listeners === "function" && typeof process23.kill === "function" && typeof process23.pid === "number" && typeof process23.on === "function";
     };
-    if (!processOk2(process23)) {
+    if (!processOk2(process22)) {
       module.exports = function() {
         return function() {
         };
@@ -22108,15 +22258,15 @@ var require_signal_exit = __commonJS({
     } else {
       assert = __require("assert");
       signals2 = require_signals();
-      isWin = /^win/i.test(process23.platform);
+      isWin = /^win/i.test(process22.platform);
       EE = __require("events");
       if (typeof EE !== "function") {
         EE = EE.EventEmitter;
       }
-      if (process23.__signal_exit_emitter__) {
-        emitter = process23.__signal_exit_emitter__;
+      if (process22.__signal_exit_emitter__) {
+        emitter = process22.__signal_exit_emitter__;
       } else {
-        emitter = process23.__signal_exit_emitter__ = new EE();
+        emitter = process22.__signal_exit_emitter__ = new EE();
         emitter.count = 0;
         emitter.emitted = {};
       }
@@ -22153,12 +22303,12 @@ var require_signal_exit = __commonJS({
         loaded = false;
         signals2.forEach(function(sig) {
           try {
-            process23.removeListener(sig, sigListeners[sig]);
+            process22.removeListener(sig, sigListeners[sig]);
           } catch (er) {
           }
         });
-        process23.emit = originalProcessEmit;
-        process23.reallyExit = originalProcessReallyExit;
+        process22.emit = originalProcessEmit;
+        process22.reallyExit = originalProcessReallyExit;
         emitter.count -= 1;
       };
       module.exports.unload = unload2;
@@ -22175,7 +22325,7 @@ var require_signal_exit = __commonJS({
           if (!processOk2(global.process)) {
             return;
           }
-          var listeners = process23.listeners(sig);
+          var listeners = process22.listeners(sig);
           if (listeners.length === emitter.count) {
             unload2();
             emit("exit", null, sig);
@@ -22183,7 +22333,7 @@ var require_signal_exit = __commonJS({
             if (isWin && sig === "SIGHUP") {
               sig = "SIGINT";
             }
-            process23.kill(process23.pid, sig);
+            process22.kill(process22.pid, sig);
           }
         };
       });
@@ -22199,36 +22349,36 @@ var require_signal_exit = __commonJS({
         emitter.count += 1;
         signals2 = signals2.filter(function(sig) {
           try {
-            process23.on(sig, sigListeners[sig]);
+            process22.on(sig, sigListeners[sig]);
             return true;
           } catch (er) {
             return false;
           }
         });
-        process23.emit = processEmit;
-        process23.reallyExit = processReallyExit;
+        process22.emit = processEmit;
+        process22.reallyExit = processReallyExit;
       };
       module.exports.load = load2;
-      originalProcessReallyExit = process23.reallyExit;
+      originalProcessReallyExit = process22.reallyExit;
       processReallyExit = function processReallyExit2(code) {
         if (!processOk2(global.process)) {
           return;
         }
-        process23.exitCode = code || /* istanbul ignore next */
+        process22.exitCode = code || /* istanbul ignore next */
         0;
-        emit("exit", process23.exitCode, null);
-        emit("afterexit", process23.exitCode, null);
-        originalProcessReallyExit.call(process23, process23.exitCode);
+        emit("exit", process22.exitCode, null);
+        emit("afterexit", process22.exitCode, null);
+        originalProcessReallyExit.call(process22, process22.exitCode);
       };
-      originalProcessEmit = process23.emit;
+      originalProcessEmit = process22.emit;
       processEmit = function processEmit2(ev, arg) {
         if (ev === "exit" && processOk2(global.process)) {
           if (arg !== void 0) {
-            process23.exitCode = arg;
+            process22.exitCode = arg;
           }
           var ret = originalProcessEmit.apply(this, arguments);
-          emit("exit", process23.exitCode, null);
-          emit("afterexit", process23.exitCode, null);
+          emit("exit", process22.exitCode, null);
+          emit("afterexit", process22.exitCode, null);
           return ret;
         } else {
           return originalProcessEmit.apply(this, arguments);
@@ -23906,35 +24056,35 @@ var init_src = __esm({
 });
 
 // node_modules/ansi-styles/index.js
-function assembleStyles3() {
+function assembleStyles2() {
   const codes = /* @__PURE__ */ new Map();
-  for (const [groupName, group] of Object.entries(styles5)) {
+  for (const [groupName, group] of Object.entries(styles3)) {
     for (const [styleName, style] of Object.entries(group)) {
-      styles5[styleName] = {
+      styles3[styleName] = {
         open: `\x1B[${style[0]}m`,
         close: `\x1B[${style[1]}m`
       };
-      group[styleName] = styles5[styleName];
+      group[styleName] = styles3[styleName];
       codes.set(style[0], style[1]);
     }
-    Object.defineProperty(styles5, groupName, {
+    Object.defineProperty(styles3, groupName, {
       value: group,
       enumerable: false
     });
   }
-  Object.defineProperty(styles5, "codes", {
+  Object.defineProperty(styles3, "codes", {
     value: codes,
     enumerable: false
   });
-  styles5.color.close = "\x1B[39m";
-  styles5.bgColor.close = "\x1B[49m";
-  styles5.color.ansi = wrapAnsi163();
-  styles5.color.ansi256 = wrapAnsi2563();
-  styles5.color.ansi16m = wrapAnsi16m3();
-  styles5.bgColor.ansi = wrapAnsi163(ANSI_BACKGROUND_OFFSET3);
-  styles5.bgColor.ansi256 = wrapAnsi2563(ANSI_BACKGROUND_OFFSET3);
-  styles5.bgColor.ansi16m = wrapAnsi16m3(ANSI_BACKGROUND_OFFSET3);
-  Object.defineProperties(styles5, {
+  styles3.color.close = "\x1B[39m";
+  styles3.bgColor.close = "\x1B[49m";
+  styles3.color.ansi = wrapAnsi162();
+  styles3.color.ansi256 = wrapAnsi2562();
+  styles3.color.ansi16m = wrapAnsi16m2();
+  styles3.bgColor.ansi = wrapAnsi162(ANSI_BACKGROUND_OFFSET2);
+  styles3.bgColor.ansi256 = wrapAnsi2562(ANSI_BACKGROUND_OFFSET2);
+  styles3.bgColor.ansi16m = wrapAnsi16m2(ANSI_BACKGROUND_OFFSET2);
+  Object.defineProperties(styles3, {
     rgbToAnsi256: {
       value(red2, green2, blue2) {
         if (red2 === green2 && green2 === blue2) {
@@ -23972,7 +24122,7 @@ function assembleStyles3() {
       enumerable: false
     },
     hexToAnsi256: {
-      value: (hex) => styles5.rgbToAnsi256(...styles5.hexToRgb(hex)),
+      value: (hex) => styles3.rgbToAnsi256(...styles3.hexToRgb(hex)),
       enumerable: false
     },
     ansi256ToAnsi: {
@@ -24010,25 +24160,25 @@ function assembleStyles3() {
       enumerable: false
     },
     rgbToAnsi: {
-      value: (red2, green2, blue2) => styles5.ansi256ToAnsi(styles5.rgbToAnsi256(red2, green2, blue2)),
+      value: (red2, green2, blue2) => styles3.ansi256ToAnsi(styles3.rgbToAnsi256(red2, green2, blue2)),
       enumerable: false
     },
     hexToAnsi: {
-      value: (hex) => styles5.ansi256ToAnsi(styles5.hexToAnsi256(hex)),
+      value: (hex) => styles3.ansi256ToAnsi(styles3.hexToAnsi256(hex)),
       enumerable: false
     }
   });
-  return styles5;
+  return styles3;
 }
-var ANSI_BACKGROUND_OFFSET3, wrapAnsi163, wrapAnsi2563, wrapAnsi16m3, styles5, modifierNames3, foregroundColorNames3, backgroundColorNames3, colorNames3, ansiStyles3, ansi_styles_default3;
+var ANSI_BACKGROUND_OFFSET2, wrapAnsi162, wrapAnsi2562, wrapAnsi16m2, styles3, modifierNames2, foregroundColorNames2, backgroundColorNames2, colorNames2, ansiStyles2, ansi_styles_default2;
 var init_ansi_styles2 = __esm({
   "node_modules/ansi-styles/index.js"() {
     "use strict";
-    ANSI_BACKGROUND_OFFSET3 = 10;
-    wrapAnsi163 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
-    wrapAnsi2563 = (offset = 0) => (code) => `\x1B[${38 + offset};5;${code}m`;
-    wrapAnsi16m3 = (offset = 0) => (red2, green2, blue2) => `\x1B[${38 + offset};2;${red2};${green2};${blue2}m`;
-    styles5 = {
+    ANSI_BACKGROUND_OFFSET2 = 10;
+    wrapAnsi162 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
+    wrapAnsi2562 = (offset = 0) => (code) => `\x1B[${38 + offset};5;${code}m`;
+    wrapAnsi16m2 = (offset = 0) => (red2, green2, blue2) => `\x1B[${38 + offset};2;${red2};${green2};${blue2}m`;
+    styles3 = {
       modifier: {
         reset: [0, 0],
         // 21 isn't widely supported and 22 does the same thing
@@ -24088,12 +24238,12 @@ var init_ansi_styles2 = __esm({
         bgWhiteBright: [107, 49]
       }
     };
-    modifierNames3 = Object.keys(styles5.modifier);
-    foregroundColorNames3 = Object.keys(styles5.color);
-    backgroundColorNames3 = Object.keys(styles5.bgColor);
-    colorNames3 = [...foregroundColorNames3, ...backgroundColorNames3];
-    ansiStyles3 = assembleStyles3();
-    ansi_styles_default3 = ansiStyles3;
+    modifierNames2 = Object.keys(styles3.modifier);
+    foregroundColorNames2 = Object.keys(styles3.color);
+    backgroundColorNames2 = Object.keys(styles3.bgColor);
+    colorNames2 = [...foregroundColorNames2, ...backgroundColorNames2];
+    ansiStyles2 = assembleStyles2();
+    ansi_styles_default2 = ansiStyles2;
   }
 });
 
@@ -24101,7 +24251,7 @@ var init_ansi_styles2 = __esm({
 function wrapAnsi2(string, columns, options) {
   return normalizeText(String(string)).replaceAll("\r\n", "\n").split("\n").map((line) => exec2(expandTabs(line), columns, options)).join("\n");
 }
-var ANSI_ESCAPE, ANSI_ESCAPE_BELL2, C1_CSI, ANSI_CSI2, ANSI_OSC2, ANSI_SGR_TERMINATOR2, ANSI_SGR_RESET, ANSI_SGR_RESET_FOREGROUND, ANSI_SGR_RESET_BACKGROUND, ANSI_SGR_RESET_UNDERLINE_COLOR, ANSI_SGR_FOREGROUND_EXTENDED, ANSI_SGR_BACKGROUND_EXTENDED, ANSI_SGR_UNDERLINE_COLOR_EXTENDED, ANSI_SGR_COLOR_MODE_RGB, ANSI_SGR_COLOR_MODE_256, ANSI_ESCAPE_LINK2, ESCAPES, ESCAPE_CHARACTERS, CSI_INTRODUCER, CSI_PARAMETERS, SGR_PARAMETERS, OSC_STRING_TERMINATOR, OSC_STRING_PAYLOAD, LINK_PARAMETERS, OSC_STRING, ANSI_ESCAPE_REGEX, ANSI_SGR_MODIFIER_CLOSE_CODES, segmenter2, getStringWidth, TAB_SIZE, ESCAPE_INTRODUCER_REGEX, ROW_BOUNDARY_REGEX, ASCII_PRINTABLE_REGEX, wrapAnsiCode2, wrapAnsiHyperlink2, matchAnsiEscape, forEachSegment, getWidth, getTokens, splitWords, getColonColorToken, getSgrTokens, removeActiveStyle, upsertActiveStyle, removeModifierStylesByClose, getColorStyle, applySgrResetCode, applySgrToken, applySgrParameters, applySgrResets, applyLeadingSgrResets, getClosingSgrSequence, getOpeningSgrSequence, wrapWord2, stringVisibleTrimSpacesRight2, expandTabs, restoreStylesAcrossRows, exec2, normalizeText;
+var ANSI_ESCAPE, ANSI_ESCAPE_BELL2, C1_CSI, ANSI_CSI2, ANSI_OSC2, ANSI_SGR_TERMINATOR2, ANSI_SGR_RESET, ANSI_SGR_RESET_FOREGROUND, ANSI_SGR_RESET_BACKGROUND, ANSI_SGR_RESET_UNDERLINE_COLOR, ANSI_SGR_FOREGROUND_EXTENDED, ANSI_SGR_BACKGROUND_EXTENDED, ANSI_SGR_UNDERLINE_COLOR_EXTENDED, ANSI_SGR_COLOR_MODE_RGB, ANSI_SGR_COLOR_MODE_256, ANSI_ESCAPE_LINK2, ESCAPES, ESCAPE_CHARACTERS, CSI_INTRODUCER, CSI_PARAMETERS, SGR_PARAMETERS, OSC_STRING_TERMINATOR, OSC_STRING_PAYLOAD, LINK_PARAMETERS, OSC_STRING, ANSI_ESCAPE_REGEX, ANSI_SGR_MODIFIER_CLOSE_CODES, segmenter5, getStringWidth, TAB_SIZE, ESCAPE_INTRODUCER_REGEX, ROW_BOUNDARY_REGEX, ASCII_PRINTABLE_REGEX, wrapAnsiCode2, wrapAnsiHyperlink2, matchAnsiEscape, forEachSegment, getWidth, getTokens, splitWords, getColonColorToken, getSgrTokens, removeActiveStyle, upsertActiveStyle, removeModifierStylesByClose, getColorStyle, applySgrResetCode, applySgrToken, applySgrParameters, applySgrResets, applyLeadingSgrResets, getClosingSgrSequence, getOpeningSgrSequence, wrapWord2, stringVisibleTrimSpacesRight2, expandTabs, restoreStylesAcrossRows, exec2, normalizeText;
 var init_wrap_ansi = __esm({
   "node_modules/wrap-ansi/index.js"() {
     "use strict";
@@ -24139,9 +24289,9 @@ var init_wrap_ansi = __esm({
       `${CSI_INTRODUCER}(?:${SGR_PARAMETERS}|${CSI_PARAMETERS})|${ANSI_ESCAPE}\\${ANSI_OSC2}(?:${LINK_PARAMETERS}|${OSC_STRING})`,
       "y"
     );
-    ANSI_SGR_MODIFIER_CLOSE_CODES = new Set(ansi_styles_default3.codes.values());
+    ANSI_SGR_MODIFIER_CLOSE_CODES = new Set(ansi_styles_default2.codes.values());
     ANSI_SGR_MODIFIER_CLOSE_CODES.delete(ANSI_SGR_RESET);
-    segmenter2 = new Intl.Segmenter();
+    segmenter5 = new Intl.Segmenter();
     getStringWidth = (string) => stringWidth(string, { countAnsiEscapeCodes: true });
     TAB_SIZE = 8;
     ESCAPE_INTRODUCER_REGEX = new RegExp(`[${ESCAPE_CHARACTERS}]`, "g");
@@ -24198,7 +24348,7 @@ var init_wrap_ansi = __esm({
           }
           return;
         }
-        for (const { segment } of segmenter2.segment(plainText)) {
+        for (const { segment } of segmenter5.segment(plainText)) {
           tokens.push({ value: segment, width: getStringWidth(segment) });
         }
       }, (escape2) => {
@@ -24360,7 +24510,7 @@ var init_wrap_ansi = __esm({
         upsertActiveStyle(activeStyles, colorStyle);
         return;
       }
-      const close = ansi_styles_default3.codes.get(code);
+      const close = ansi_styles_default2.codes.get(code);
       if (close !== void 0 && close !== ANSI_SGR_RESET) {
         upsertActiveStyle(activeStyles, {
           family: `modifier-${code}`,
@@ -24594,29 +24744,29 @@ var init_wrap_ansi = __esm({
 });
 
 // node_modules/terminal-size/index.js
-import process13 from "process";
+import process12 from "process";
 import { execFileSync as execFileSync7 } from "child_process";
 import fs2 from "fs";
-import tty4 from "tty";
+import tty3 from "tty";
 function terminalSize() {
-  const { env: env4, stdout, stderr } = process13;
+  const { env: env3, stdout, stderr } = process12;
   if (stdout?.columns && stdout?.rows) {
     return create(stdout.columns, stdout.rows);
   }
   if (stderr?.columns && stderr?.rows) {
     return create(stderr.columns, stderr.rows);
   }
-  if (env4.COLUMNS && env4.LINES) {
-    return create(env4.COLUMNS, env4.LINES);
+  if (env3.COLUMNS && env3.LINES) {
+    return create(env3.COLUMNS, env3.LINES);
   }
   const fallback = {
     columns: defaultColumns,
     rows: defaultRows
   };
-  if (process13.platform === "win32") {
+  if (process12.platform === "win32") {
     return tput() ?? fallback;
   }
-  if (process13.platform === "darwin") {
+  if (process12.platform === "darwin") {
     return devTty() ?? tput() ?? fallback;
   }
   return devTty() ?? tput() ?? resize() ?? fallback;
@@ -24627,12 +24777,12 @@ var init_terminal_size = __esm({
     "use strict";
     defaultColumns = 80;
     defaultRows = 24;
-    exec3 = (command, arguments_, { shell, env: env4 } = {}) => execFileSync7(command, arguments_, {
+    exec3 = (command, arguments_, { shell, env: env3 } = {}) => execFileSync7(command, arguments_, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       timeout: 500,
       shell,
-      env: env4
+      env: env3
     }).trim();
     create = (columns, rows) => ({
       columns: Number.parseInt(columns, 10),
@@ -24649,7 +24799,7 @@ var init_terminal_size = __esm({
       return { columns, rows };
     };
     isForegroundProcess = () => {
-      if (process13.platform !== "linux") {
+      if (process12.platform !== "linux") {
         return true;
       }
       try {
@@ -24674,16 +24824,16 @@ var init_terminal_size = __esm({
     };
     devTty = () => {
       try {
-        const flags = process13.platform === "darwin" ? fs2.constants.O_EVTONLY | fs2.constants.O_NONBLOCK : fs2.constants.O_NONBLOCK;
-        const { columns, rows } = tty4.WriteStream(fs2.openSync("/dev/tty", flags));
+        const flags = process12.platform === "darwin" ? fs2.constants.O_EVTONLY | fs2.constants.O_NONBLOCK : fs2.constants.O_NONBLOCK;
+        const { columns, rows } = tty3.WriteStream(fs2.openSync("/dev/tty", flags));
         return { columns, rows };
       } catch {
       }
     };
     tput = () => {
       try {
-        const columns = exec3("tput", ["cols"], { env: { TERM: "dumb", ...process13.env } });
-        const rows = exec3("tput", ["lines"], { env: { TERM: "dumb", ...process13.env } });
+        const columns = exec3("tput", ["cols"], { env: { TERM: "dumb", ...process12.env } });
+        const rows = exec3("tput", ["lines"], { env: { TERM: "dumb", ...process12.env } });
         if (columns && rows) {
           return createIfNotDefault(columns, rows);
         }
@@ -35820,7 +35970,7 @@ var require_react_reconciler_development = __commonJS({
                 if ("string" === typeof entry.name) {
                   var JSCompiler_temp_const = info2;
                   a: {
-                    var name = entry.name, env4 = entry.env, location = entry.debugLocation;
+                    var name = entry.name, env3 = entry.env, location = entry.debugLocation;
                     if (null != location) {
                       var childStack = formatOwnerStack(location), idx = childStack.lastIndexOf("\n"), lastLine2 = -1 === idx ? childStack : childStack.slice(idx + 1);
                       if (-1 !== lastLine2.indexOf(name)) {
@@ -35829,7 +35979,7 @@ var require_react_reconciler_development = __commonJS({
                       }
                     }
                     JSCompiler_inline_result = describeBuiltInComponentFrame(
-                      name + (env4 ? " [" + env4 + "]" : "")
+                      name + (env3 ? " [" + env3 + "]" : "")
                     );
                   }
                   info2 = JSCompiler_temp_const + JSCompiler_inline_result;
@@ -49618,7 +49768,7 @@ function getSgrFragments(code) {
         fragments.push({
           type: "start",
           code: openCode3,
-          endCode: ansi_styles_default3.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
+          endCode: ansi_styles_default2.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
         });
         index += SGR_ANSI_256_FRAGMENT_LENGTH;
         continue;
@@ -49628,7 +49778,7 @@ function getSgrFragments(code) {
         fragments.push({
           type: "start",
           code: openCode3,
-          endCode: ansi_styles_default3.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
+          endCode: ansi_styles_default2.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
         });
         index += SGR_TRUECOLOR_FRAGMENT_LENGTH;
         continue;
@@ -49637,7 +49787,7 @@ function getSgrFragments(code) {
       fragments.push({
         type: "start",
         code: openCode2,
-        endCode: ansi_styles_default3.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
+        endCode: ansi_styles_default2.color.ansi(codeNumber === SGR_EXTENDED_FOREGROUND_CODE ? SGR_DEFAULT_FOREGROUND_CODE : SGR_DEFAULT_BACKGROUND_CODE)
       });
       index++;
       continue;
@@ -49645,18 +49795,18 @@ function getSgrFragments(code) {
     if (endCodeNumbers.has(codeNumber)) {
       fragments.push({
         type: "end",
-        endCode: ansi_styles_default3.color.ansi(codeNumber)
+        endCode: ansi_styles_default2.color.ansi(codeNumber)
       });
       index++;
       continue;
     }
-    const mappedEndCode = ansi_styles_default3.codes.get(codeNumber);
+    const mappedEndCode = ansi_styles_default2.codes.get(codeNumber);
     if (mappedEndCode !== void 0) {
       const openCode2 = createSgrCode(sgrPrefix, [rawCodes[index]]);
       fragments.push({
         type: "start",
         code: openCode2,
-        endCode: ansi_styles_default3.color.ansi(mappedEndCode)
+        endCode: ansi_styles_default2.color.ansi(mappedEndCode)
       });
       index++;
       continue;
@@ -49665,7 +49815,7 @@ function getSgrFragments(code) {
     fragments.push({
       type: "start",
       code: openCode,
-      endCode: ansi_styles_default3.reset.open
+      endCode: ansi_styles_default2.reset.open
     });
     index++;
   }
@@ -50130,7 +50280,7 @@ var init_tokenize_ansi = __esm({
     EMOJI_PRESENTATION_GRAPHEME_REGEX = new RegExp("\\p{Emoji_Presentation}", "v");
     GRAPHEME_SEGMENTER = new Intl.Segmenter(void 0, { granularity: "grapheme" });
     endCodeNumbers = /* @__PURE__ */ new Set();
-    for (const [, end] of ansi_styles_default3.codes) {
+    for (const [, end] of ansi_styles_default2.codes) {
       endCodeNumbers.add(end);
     }
   }
@@ -50551,15 +50701,15 @@ function getEndCode(code) {
   }
   code = code.slice(2);
   if (code.startsWith("38")) {
-    return ansi_styles_default3.color.close;
+    return ansi_styles_default2.color.close;
   } else if (code.startsWith("48")) {
-    return ansi_styles_default3.bgColor.close;
+    return ansi_styles_default2.bgColor.close;
   }
-  const ret = ansi_styles_default3.codes.get(parseInt(code, 10));
+  const ret = ansi_styles_default2.codes.get(parseInt(code, 10));
   if (ret) {
-    return ansi_styles_default3.color.ansi(ret);
+    return ansi_styles_default2.color.ansi(ret);
   } else {
-    return ansi_styles_default3.reset.open;
+    return ansi_styles_default2.reset.open;
   }
 }
 function ansiCodesToString(codes) {
@@ -50567,7 +50717,7 @@ function ansiCodesToString(codes) {
   return [...deduplicated].join("");
 }
 function isIntensityCode(code) {
-  return code.code === ansi_styles_default3.bold.open || code.code === ansi_styles_default3.dim.open;
+  return code.code === ansi_styles_default2.bold.open || code.code === ansi_styles_default2.dim.open;
 }
 var endCodesSet, endCodesMap;
 var init_ansiCodes = __esm({
@@ -50577,9 +50727,9 @@ var init_ansiCodes = __esm({
     init_consts();
     endCodesSet = /* @__PURE__ */ new Set();
     endCodesMap = /* @__PURE__ */ new Map();
-    for (const [start, end] of ansi_styles_default3.codes) {
-      endCodesSet.add(ansi_styles_default3.color.ansi(end));
-      endCodesMap.set(ansi_styles_default3.color.ansi(start), ansi_styles_default3.color.ansi(end));
+    for (const [start, end] of ansi_styles_default2.codes) {
+      endCodesSet.add(ansi_styles_default2.color.ansi(end));
+      endCodesMap.set(ansi_styles_default2.color.ansi(start), ansi_styles_default2.color.ansi(end));
     }
     endCodesSet.add(linkEndCode);
     endCodesSet.add(linkEndCodeST);
@@ -50594,7 +50744,7 @@ function reduceAnsiCodes(codes) {
 function reduceAnsiCodesIncremental(codes, newCodes) {
   let ret = [...codes];
   for (const code of newCodes) {
-    if (code.code === ansi_styles_default3.reset.open) {
+    if (code.code === ansi_styles_default2.reset.open) {
       ret = [];
     } else if (endCodesSet.has(code.code)) {
       ret = ret.filter((retCode) => retCode.endCode !== code.code);
@@ -50792,7 +50942,7 @@ function tokenize(str, endChar = Number.POSITIVE_INFINITY) {
   const ret = [];
   let visible = 0;
   let codeEndIndex = 0;
-  for (const { segment, index } of segmenter3.segment(str)) {
+  for (const { segment, index } of segmenter6.segment(str)) {
     if (index < codeEndIndex)
       continue;
     const codePoint = segment.codePointAt(0);
@@ -50847,14 +50997,14 @@ function tokenize(str, endChar = Number.POSITIVE_INFINITY) {
   }
   return ret;
 }
-var segmenter3;
+var segmenter6;
 var init_tokenize = __esm({
   "node_modules/@alcalzone/ansi-tokenize/build/tokenize.js"() {
     "use strict";
     init_is_fullwidth_code_point();
     init_ansiCodes();
     init_consts();
-    segmenter3 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+    segmenter6 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
   }
 });
 
@@ -51511,7 +51661,7 @@ var init_dom = __esm({
 });
 
 // node_modules/ink/build/styles.js
-var positionEdges, applyPositionStyles, applyMarginStyles, applyPaddingStyles, flexWrapValues, flexDirectionValues, alignItemsValues, alignSelfValues, alignContentValues, justifyContentValues, applyFlexStyles, applyDimensionStyles, applyDisplayStyles, applyBorderStyles, applyGapStyles, styles6, styles_default;
+var positionEdges, applyPositionStyles, applyMarginStyles, applyPaddingStyles, flexWrapValues, flexDirectionValues, alignItemsValues, alignSelfValues, alignContentValues, justifyContentValues, applyFlexStyles, applyDimensionStyles, applyDisplayStyles, applyBorderStyles, applyGapStyles, styles4, styles_default;
 var init_styles = __esm({
   async "node_modules/ink/build/styles.js"() {
     "use strict";
@@ -51770,7 +51920,7 @@ var init_styles = __esm({
         node.setGap(src_default.GUTTER_ROW, style.rowGap);
       }
     };
-    styles6 = (node, style = {}, currentStyle = style) => {
+    styles4 = (node, style = {}, currentStyle = style) => {
       applyPositionStyles(node, style);
       applyMarginStyles(node, style);
       applyPaddingStyles(node, style);
@@ -51780,7 +51930,7 @@ var init_styles = __esm({
       applyBorderStyles(node, style, currentStyle);
       applyGapStyles(node, style);
     };
-    styles_default = styles6;
+    styles_default = styles4;
   }
 });
 
@@ -52591,7 +52741,7 @@ var require_backend = __commonJS({
               /***/
               ((__unused_webpack_module, exports2, __webpack_require__2) => {
                 "use strict";
-                var process23 = __webpack_require__2(169);
+                var process22 = __webpack_require__2(169);
                 function _typeof(o) {
                   "@babel/helpers - typeof";
                   return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -52771,8 +52921,8 @@ var require_backend = __commonJS({
                       error: error2
                     });
                     if (!window.dispatchEvent(event)) return;
-                  } else if ("object" === (typeof process23 === "undefined" ? "undefined" : _typeof(process23)) && "function" === typeof process23.emit) {
-                    process23.emit("uncaughtException", error2);
+                  } else if ("object" === (typeof process22 === "undefined" ? "undefined" : _typeof(process22)) && "function" === typeof process22.emit) {
+                    process22.emit("uncaughtException", error2);
                     return;
                   }
                   console.error(error2);
@@ -53540,7 +53690,7 @@ var require_backend = __commonJS({
             169: (
               /***/
               ((module2) => {
-                var process23 = module2.exports = {};
+                var process22 = module2.exports = {};
                 var cachedSetTimeout;
                 var cachedClearTimeout;
                 function defaultSetTimout() {
@@ -53645,7 +53795,7 @@ var require_backend = __commonJS({
                   draining = false;
                   runClearTimeout(timeout);
                 }
-                process23.nextTick = function(fun) {
+                process22.nextTick = function(fun) {
                   var args = new Array(arguments.length - 1);
                   if (arguments.length > 1) {
                     for (var i = 1; i < arguments.length; i++) {
@@ -53664,36 +53814,36 @@ var require_backend = __commonJS({
                 Item.prototype.run = function() {
                   this.fun.apply(null, this.array);
                 };
-                process23.title = "browser";
-                process23.browser = true;
-                process23.env = {};
-                process23.argv = [];
-                process23.version = "";
-                process23.versions = {};
+                process22.title = "browser";
+                process22.browser = true;
+                process22.env = {};
+                process22.argv = [];
+                process22.version = "";
+                process22.versions = {};
                 function noop2() {
                 }
-                process23.on = noop2;
-                process23.addListener = noop2;
-                process23.once = noop2;
-                process23.off = noop2;
-                process23.removeListener = noop2;
-                process23.removeAllListeners = noop2;
-                process23.emit = noop2;
-                process23.prependListener = noop2;
-                process23.prependOnceListener = noop2;
-                process23.listeners = function(name) {
+                process22.on = noop2;
+                process22.addListener = noop2;
+                process22.once = noop2;
+                process22.off = noop2;
+                process22.removeListener = noop2;
+                process22.removeAllListeners = noop2;
+                process22.emit = noop2;
+                process22.prependListener = noop2;
+                process22.prependOnceListener = noop2;
+                process22.listeners = function(name) {
                   return [];
                 };
-                process23.binding = function(name) {
+                process22.binding = function(name) {
                   throw new Error("process.binding is not supported");
                 };
-                process23.cwd = function() {
+                process22.cwd = function() {
                   return "/";
                 };
-                process23.chdir = function(dir) {
+                process22.chdir = function(dir) {
                   throw new Error("process.chdir is not supported");
                 };
-                process23.umask = function() {
+                process22.umask = function() {
                   return 0;
                 };
               })
@@ -54552,7 +54702,7 @@ var require_backend = __commonJS({
               )
             });
             ;
-            var process23 = __webpack_require__(169);
+            var process22 = __webpack_require__(169);
             function _typeof(o) {
               "@babel/helpers - typeof";
               return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -54574,8 +54724,8 @@ var require_backend = __commonJS({
                 if (!shouldLog) {
                   return;
                 }
-              } else if ((typeof process23 === "undefined" ? "undefined" : _typeof(process23)) === "object" && typeof process23.emit === "function") {
-                process23.emit("uncaughtException", error2);
+              } else if ((typeof process22 === "undefined" ? "undefined" : _typeof(process22)) === "object" && typeof process22.emit === "function") {
+                process22.emit("uncaughtException", error2);
                 return;
               }
               console["error"](error2);
@@ -59074,8 +59224,8 @@ var require_backend = __commonJS({
               }
               return "\n" + prefix + name + suffix;
             }
-            function describeDebugInfoFrame(name, env4) {
-              return describeBuiltInComponentFrame(name + (env4 ? " [" + env4 + "]" : ""));
+            function describeDebugInfoFrame(name, env3) {
+              return describeBuiltInComponentFrame(name + (env3 ? " [" + env3 + "]" : ""));
             }
             var reentry = false;
             var componentFrameCache;
@@ -59348,10 +59498,10 @@ var require_backend = __commonJS({
                 }
                 if (args.length > 3 && typeof args[0] === "string" && args[0].startsWith("%c%s%c ") && typeof args[1] === "string" && typeof args[2] === "string" && typeof args[3] === "string") {
                   var format2 = args[0].slice(7);
-                  var env4 = args[2].trim();
+                  var env3 = args[2].trim();
                   args = args.slice(4);
-                  if (env4 !== componentInfo.env) {
-                    args.unshift("[" + env4 + "] " + format2);
+                  if (env3 !== componentInfo.env) {
+                    args.unshift("[" + env3 + "] " + format2);
                   } else {
                     args.unshift(format2);
                   }
@@ -61690,8 +61840,8 @@ var require_backend = __commonJS({
                     var isSuspended = (instance.kind === FIBER_INSTANCE || instance.kind === FILTERED_FIBER_INSTANCE) && instance.data.tag === SuspenseComponent && instance.data.memoizedState !== null;
                     operations[i++] = isSuspended ? 1 : 0;
                     operations[i++] = suspense.environments.size;
-                    suspense.environments.forEach(function(count, env4) {
-                      operations[i++] = getStringID(env4);
+                    suspense.environments.forEach(function(count, env3) {
+                      operations[i++] = getStringID(env3);
                     });
                   });
                 }
@@ -61925,13 +62075,13 @@ var require_backend = __commonJS({
                 }
                 var componentInfo = instance.data;
                 var key = typeof componentInfo.key === "string" ? componentInfo.key : null;
-                var env4 = componentInfo.env;
+                var env3 = componentInfo.env;
                 var displayName = componentInfo.name || "";
-                if (typeof env4 === "string") {
+                if (typeof env3 === "string") {
                   if (secondaryEnv !== null) {
                     displayName = secondaryEnv + "(" + displayName + ")";
                   }
-                  displayName = env4 + "(" + displayName + ")";
+                  displayName = env3 + "(" + displayName + ")";
                 }
                 var elementType = types_ElementTypeVirtual;
                 var debugOwner = getUnfilteredOwner(componentInfo);
@@ -62058,8 +62208,8 @@ var require_backend = __commonJS({
                 if (fiberInstance.kind !== FIBER_INSTANCE) {
                   return;
                 }
-                suspenseNode.environments.forEach(function(count, env4) {
-                  getStringID(env4);
+                suspenseNode.environments.forEach(function(count, env3) {
+                  getStringID(env3);
                 });
                 pendingSuspenderChanges.add(fiberInstance.id);
               }
@@ -62108,15 +62258,15 @@ var require_backend = __commonJS({
                 if (suspendedBySet === void 0) {
                   suspendedBySet = /* @__PURE__ */ new Set();
                   suspenseNodeSuspendedBy.set(ioInfo, suspendedBySet);
-                  var env4 = ioInfo.env;
-                  if (env4 != null) {
+                  var env3 = ioInfo.env;
+                  if (env3 != null) {
                     var environmentCounts = parentSuspenseNode.environments;
-                    var count = environmentCounts.get(env4);
+                    var count = environmentCounts.get(env3);
                     if (count === void 0 || count === 0) {
-                      environmentCounts.set(env4, 1);
+                      environmentCounts.set(env3, 1);
                       recordSuspenseSuspenders(parentSuspenseNode);
                     } else {
-                      environmentCounts.set(env4, count + 1);
+                      environmentCounts.set(env3, count + 1);
                     }
                   }
                 }
@@ -62207,18 +62357,18 @@ var require_backend = __commonJS({
                       }
                       if (suspendedBySet !== void 0 && suspendedBySet.size === 0) {
                         suspenseNode.suspendedBy.delete(ioInfo);
-                        var env4 = ioInfo.env;
-                        if (env4 != null) {
+                        var env3 = ioInfo.env;
+                        if (env3 != null) {
                           var environmentCounts = suspenseNode.environments;
-                          var count = environmentCounts.get(env4);
+                          var count = environmentCounts.get(env3);
                           if (count === void 0 || count === 0) {
                             throw new Error("We are removing an environment but it was not in the set. This is a bug in React.");
                           }
                           if (count === 1) {
-                            environmentCounts.delete(env4);
+                            environmentCounts.delete(env3);
                             changedEnvironment = true;
                           } else {
-                            environmentCounts.set(env4, count - 1);
+                            environmentCounts.set(env3, count - 1);
                           }
                         }
                         if (suspenseNode.hasUniqueSuspenders && !ioExistsInSuspenseAncestor(suspenseNode, ioInfo)) {
@@ -67863,7 +68013,7 @@ var init_devtools = __esm({
 });
 
 // node_modules/ink/build/reconciler.js
-import process14 from "process";
+import process13 from "process";
 async function loadPackageJson() {
   const fs4 = await import("fs");
   const content = fs4.readFileSync(new URL("../package.json", import.meta.url), "utf8");
@@ -67882,7 +68032,7 @@ var init_reconciler = __esm({
     import_react = __toESM(require_react(), 1);
     await init_dom();
     await init_styles();
-    if (process14.env["DEV"] === "true") {
+    if (process13.env["DEV"] === "true") {
       let isDevtoolsInstalled = false;
       try {
         import.meta.resolve("react-devtools-core");
@@ -67964,7 +68114,7 @@ var init_reconciler = __esm({
       name: "ink",
       version: import_react.version
     };
-    if (process14.env["DEV"] === "true") {
+    if (process13.env["DEV"] === "true") {
       try {
         const loaded = await loadPackageJson();
         packageInfo = {
@@ -68359,20 +68509,20 @@ var init_colorize = __esm({
     init_source();
     rgbRegex = /^rgb\(\s*(?<red>\d+)\s*,\s*(?<green>\d+)\s*,\s*(?<blue>\d+)\s*\)$/;
     ansiRegex2 = /^ansi256\(\s?(?<value>\d+)\s?\)$/;
-    isNamedColor = (color) => foregroundColorNames2.includes(color);
+    isNamedColor = (color) => foregroundColorNames.includes(color);
     colorize = (text, color, type) => {
       if (!color) {
         return text;
       }
       if (isNamedColor(color)) {
         if (type === "foreground") {
-          return source_default2[color](text);
+          return source_default[color](text);
         }
         const methodName = `bg${color[0].toUpperCase() + color.slice(1)}`;
-        return source_default2[methodName](text);
+        return source_default[methodName](text);
       }
       if (color.startsWith("#")) {
-        return type === "foreground" ? source_default2.hex(color)(text) : source_default2.bgHex(color)(text);
+        return type === "foreground" ? source_default.hex(color)(text) : source_default.bgHex(color)(text);
       }
       if (color.startsWith("ansi256")) {
         const matches = ansiRegex2.exec(color);
@@ -68380,7 +68530,7 @@ var init_colorize = __esm({
           return text;
         }
         const value = Number(matches.groups["value"]);
-        return type === "foreground" ? source_default2.ansi256(value)(text) : source_default2.bgAnsi256(value)(text);
+        return type === "foreground" ? source_default.ansi256(value)(text) : source_default.bgAnsi256(value)(text);
       }
       if (color.startsWith("rgb")) {
         const matches = rgbRegex.exec(color);
@@ -68391,7 +68541,7 @@ var init_colorize = __esm({
         const firstValue = Number(red2);
         const secondValue = Number(green2);
         const thirdValue = Number(blue2);
-        return type === "foreground" ? source_default2.rgb(firstValue, secondValue, thirdValue)(text) : source_default2.bgRgb(firstValue, secondValue, thirdValue)(text);
+        return type === "foreground" ? source_default.rgb(firstValue, secondValue, thirdValue)(text) : source_default.bgRgb(firstValue, secondValue, thirdValue)(text);
       }
       return text;
     };
@@ -68411,7 +68561,7 @@ var init_render_border = __esm({
       let styled = colorize_default(segment, fg, "foreground");
       styled = colorize_default(styled, bg, "background");
       if (isDim) {
-        styled = source_default2.dim(styled);
+        styled = source_default.dim(styled);
       }
       return styled;
     };
@@ -69048,7 +69198,7 @@ var require_onetime = __commonJS({
 });
 
 // node_modules/ink/node_modules/restore-cursor/index.js
-import process15 from "process";
+import process14 from "process";
 var import_onetime2, import_signal_exit3, restoreCursor2, restore_cursor_default2;
 var init_restore_cursor = __esm({
   "node_modules/ink/node_modules/restore-cursor/index.js"() {
@@ -69057,7 +69207,7 @@ var init_restore_cursor = __esm({
     import_signal_exit3 = __toESM(require_signal_exit(), 1);
     restoreCursor2 = (0, import_onetime2.default)(() => {
       (0, import_signal_exit3.default)(() => {
-        process15.stderr.write("\x1B[?25h");
+        process14.stderr.write("\x1B[?25h");
       }, { alwaysLast: true });
     });
     restore_cursor_default2 = restoreCursor2;
@@ -69065,7 +69215,7 @@ var init_restore_cursor = __esm({
 });
 
 // node_modules/ink/node_modules/cli-cursor/index.js
-import process16 from "process";
+import process15 from "process";
 var isHidden2, cliCursor2, cli_cursor_default2;
 var init_cli_cursor = __esm({
   "node_modules/ink/node_modules/cli-cursor/index.js"() {
@@ -69073,14 +69223,14 @@ var init_cli_cursor = __esm({
     init_restore_cursor();
     isHidden2 = false;
     cliCursor2 = {};
-    cliCursor2.show = (writableStream = process16.stderr) => {
+    cliCursor2.show = (writableStream = process15.stderr) => {
       if (!writableStream.isTTY) {
         return;
       }
       isHidden2 = false;
       writableStream.write("\x1B[?25h");
     };
-    cliCursor2.hide = (writableStream = process16.stderr) => {
+    cliCursor2.hide = (writableStream = process15.stderr) => {
       if (!writableStream.isTTY) {
         return;
       }
@@ -69130,12 +69280,12 @@ function lineUpdate(previous, next, columns) {
   }
   let textLength = 0;
   let column = 0;
-  if (printableAscii.test(previousText) && printableAscii.test(nextText)) {
+  if (printableAscii2.test(previousText) && printableAscii2.test(nextText)) {
     textLength = textLimit;
     column = textLimit;
   } else {
-    const previousSegments = segmenter4.segment(previousText)[Symbol.iterator]();
-    for (const { segment, index } of segmenter4.segment(nextText)) {
+    const previousSegments = segmenter7.segment(previousText)[Symbol.iterator]();
+    for (const { segment, index } of segmenter7.segment(nextText)) {
       if (index + segment.length > textLimit || previousSegments.next().value?.segment !== segment) {
         break;
       }
@@ -69147,27 +69297,27 @@ function lineUpdate(previous, next, columns) {
     return full;
   }
   let offset = textLength;
-  let styles7 = "";
+  let styles5 = "";
   for (const match of codes) {
     if (match.index > offset || match.index + match[0].length > commonLength) {
       break;
     }
     offset += match[0].length;
-    styles7 += match[0];
+    styles5 += match[0];
   }
-  const partial = base_exports.cursorTo(column) + base_exports.eraseEndLine + styles7 + next.slice(offset);
+  const partial = base_exports.cursorTo(column) + base_exports.eraseEndLine + styles5 + next.slice(offset);
   return partial.length < full.length ? partial : full;
 }
-var segmenter4, sgr, control, printableAscii;
+var segmenter7, sgr, control, printableAscii2;
 var init_line_update = __esm({
   "node_modules/ink/build/line-update.js"() {
     "use strict";
     init_ansi_escapes();
     init_string_width();
-    segmenter4 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+    segmenter7 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
     sgr = /\u{1B}\[[\d;]*m/gu;
     control = /\p{Control}/u;
-    printableAscii = /^[ -~]*$/u;
+    printableAscii2 = /^[ -~]*$/u;
   }
 });
 
@@ -70160,14 +70310,14 @@ var init_AppContext = __esm({
 
 // node_modules/ink/build/components/StdinContext.js
 import { EventEmitter as EventEmitter2 } from "events";
-import process17 from "process";
+import process16 from "process";
 var import_react3, StdinContext, StdinContext_default;
 var init_StdinContext = __esm({
   "node_modules/ink/build/components/StdinContext.js"() {
     "use strict";
     import_react3 = __toESM(require_react(), 1);
     StdinContext = (0, import_react3.createContext)({
-      stdin: process17.stdin,
+      stdin: process16.stdin,
       // eslint-disable-next-line @typescript-eslint/naming-convention
       internal_eventEmitter: new EventEmitter2(),
       setRawMode() {
@@ -70184,14 +70334,14 @@ var init_StdinContext = __esm({
 });
 
 // node_modules/ink/build/components/StdoutContext.js
-import process18 from "process";
+import process17 from "process";
 var import_react4, StdoutContext, StdoutContext_default;
 var init_StdoutContext = __esm({
   "node_modules/ink/build/components/StdoutContext.js"() {
     "use strict";
     import_react4 = __toESM(require_react(), 1);
     StdoutContext = (0, import_react4.createContext)({
-      stdout: process18.stdout,
+      stdout: process17.stdout,
       write() {
       }
     });
@@ -70201,14 +70351,14 @@ var init_StdoutContext = __esm({
 });
 
 // node_modules/ink/build/components/StderrContext.js
-import process19 from "process";
+import process18 from "process";
 var import_react5, StderrContext, StderrContext_default;
 var init_StderrContext = __esm({
   "node_modules/ink/build/components/StderrContext.js"() {
     "use strict";
     import_react5 = __toESM(require_react(), 1);
     StderrContext = (0, import_react5.createContext)({
-      stderr: process19.stderr,
+      stderr: process18.stderr,
       write() {
       }
     });
@@ -70668,24 +70818,24 @@ function Text({ color, backgroundColor, dimColor = false, bold: bold2 = false, i
   }
   const transform = (text) => {
     if (dimColor) {
-      text = source_default2.dim(text);
+      text = source_default.dim(text);
     }
     text = colorize_default(text, color, "foreground");
     text = colorize_default(text, effectiveBackgroundColor, "background");
     if (bold2) {
-      text = source_default2.bold(text);
+      text = source_default.bold(text);
     }
     if (italic2) {
-      text = source_default2.italic(text);
+      text = source_default.italic(text);
     }
     if (underline2) {
-      text = source_default2.underline(text);
+      text = source_default.underline(text);
     }
     if (strikethrough2) {
-      text = source_default2.strikethrough(text);
+      text = source_default.strikethrough(text);
     }
     if (inverse2) {
-      text = source_default2.inverse(text);
+      text = source_default.inverse(text);
     }
     return text;
   };
@@ -70872,7 +71022,7 @@ var init_ErrorBoundary = __esm({
 
 // node_modules/ink/build/components/App.js
 import { EventEmitter as EventEmitter3 } from "events";
-import process20 from "process";
+import process19 from "process";
 function App({ children, stdin, stdout, stderr, writeToStdout, writeToStderr, exitOnCtrlC, onExit: onExit2, onWaitUntilRenderFlush, onSuspendTerminal, onKittyQueryResponse, onRegisterInputControl, setCursorPosition, interactive, renderThrottleMs }) {
   const isFocusEnabledRef = (0, import_react15.useRef)(true);
   const [activeFocusId, setActiveFocusId] = (0, import_react15.useState)(void 0);
@@ -71055,7 +71205,7 @@ function App({ children, stdin, stdout, stderr, writeToStdout, writeToStderr, ex
   }, [stdin, handleReadable]);
   const handleSetRawMode = (0, import_react15.useCallback)((isEnabled) => {
     if (!rawModeStdin) {
-      if (stdin === process20.stdin) {
+      if (stdin === process19.stdin) {
         throw new Error("Raw mode is not supported on the current process.stdin, which Ink uses as input stream by default.\nRead about how to prevent this error on https://github.com/vadimdemedes/ink/#israwmodesupported");
       }
       throw new Error("Raw mode is not supported on the stdin provided to Ink.\nRead about how to prevent this error on https://github.com/vadimdemedes/ink/#israwmodesupported");
@@ -71383,7 +71533,7 @@ var init_RootNodeContext = __esm({
 });
 
 // node_modules/ink/build/ink.js
-import process21 from "process";
+import process20 from "process";
 var import_react17, import_signal_exit4, import_constants2, noop, yieldImmediate, isWindowsConsole, homeAndEraseDown, shouldClearTerminalForFrame, isErrorInput, getWritableStreamState, settleThrottle, Ink;
 var init_ink = __esm({
   async "node_modules/ink/build/ink.js"() {
@@ -71416,7 +71566,7 @@ var init_ink = __esm({
     yieldImmediate = async () => new Promise((resolve5) => {
       setImmediate(resolve5);
     });
-    isWindowsConsole = process21.platform === "win32";
+    isWindowsConsole = process20.platform === "win32";
     homeAndEraseDown = base_exports.cursorTo(0, 0) + base_exports.eraseDown;
     shouldClearTerminalForFrame = ({ isStdoutTty, viewportRows, previousViewportRows, previousOutputHeight, nextOutputHeight, isUnmounting }) => {
       if (!isStdoutTty) {
@@ -71603,7 +71753,7 @@ var init_ink = __esm({
         this.options = options;
         this.rootNode = createNode("ink-root");
         this.rootNode.onComputeLayout = this.calculateLayout;
-        this.isScreenReaderEnabled = options.isScreenReaderEnabled ?? process21.env["INK_SCREEN_READER"] === "true";
+        this.isScreenReaderEnabled = options.isScreenReaderEnabled ?? process20.env["INK_SCREEN_READER"] === "true";
         this.interactive = this.resolveInteractiveOption(options.interactive);
         this.alternateScreen = false;
         const isUnthrottled = options.debug || this.isScreenReaderEnabled;
@@ -71663,7 +71813,7 @@ var init_ink = __esm({
         }, null);
         this.unsubscribeExit = (0, import_signal_exit4.default)(this.unmount, { alwaysLast: false });
         this.setAlternateScreen(Boolean(options.alternateScreen));
-        if (process21.env["DEV"] === "true") {
+        if (process20.env["DEV"] === "true") {
           reconciler_default.injectIntoDevTools();
         }
         if (options.patchConsole) {
@@ -72036,7 +72186,7 @@ var init_ink = __esm({
         }
         this.isUnmounting = true;
         if (this.beforeExitHandler) {
-          process21.off("beforeExit", this.beforeExitHandler);
+          process20.off("beforeExit", this.beforeExitHandler);
           this.beforeExitHandler = void 0;
         }
         const { stdout } = this.options;
@@ -72115,7 +72265,7 @@ var init_ink = __esm({
           this.beforeExitHandler = () => {
             this.unmount();
           };
-          process21.once("beforeExit", this.beforeExitHandler);
+          process20.once("beforeExit", this.beforeExitHandler);
         }
         return this.exitPromise;
       }
@@ -72204,7 +72354,7 @@ var init_ink = __esm({
 
 // node_modules/ink/build/render.js
 import { Stream } from "stream";
-import process22 from "process";
+import process21 from "process";
 var render, render_default, getOptions, getInstance;
 var init_render = __esm({
   async "node_modules/ink/build/render.js"() {
@@ -72212,7 +72362,7 @@ var init_render = __esm({
     await init_ink();
     init_instances();
     render = (node, options) => {
-      const { stdout = process22.stdout, stdin = process22.stdin, stderr = process22.stderr, exitOnCtrlC = true, patchConsole: patchConsole2 = true, ...renderOptions } = getOptions(options);
+      const { stdout = process21.stdout, stdin = process21.stdin, stderr = process21.stderr, exitOnCtrlC = true, patchConsole: patchConsole2 = true, ...renderOptions } = getOptions(options);
       const inkOptions = {
         stdout,
         stdin,
@@ -72246,7 +72396,7 @@ var init_render = __esm({
       if (stdout instanceof Stream) {
         return {
           stdout,
-          stdin: process22.stdin
+          stdin: process21.stdin
         };
       }
       return stdout;
@@ -72258,7 +72408,7 @@ var init_render = __esm({
         instances_default.set(stdout, newInstance);
         return newInstance;
       }
-      process22.stderr.write("Warning: render() was called again for the same stdout before the previous Ink instance was unmounted. Reusing stdout across multiple render() calls is unsupported. Call unmount() first.\n");
+      process21.stderr.write("Warning: render() was called again for the same stdout before the previous Ink instance was unmounted. Reusing stdout across multiple render() calls is unsupported. Call unmount() first.\n");
       return instance;
     };
   }
@@ -75071,11 +75221,11 @@ ${prompt}`;
       }
       // ---- Helpers ------------------------------------------------------------
       cleanEnv() {
-        const env4 = { ...process.env };
+        const env3 = { ...process.env };
         for (const key of NESTED_SESSION_VARS2) {
-          delete env4[key];
+          delete env3[key];
         }
-        return env4;
+        return env3;
       }
     };
   }
@@ -76278,11 +76428,11 @@ var CodexBackendError = class extends BackendError {
     this.name = "CodexBackendError";
   }
 };
-function isCodexHostEnv(env4) {
-  return env4.PHONE_A_FRIEND_HOST?.toLowerCase() === "codex";
+function isCodexHostEnv(env3) {
+  return env3.PHONE_A_FRIEND_HOST?.toLowerCase() === "codex";
 }
-function assertNotCodexHost(env4) {
-  if (!isCodexHostEnv(env4)) return;
+function assertNotCodexHost(env3) {
+  if (!isCodexHostEnv(env3)) return;
   throw new CodexBackendError(
     "Codex is already the host for this Phone-a-Friend invocation. Choose another friend backend such as antigravity, claude, gemini, opencode, ollama, or xai."
   );
@@ -76302,14 +76452,14 @@ var CodexBackend = class {
   nativeReviewScopes = /* @__PURE__ */ new Set(["branch", "working-tree"]);
   async run(opts) {
     assertNotCodexHost(opts.env);
-    const env4 = { ...opts.env };
-    if (!isInPath("codex", env4)) {
+    const env3 = { ...opts.env };
+    if (!isInPath("codex", env3)) {
       throw new CodexBackendError(
         `codex CLI not found in PATH. Install it: ${INSTALL_HINTS.codex}`
       );
     }
     if (opts.schema && opts.resumeSession && opts.sessionId) {
-      await assertResumeSchemaSupport(env4, opts.timeoutSeconds * 1e3);
+      await assertResumeSchemaSupport(env3, opts.timeoutSeconds * 1e3);
     }
     const tmpDir = mkdtempSync(join(tmpdir(), "phone-a-friend-"));
     const outputPath = join(tmpDir, "codex-last-message.txt");
@@ -76336,7 +76486,7 @@ var CodexBackend = class {
       try {
         const result = await spawnCli("codex", args, {
           timeoutMs: opts.timeoutSeconds * 1e3,
-          env: env4,
+          env: env3,
           // Fresh exec passes -C; resume has no -C, so the repo root must be
           // the process cwd or the resumed thread works in PaF's own cwd.
           cwd: opts.resumeSession && opts.sessionId ? opts.repoPath : void 0,
@@ -76482,10 +76632,10 @@ function buildCodexExecArgs(opts) {
   args.push(largePromptStdin(opts.prompt) === void 0 ? opts.prompt : "-");
   return args;
 }
-function assertResumeSchemaSupport(env4, timeoutMs) {
+function assertResumeSchemaSupport(env3, timeoutMs) {
   return new Promise((resolve5, reject) => {
     execFile("codex", ["exec", "resume", "--help"], {
-      env: env4,
+      env: env3,
       encoding: "utf8",
       timeout: timeoutMs > 0 ? Math.min(timeoutMs, 3e3) : 3e3,
       killSignal: "SIGKILL",
@@ -76939,8 +77089,8 @@ function extractErrorMessage(text) {
   if (errMatch) return errMatch[1].trim();
   return void 0;
 }
-function isDeadCacheDisabled(env4 = process.env) {
-  const value = env4.PHONE_A_FRIEND_GEMINI_DEAD_CACHE;
+function isDeadCacheDisabled(env3 = process.env) {
+  const value = env3.PHONE_A_FRIEND_GEMINI_DEAD_CACHE;
   if (!value) return false;
   return /^(0|false|no|off)$/i.test(value.trim());
 }
@@ -77411,8 +77561,8 @@ function extractClaudeSchemaOutput(stdout) {
   }
   return stdout;
 }
-function claudeMaxTurns(env4) {
-  const value = env4.CLAUDE_MAX_TURNS?.trim();
+function claudeMaxTurns(env3) {
+  const value = env3.CLAUDE_MAX_TURNS?.trim();
   return value ? value : null;
 }
 function isClaudeTurnLimit(stdout) {
@@ -77450,8 +77600,8 @@ var ClaudeBackend = class {
    * Without this, spawning claude from inside a Claude Code session fails with:
    * "Claude Code cannot be launched inside another Claude Code session."
    */
-  cleanEnv(env4) {
-    const cleaned = { ...env4 };
+  cleanEnv(env3) {
+    const cleaned = { ...env3 };
     for (const key of NESTED_SESSION_VARS) {
       delete cleaned[key];
     }
@@ -77703,17 +77853,17 @@ function parseOpenCodeMajor(versionOutput) {
 }
 var OPENCODE_VERSION_PROBE_TIMEOUT_MS = 3e3;
 var majorCache = /* @__PURE__ */ new Map();
-function detectOpenCodeMajor(env4, opts = {}) {
+function detectOpenCodeMajor(env3, opts = {}) {
   const spawnCwd = opts.cwd ?? process.cwd();
-  const absolutePath = (env4.PATH ?? "").split(pathDelimiter2).map((dir) => resolvePath2(spawnCwd, dir || ".")).join(pathDelimiter2);
-  const lookupEnv = { ...env4, PATH: absolutePath };
+  const absolutePath = (env3.PATH ?? "").split(pathDelimiter2).map((dir) => resolvePath2(spawnCwd, dir || ".")).join(pathDelimiter2);
+  const lookupEnv = { ...env3, PATH: absolutePath };
   const candidate = resolveExecutableCandidates("opencode", lookupEnv)[0];
   if (!candidate) return Promise.resolve(null);
   const key = `${candidate.resolvedPath}\0${absolutePath}`;
   const cached = majorCache.get(key);
   if (cached) return cached;
   const probe = probeVersion(candidate.path, {
-    env: env4,
+    env: env3,
     timeoutMs: opts.timeoutMs ?? OPENCODE_VERSION_PROBE_TIMEOUT_MS
   }).then((result) => result.version ? parseOpenCodeMajor(result.version) : null).catch(() => null);
   majorCache.set(key, probe);
@@ -77750,11 +77900,11 @@ function requireKnownMajor(major, what) {
     );
   }
 }
-function isOpenCodeHostEnv(env4) {
-  return env4.PHONE_A_FRIEND_HOST?.toLowerCase() === "opencode";
+function isOpenCodeHostEnv(env3) {
+  return env3.PHONE_A_FRIEND_HOST?.toLowerCase() === "opencode";
 }
-function assertNotOpenCodeHost(env4) {
-  if (!isOpenCodeHostEnv(env4)) return;
+function assertNotOpenCodeHost(env3) {
+  if (!isOpenCodeHostEnv(env3)) return;
   throw new OpenCodeBackendError(
     "OpenCode is already the host for this Phone-a-Friend invocation. Choose another friend backend such as antigravity, codex, gemini, claude, ollama, or xai."
   );
@@ -78040,11 +78190,11 @@ var GrokBackendError = class extends BackendError {
   }
 };
 var FINISHED_STOP_REASONS = /* @__PURE__ */ new Set(["stop", "length", "end_turn"]);
-function isGrokHostEnv(env4) {
-  return env4.GROK_AGENT === "1" || env4.PHONE_A_FRIEND_HOST?.toLowerCase() === "grok";
+function isGrokHostEnv(env3) {
+  return env3.GROK_AGENT === "1" || env3.PHONE_A_FRIEND_HOST?.toLowerCase() === "grok";
 }
-function assertNotGrokHost(env4) {
-  if (!isGrokHostEnv(env4)) return;
+function assertNotGrokHost(env3) {
+  if (!isGrokHostEnv(env3)) return;
   throw new GrokBackendError(
     "Grok is already the host for this Phone-a-Friend invocation. Choose another friend backend such as antigravity, codex, gemini, claude, opencode, pi, ollama, or xai."
   );
@@ -78617,11 +78767,11 @@ var Help = class {
         visibleOptions.push(helpOption);
       } else if (helpOption.long && !removeLong) {
         visibleOptions.push(
-          cmd.createOption(helpOption.long, helpOption.description)
+          cmd.createOption(helpOption.long, helpOption.description).helpGroup(helpOption.helpGroupHeading)
         );
       } else if (helpOption.short && !removeShort) {
         visibleOptions.push(
-          cmd.createOption(helpOption.short, helpOption.description)
+          cmd.createOption(helpOption.short, helpOption.description).helpGroup(helpOption.helpGroupHeading)
         );
       }
     }
@@ -79153,7 +79303,7 @@ var Option = class {
     this.description = description || "";
     this.required = flags.includes("<");
     this.optional = flags.includes("[");
-    this.variadic = /\w\.\.\.[>\]]$/.test(flags);
+    this.variadic = /\p{ID_Continue}\.\.\.[>\]]$/u.test(flags);
     this.mandatory = false;
     const optionFlags = splitOptionFlags(flags);
     this.short = optionFlags.shortFlag;
@@ -80336,7 +80486,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
   getOptionValueSourceWithGlobals(key) {
     let source;
     this._getCommandAndAncestors().forEach((cmd) => {
-      if (cmd.getOptionValueSource(key) !== void 0) {
+      if (Object.hasOwn(cmd._optionValueSources, key)) {
         source = cmd.getOptionValueSource(key);
       }
     });
@@ -80979,7 +81129,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
       return arg.length > 1 && arg[0] === "-";
     }
     const negativeNumberArg = (arg) => {
-      if (!/^-(\d+|\d*\.\d+)(e[+-]?\d+)?$/.test(arg)) return false;
+      if (!/^-(\d+|\d*\.\d+)([eE][+-]?\d+)?$/.test(arg)) return false;
       return !this._getCommandAndAncestors().some(
         (cmd) => cmd.options.map((opt) => opt.short).some((short) => /^-\d$/.test(short))
       );
@@ -81427,7 +81577,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
    * (This does not override a group set directly on the subcommand using .helpGroup().)
    *
    * @example
-   * program.commandsGroup('Development Commands:);
+   * program.commandsGroup('Development Commands:');
    * program.command('watch')...
    * program.command('lint')...
    * ...
@@ -81598,7 +81748,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
    * Pass in false to disable the built-in help option.
    *
    * @example
-   * program.helpOption('-?, --help' 'show help'); // customise
+   * program.helpOption('-?, --help', 'show help'); // customise
    * program.helpOption(false); // disable
    *
    * @param {(string | boolean)} flags
@@ -81727,16 +81877,20 @@ function incrementNodeInspectorPort(args) {
     let debugHost = "127.0.0.1";
     let debugPort = "9229";
     let match;
-    if ((match = arg.match(/^(--inspect(-brk)?)$/)) !== null) {
+    if ((match = arg.match(/^(--inspect(-brk|-wait)?)$/)) !== null) {
       debugOption = match[1];
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+)$/)) !== null) {
+    } else if ((match = arg.match(
+      /^(--inspect(-brk|-port|-wait)?)=(\[[^\]]+\]|[^:]+)$/
+    )) !== null) {
       debugOption = match[1];
       if (/^\d+$/.test(match[3])) {
         debugPort = match[3];
       } else {
         debugHost = match[3];
       }
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+):(\d+)$/)) !== null) {
+    } else if ((match = arg.match(
+      /^(--inspect(-brk|-port|-wait)?)=(\[[^\]]+\]|[^:]+):(\d+)$/
+    )) !== null) {
       debugOption = match[1];
       debugHost = match[3];
       debugPort = match[4];
@@ -81759,503 +81913,9 @@ function useColor() {
 var program = new Command();
 
 // node_modules/ora/index.js
+init_source();
 import process9 from "process";
 import { stripVTControlCharacters as stripVTControlCharacters3 } from "util";
-
-// node_modules/ora/node_modules/chalk/source/vendor/ansi-styles/index.js
-var ANSI_BACKGROUND_OFFSET = 10;
-var wrapAnsi16 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
-var wrapAnsi256 = (offset = 0) => (code) => `\x1B[${38 + offset};5;${code}m`;
-var wrapAnsi16m = (offset = 0) => (red2, green2, blue2) => `\x1B[${38 + offset};2;${red2};${green2};${blue2}m`;
-var styles = {
-  modifier: {
-    reset: [0, 0],
-    // 21 isn't widely supported and 22 does the same thing
-    bold: [1, 22],
-    dim: [2, 22],
-    italic: [3, 23],
-    underline: [4, 24],
-    overline: [53, 55],
-    inverse: [7, 27],
-    hidden: [8, 28],
-    strikethrough: [9, 29]
-  },
-  color: {
-    black: [30, 39],
-    red: [31, 39],
-    green: [32, 39],
-    yellow: [33, 39],
-    blue: [34, 39],
-    magenta: [35, 39],
-    cyan: [36, 39],
-    white: [37, 39],
-    // Bright color
-    blackBright: [90, 39],
-    gray: [90, 39],
-    // Alias of `blackBright`
-    grey: [90, 39],
-    // Alias of `blackBright`
-    redBright: [91, 39],
-    greenBright: [92, 39],
-    yellowBright: [93, 39],
-    blueBright: [94, 39],
-    magentaBright: [95, 39],
-    cyanBright: [96, 39],
-    whiteBright: [97, 39]
-  },
-  bgColor: {
-    bgBlack: [40, 49],
-    bgRed: [41, 49],
-    bgGreen: [42, 49],
-    bgYellow: [43, 49],
-    bgBlue: [44, 49],
-    bgMagenta: [45, 49],
-    bgCyan: [46, 49],
-    bgWhite: [47, 49],
-    // Bright color
-    bgBlackBright: [100, 49],
-    bgGray: [100, 49],
-    // Alias of `bgBlackBright`
-    bgGrey: [100, 49],
-    // Alias of `bgBlackBright`
-    bgRedBright: [101, 49],
-    bgGreenBright: [102, 49],
-    bgYellowBright: [103, 49],
-    bgBlueBright: [104, 49],
-    bgMagentaBright: [105, 49],
-    bgCyanBright: [106, 49],
-    bgWhiteBright: [107, 49]
-  }
-};
-var modifierNames = Object.keys(styles.modifier);
-var foregroundColorNames = Object.keys(styles.color);
-var backgroundColorNames = Object.keys(styles.bgColor);
-var colorNames = [...foregroundColorNames, ...backgroundColorNames];
-function assembleStyles() {
-  const codes = /* @__PURE__ */ new Map();
-  for (const [groupName, group] of Object.entries(styles)) {
-    for (const [styleName, style] of Object.entries(group)) {
-      styles[styleName] = {
-        open: `\x1B[${style[0]}m`,
-        close: `\x1B[${style[1]}m`
-      };
-      group[styleName] = styles[styleName];
-      codes.set(style[0], style[1]);
-    }
-    Object.defineProperty(styles, groupName, {
-      value: group,
-      enumerable: false
-    });
-  }
-  Object.defineProperty(styles, "codes", {
-    value: codes,
-    enumerable: false
-  });
-  styles.color.close = "\x1B[39m";
-  styles.bgColor.close = "\x1B[49m";
-  styles.color.ansi = wrapAnsi16();
-  styles.color.ansi256 = wrapAnsi256();
-  styles.color.ansi16m = wrapAnsi16m();
-  styles.bgColor.ansi = wrapAnsi16(ANSI_BACKGROUND_OFFSET);
-  styles.bgColor.ansi256 = wrapAnsi256(ANSI_BACKGROUND_OFFSET);
-  styles.bgColor.ansi16m = wrapAnsi16m(ANSI_BACKGROUND_OFFSET);
-  Object.defineProperties(styles, {
-    rgbToAnsi256: {
-      value(red2, green2, blue2) {
-        if (red2 === green2 && green2 === blue2) {
-          if (red2 < 8) {
-            return 16;
-          }
-          if (red2 > 248) {
-            return 231;
-          }
-          return Math.round((red2 - 8) / 247 * 24) + 232;
-        }
-        return 16 + 36 * Math.round(red2 / 255 * 5) + 6 * Math.round(green2 / 255 * 5) + Math.round(blue2 / 255 * 5);
-      },
-      enumerable: false
-    },
-    hexToRgb: {
-      value(hex) {
-        const matches = /[a-f\d]{6}|[a-f\d]{3}/i.exec(hex.toString(16));
-        if (!matches) {
-          return [0, 0, 0];
-        }
-        let [colorString] = matches;
-        if (colorString.length === 3) {
-          colorString = [...colorString].map((character) => character + character).join("");
-        }
-        const integer = Number.parseInt(colorString, 16);
-        return [
-          /* eslint-disable no-bitwise */
-          integer >> 16 & 255,
-          integer >> 8 & 255,
-          integer & 255
-          /* eslint-enable no-bitwise */
-        ];
-      },
-      enumerable: false
-    },
-    hexToAnsi256: {
-      value: (hex) => styles.rgbToAnsi256(...styles.hexToRgb(hex)),
-      enumerable: false
-    },
-    ansi256ToAnsi: {
-      value(code) {
-        if (code < 8) {
-          return 30 + code;
-        }
-        if (code < 16) {
-          return 90 + (code - 8);
-        }
-        let red2;
-        let green2;
-        let blue2;
-        if (code >= 232) {
-          red2 = ((code - 232) * 10 + 8) / 255;
-          green2 = red2;
-          blue2 = red2;
-        } else {
-          code -= 16;
-          const remainder = code % 36;
-          red2 = Math.floor(code / 36) / 5;
-          green2 = Math.floor(remainder / 6) / 5;
-          blue2 = remainder % 6 / 5;
-        }
-        const value = Math.max(red2, green2, blue2) * 2;
-        if (value === 0) {
-          return 30;
-        }
-        let result = 30 + (Math.round(blue2) << 2 | Math.round(green2) << 1 | Math.round(red2));
-        if (value === 2) {
-          result += 60;
-        }
-        return result;
-      },
-      enumerable: false
-    },
-    rgbToAnsi: {
-      value: (red2, green2, blue2) => styles.ansi256ToAnsi(styles.rgbToAnsi256(red2, green2, blue2)),
-      enumerable: false
-    },
-    hexToAnsi: {
-      value: (hex) => styles.ansi256ToAnsi(styles.hexToAnsi256(hex)),
-      enumerable: false
-    }
-  });
-  return styles;
-}
-var ansiStyles = assembleStyles();
-var ansi_styles_default = ansiStyles;
-
-// node_modules/ora/node_modules/chalk/source/vendor/supports-color/index.js
-import process3 from "process";
-import os from "os";
-import tty from "tty";
-function hasFlag(flag, argv = globalThis.Deno ? globalThis.Deno.args : process3.argv) {
-  const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
-  const position = argv.indexOf(prefix + flag);
-  const terminatorPosition = argv.indexOf("--");
-  return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
-}
-var { env } = process3;
-var flagForceColor;
-if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false") || hasFlag("color=never")) {
-  flagForceColor = 0;
-} else if (hasFlag("color") || hasFlag("colors") || hasFlag("color=true") || hasFlag("color=always")) {
-  flagForceColor = 1;
-}
-function envForceColor() {
-  if ("FORCE_COLOR" in env) {
-    if (env.FORCE_COLOR === "true") {
-      return 1;
-    }
-    if (env.FORCE_COLOR === "false") {
-      return 0;
-    }
-    return env.FORCE_COLOR.length === 0 ? 1 : Math.min(Number.parseInt(env.FORCE_COLOR, 10), 3);
-  }
-}
-function translateLevel(level) {
-  if (level === 0) {
-    return false;
-  }
-  return {
-    level,
-    hasBasic: true,
-    has256: level >= 2,
-    has16m: level >= 3
-  };
-}
-function _supportsColor(haveStream, { streamIsTTY, sniffFlags = true } = {}) {
-  const noFlagForceColor = envForceColor();
-  if (noFlagForceColor !== void 0) {
-    flagForceColor = noFlagForceColor;
-  }
-  const forceColor = sniffFlags ? flagForceColor : noFlagForceColor;
-  if (forceColor === 0) {
-    return 0;
-  }
-  if (sniffFlags) {
-    if (hasFlag("color=16m") || hasFlag("color=full") || hasFlag("color=truecolor")) {
-      return 3;
-    }
-    if (hasFlag("color=256")) {
-      return 2;
-    }
-  }
-  if ("TF_BUILD" in env && "AGENT_NAME" in env) {
-    return 1;
-  }
-  if (haveStream && !streamIsTTY && forceColor === void 0) {
-    return 0;
-  }
-  const min = forceColor || 0;
-  if (env.TERM === "dumb") {
-    return min;
-  }
-  if (process3.platform === "win32") {
-    const osRelease = os.release().split(".");
-    if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
-      return Number(osRelease[2]) >= 14931 ? 3 : 2;
-    }
-    return 1;
-  }
-  if ("CI" in env) {
-    if (["GITHUB_ACTIONS", "GITEA_ACTIONS", "CIRCLECI"].some((key) => key in env)) {
-      return 3;
-    }
-    if (["TRAVIS", "APPVEYOR", "GITLAB_CI", "BUILDKITE", "DRONE"].some((sign) => sign in env) || env.CI_NAME === "codeship") {
-      return 1;
-    }
-    return min;
-  }
-  if ("TEAMCITY_VERSION" in env) {
-    return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env.TEAMCITY_VERSION) ? 1 : 0;
-  }
-  if (env.COLORTERM === "truecolor") {
-    return 3;
-  }
-  if (env.TERM === "xterm-kitty") {
-    return 3;
-  }
-  if (env.TERM === "xterm-ghostty") {
-    return 3;
-  }
-  if (env.TERM === "wezterm") {
-    return 3;
-  }
-  if ("TERM_PROGRAM" in env) {
-    const version = Number.parseInt((env.TERM_PROGRAM_VERSION || "").split(".")[0], 10);
-    switch (env.TERM_PROGRAM) {
-      case "iTerm.app": {
-        return version >= 3 ? 3 : 2;
-      }
-      case "Apple_Terminal": {
-        return 2;
-      }
-    }
-  }
-  if (/-256(color)?$/i.test(env.TERM)) {
-    return 2;
-  }
-  if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env.TERM)) {
-    return 1;
-  }
-  if ("COLORTERM" in env) {
-    return 1;
-  }
-  return min;
-}
-function createSupportsColor(stream, options = {}) {
-  const level = _supportsColor(stream, {
-    streamIsTTY: stream && stream.isTTY,
-    ...options
-  });
-  return translateLevel(level);
-}
-var supportsColor = {
-  stdout: createSupportsColor({ isTTY: tty.isatty(1) }),
-  stderr: createSupportsColor({ isTTY: tty.isatty(2) })
-};
-var supports_color_default = supportsColor;
-
-// node_modules/ora/node_modules/chalk/source/utilities.js
-function stringReplaceAll(string, substring, replacer) {
-  let index = string.indexOf(substring);
-  if (index === -1) {
-    return string;
-  }
-  const substringLength = substring.length;
-  let endIndex = 0;
-  let returnValue = "";
-  do {
-    returnValue += string.slice(endIndex, index) + substring + replacer;
-    endIndex = index + substringLength;
-    index = string.indexOf(substring, endIndex);
-  } while (index !== -1);
-  returnValue += string.slice(endIndex);
-  return returnValue;
-}
-function stringEncaseCRLFWithFirstIndex(string, prefix, postfix, index) {
-  let endIndex = 0;
-  let returnValue = "";
-  do {
-    const gotCR = string[index - 1] === "\r";
-    returnValue += string.slice(endIndex, gotCR ? index - 1 : index) + prefix + (gotCR ? "\r\n" : "\n") + postfix;
-    endIndex = index + 1;
-    index = string.indexOf("\n", endIndex);
-  } while (index !== -1);
-  returnValue += string.slice(endIndex);
-  return returnValue;
-}
-
-// node_modules/ora/node_modules/chalk/source/index.js
-var { stdout: stdoutColor, stderr: stderrColor } = supports_color_default;
-var GENERATOR = /* @__PURE__ */ Symbol("GENERATOR");
-var STYLER = /* @__PURE__ */ Symbol("STYLER");
-var IS_EMPTY = /* @__PURE__ */ Symbol("IS_EMPTY");
-var levelMapping = [
-  "ansi",
-  "ansi",
-  "ansi256",
-  "ansi16m"
-];
-var styles2 = /* @__PURE__ */ Object.create(null);
-var applyOptions = (object, options = {}) => {
-  if (options.level && !(Number.isInteger(options.level) && options.level >= 0 && options.level <= 3)) {
-    throw new Error("The `level` option should be an integer from 0 to 3");
-  }
-  const colorLevel = stdoutColor ? stdoutColor.level : 0;
-  object.level = options.level === void 0 ? colorLevel : options.level;
-};
-var chalkFactory = (options) => {
-  const chalk3 = (...strings) => strings.join(" ");
-  applyOptions(chalk3, options);
-  Object.setPrototypeOf(chalk3, createChalk.prototype);
-  return chalk3;
-};
-function createChalk(options) {
-  return chalkFactory(options);
-}
-Object.setPrototypeOf(createChalk.prototype, Function.prototype);
-for (const [styleName, style] of Object.entries(ansi_styles_default)) {
-  styles2[styleName] = {
-    get() {
-      const builder = createBuilder(this, createStyler(style.open, style.close, this[STYLER]), this[IS_EMPTY]);
-      Object.defineProperty(this, styleName, { value: builder });
-      return builder;
-    }
-  };
-}
-styles2.visible = {
-  get() {
-    const builder = createBuilder(this, this[STYLER], true);
-    Object.defineProperty(this, "visible", { value: builder });
-    return builder;
-  }
-};
-var getModelAnsi = (model, level, type, ...arguments_) => {
-  if (model === "rgb") {
-    if (level === "ansi16m") {
-      return ansi_styles_default[type].ansi16m(...arguments_);
-    }
-    if (level === "ansi256") {
-      return ansi_styles_default[type].ansi256(ansi_styles_default.rgbToAnsi256(...arguments_));
-    }
-    return ansi_styles_default[type].ansi(ansi_styles_default.rgbToAnsi(...arguments_));
-  }
-  if (model === "hex") {
-    return getModelAnsi("rgb", level, type, ...ansi_styles_default.hexToRgb(...arguments_));
-  }
-  return ansi_styles_default[type][model](...arguments_);
-};
-var usedModels = ["rgb", "hex", "ansi256"];
-for (const model of usedModels) {
-  styles2[model] = {
-    get() {
-      const { level } = this;
-      return function(...arguments_) {
-        const styler = createStyler(getModelAnsi(model, levelMapping[level], "color", ...arguments_), ansi_styles_default.color.close, this[STYLER]);
-        return createBuilder(this, styler, this[IS_EMPTY]);
-      };
-    }
-  };
-  const bgModel = "bg" + model[0].toUpperCase() + model.slice(1);
-  styles2[bgModel] = {
-    get() {
-      const { level } = this;
-      return function(...arguments_) {
-        const styler = createStyler(getModelAnsi(model, levelMapping[level], "bgColor", ...arguments_), ansi_styles_default.bgColor.close, this[STYLER]);
-        return createBuilder(this, styler, this[IS_EMPTY]);
-      };
-    }
-  };
-}
-var proto = Object.defineProperties(() => {
-}, {
-  ...styles2,
-  level: {
-    enumerable: true,
-    get() {
-      return this[GENERATOR].level;
-    },
-    set(level) {
-      this[GENERATOR].level = level;
-    }
-  }
-});
-var createStyler = (open, close, parent) => {
-  let openAll;
-  let closeAll;
-  if (parent === void 0) {
-    openAll = open;
-    closeAll = close;
-  } else {
-    openAll = parent.openAll + open;
-    closeAll = close + parent.closeAll;
-  }
-  return {
-    open,
-    close,
-    openAll,
-    closeAll,
-    parent
-  };
-};
-var createBuilder = (self2, _styler, _isEmpty) => {
-  const builder = (...arguments_) => applyStyle(builder, arguments_.length === 1 ? "" + arguments_[0] : arguments_.join(" "));
-  Object.setPrototypeOf(builder, proto);
-  builder[GENERATOR] = self2;
-  builder[STYLER] = _styler;
-  builder[IS_EMPTY] = _isEmpty;
-  return builder;
-};
-var applyStyle = (self2, string) => {
-  if (self2.level <= 0 || !string) {
-    return self2[IS_EMPTY] ? "" : string;
-  }
-  let styler = self2[STYLER];
-  if (styler === void 0) {
-    return string;
-  }
-  const { openAll, closeAll } = styler;
-  if (string.includes("\x1B")) {
-    while (styler !== void 0) {
-      string = stringReplaceAll(string, styler.close, styler.open);
-      styler = styler.parent;
-    }
-  }
-  const lfIndex = string.indexOf("\n");
-  if (lfIndex !== -1) {
-    string = stringEncaseCRLFWithFirstIndex(string, closeAll, openAll, lfIndex);
-  }
-  return openAll + string + closeAll;
-};
-Object.defineProperties(createChalk.prototype, styles2);
-var chalk = createChalk();
-var chalkStderr = createChalk({ level: stderrColor ? stderrColor.level : 0 });
-var source_default = chalk;
 
 // node_modules/cli-cursor/index.js
 import process6 from "process";
@@ -84166,12 +83826,12 @@ var bgWhiteBright = format(107, 49);
 // node_modules/is-unicode-supported/index.js
 import process7 from "process";
 function isUnicodeSupported() {
-  const { env: env4 } = process7;
-  const { TERM, TERM_PROGRAM } = env4;
+  const { env: env3 } = process7;
+  const { TERM, TERM_PROGRAM } = env3;
   if (process7.platform !== "win32") {
     return TERM !== "linux";
   }
-  return Boolean(env4.WT_SESSION) || Boolean(env4.TERMINUS_SUBLIME) || env4.ConEmuTask === "{cmd::Cmder}" || TERM_PROGRAM === "Terminus-Sublime" || TERM_PROGRAM === "vscode" || TERM === "xterm-256color" || TERM === "alacritty" || TERM === "rxvt-unicode" || TERM === "rxvt-unicode-256color" || env4.TERMINAL_EMULATOR === "JetBrains-JediTerm";
+  return Boolean(env3.WT_SESSION) || Boolean(env3.TERMINUS_SUBLIME) || env3.ConEmuTask === "{cmd::Cmder}" || TERM_PROGRAM === "Terminus-Sublime" || TERM_PROGRAM === "vscode" || TERM === "xterm-256color" || TERM === "alacritty" || TERM === "rxvt-unicode" || TERM === "rxvt-unicode-256color" || env3.TERMINAL_EMULATOR === "JetBrains-JediTerm";
 }
 
 // node_modules/log-symbols/symbols.js
@@ -84258,25 +83918,172 @@ var stdinDiscarder = new StdinDiscarder();
 var stdin_discarder_default = Object.freeze(stdinDiscarder);
 
 // node_modules/ora/index.js
-var RENDER_DEFERRAL_TIMEOUT = 200;
 var SYNCHRONIZED_OUTPUT_ENABLE = "\x1B[?2026h";
 var SYNCHRONIZED_OUTPUT_DISABLE = "\x1B[?2026l";
+var TRUNCATION_MESSAGE = "... (content truncated to fit terminal)";
+var STYLE_RESET = "\x1B[0m";
+var TAB_STOP = 8;
+var segmenter2 = new Intl.Segmenter();
+var controlCharacter = new RegExp("(?<control>[\\t\\n\\r])", "v");
+var printableAscii = new RegExp("^[ -~]+$", "v");
+var tabStopWidth = (column, columns) => {
+  const nextStop = Math.floor(column / TAB_STOP) * TAB_STOP + TAB_STOP;
+  return Math.max(0, Math.min(nextStop, columns - 1) - column);
+};
+var layOut = (text, columns) => {
+  const rows = [];
+  let cells;
+  let column;
+  let expandedText = "";
+  const startRow = () => {
+    cells = [];
+    column = 0;
+    rows.push(cells);
+  };
+  const writeGrapheme = (grapheme, width) => {
+    if (width === 0) {
+      return;
+    }
+    if (column + width > columns) {
+      startRow();
+    }
+    cells[column++] = grapheme;
+    for (let index = 1; index < width; index++) {
+      cells[column++] = "";
+    }
+  };
+  const writeTab = () => {
+    const end = column + tabStopWidth(column, columns);
+    expandedText += " ".repeat(end - column);
+    for (; column < end; column++) {
+      cells[column] ??= " ";
+    }
+  };
+  startRow();
+  for (const part of stripVTControlCharacters3(text).split(controlCharacter)) {
+    if (part === "	") {
+      writeTab();
+      continue;
+    }
+    expandedText += part;
+    if (part === "\n") {
+      startRow();
+    } else if (part === "\r") {
+      column = 0;
+    } else if (printableAscii.test(part)) {
+      for (const character of part) {
+        writeGrapheme(character, 1);
+      }
+    } else {
+      for (const { segment } of segmenter2.segment(part)) {
+        writeGrapheme(segment, stringWidth(segment));
+      }
+    }
+  }
+  return { rows, expandedText };
+};
+var rowCount = (text, columns) => layOut(text, columns).rows.length;
+var formatAffix = (value, separator, isPlaceBefore) => {
+  const resolved = typeof value === "function" ? value() : value;
+  if (typeof resolved === "string" && resolved !== "") {
+    return isPlaceBefore ? separator + resolved : resolved + separator;
+  }
+  return "";
+};
 var activeHooksPerStream = /* @__PURE__ */ new Map();
+var originalWritesPerStream = /* @__PURE__ */ new Map();
 var validColors = /* @__PURE__ */ new Set(["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "gray"]);
 var Ora = class {
   #linesToClear = 0;
   #frameIndex = -1;
   #lastFrameTime = 0;
+  #renderedFrame;
+  #renderedColumns;
   #options;
   #spinner;
   #stream;
   #id;
-  #hookedStreams = /* @__PURE__ */ new Map();
+  #hookedStreams = /* @__PURE__ */ new Set();
   #isInternalWrite = false;
   #drainHandler;
-  #deferRenderTimer;
+  #hasUnfinishedLine = false;
   #isDiscardingStdin = false;
   #color;
+  constructor(options) {
+    if (typeof options === "string") {
+      options = {
+        text: options
+      };
+    }
+    this.#options = {
+      color: "cyan",
+      stream: process9.stderr,
+      discardStdin: true,
+      hideCursor: true,
+      ...options
+    };
+    this.color = this.#options.color;
+    this.#stream = this.#options.stream ?? process9.stderr;
+    if (typeof this.#options.isEnabled !== "boolean") {
+      this.#options.isEnabled = isInteractive({ stream: this.#stream });
+    }
+    if (typeof this.#options.isSilent !== "boolean") {
+      this.#options.isSilent = false;
+    }
+    if (this.#options.interval !== void 0 && !(Number.isSafeInteger(this.#options.interval) && this.#options.interval > 0)) {
+      throw new Error("The `interval` option must be a positive integer");
+    }
+    const userInterval = this.#options.interval;
+    this.spinner = this.#options.spinner;
+    this.#options.interval = userInterval;
+    this.text = this.#options.text;
+    this.prefixText = this.#options.prefixText;
+    this.suffixText = this.#options.suffixText;
+    this.indent = this.#options.indent;
+    if (process9.env.NODE_ENV !== "test") {
+      return;
+    }
+    this._stream = this.#stream;
+    this._isEnabled = this.#options.isEnabled;
+    Object.defineProperties(this, {
+      _linesToClear: {
+        get() {
+          return this.#linesToClear;
+        },
+        set(newValue) {
+          this.#linesToClear = newValue;
+        }
+      },
+      _frameIndex: {
+        get() {
+          return this.#frameIndex;
+        }
+      },
+      _renderedFrame: {
+        get() {
+          return this.#renderedFrame;
+        }
+      },
+      _renderedColumns: {
+        get() {
+          return this.#renderedColumns;
+        }
+      },
+      _lineCount: {
+        get() {
+          const { prefixText, suffixText } = this.#options;
+          const line = this.#buildOutputLine(
+            "-",
+            this.#options.text,
+            typeof prefixText === "function" ? "" : prefixText,
+            typeof suffixText === "function" ? "" : suffixText
+          );
+          const fullText = " ".repeat(this.#options.indent) + line;
+          return rowCount(fullText, this.#columns);
+        }
+      }
+    });
+  }
   // Helper to execute writes while preventing hook recursion
   #internalWrite(fn) {
     this.#isInternalWrite = true;
@@ -84286,10 +84093,28 @@ var Ora = class {
       this.#isInternalWrite = false;
     }
   }
-  // Helper to render if still spinning
+  /*
+  Helper to render if still spinning. A timer or drain render has no caller to handle an error, such as a throwing `prefixText` function or a broken stream, and the render after an external write must not throw at the program's own write, so the spinner stops itself instead. The frame stays counted for `stop()` to erase.
+  */
   #tryRender() {
-    if (this.isSpinning) {
+    if (!this.isSpinning) {
+      return;
+    }
+    try {
       this.render();
+    } catch {
+      this.#release();
+      this.#showCursor();
+    }
+  }
+  // The stream may be what failed, so showing the cursor is best effort
+  #showCursor() {
+    if (!this.#options.hideCursor) {
+      return;
+    }
+    try {
+      cli_cursor_default.show(this.#stream);
+    } catch {
     }
   }
   #stringifyChunk(chunk, encoding) {
@@ -84305,107 +84130,144 @@ var Ora = class {
     }
     return String(chunk);
   }
-  #chunkTerminatesLine(chunkString) {
-    if (!chunkString) {
-      return false;
+  // Deferral lasts until a newline, without a timeout; unfinished lines are neither erased nor retained for replay.
+  // Give back the timer, the stream hooks and stdin, without writing to the stream, which may have failed
+  #release() {
+    clearInterval(this.#id);
+    this.#id = void 0;
+    this.#frameIndex = -1;
+    this.#lastFrameTime = 0;
+    this.#uninstallHook();
+    if (this.#drainHandler) {
+      this.#stream.removeListener("drain", this.#drainHandler);
+      this.#drainHandler = void 0;
     }
-    const lastCharacter = chunkString.at(-1);
-    return lastCharacter === "\n" || lastCharacter === "\r";
-  }
-  #scheduleRenderDeferral() {
-    if (this.#deferRenderTimer) {
+    this.#hasUnfinishedLine = false;
+    if (!this.#isDiscardingStdin) {
       return;
     }
-    this.#deferRenderTimer = setTimeout(() => {
-      this.#deferRenderTimer = void 0;
-      if (this.isSpinning) {
-        this.#tryRender();
-      }
-    }, RENDER_DEFERRAL_TIMEOUT);
-    if (typeof this.#deferRenderTimer?.unref === "function") {
-      this.#deferRenderTimer.unref();
-    }
-  }
-  #clearRenderDeferral() {
-    if (this.#deferRenderTimer) {
-      clearTimeout(this.#deferRenderTimer);
-      this.#deferRenderTimer = void 0;
-    }
+    this.#isDiscardingStdin = false;
+    stdin_discarder_default.stop();
   }
   // Helper to build complete line with symbol, text, prefix, and suffix
   #buildOutputLine(symbol, text, prefixText, suffixText) {
-    const fullPrefixText = this.#getFullPrefixText(prefixText, " ");
-    const separatorText = symbol ? " " : "";
+    const hasSymbol = symbol !== "";
+    const hasText = typeof text === "string" && text !== "";
+    const fullPrefixText = formatAffix(prefixText, hasSymbol || hasText ? " " : "", false);
+    const separatorText = hasSymbol ? " " : "";
     const fullText = typeof text === "string" ? separatorText + text : "";
-    const fullSuffixText = this.#getFullSuffixText(suffixText, " ");
+    const doesBodyEndWithSeparator = hasSymbol && text === "";
+    const fullSuffixText = formatAffix(suffixText, doesBodyEndWithSeparator ? "" : " ", true);
     return fullPrefixText + symbol + fullText + fullSuffixText;
   }
-  constructor(options) {
-    if (typeof options === "string") {
-      options = {
-        text: options
-      };
+  #startRenderTimer() {
+    clearInterval(this.#id);
+    this.#id = setInterval(this.#tryRender.bind(this), this.interval);
+  }
+  // A terminal can report `0` columns, for example while its window is minimized, which would put every character on a row of its own
+  get #columns() {
+    return this.#stream.columns || 80;
+  }
+  get #canMoveCursor() {
+    return Boolean(this.#stream.isTTY) && typeof this.#stream.cursorTo === "function" && typeof this.#stream.moveCursor === "function" && typeof this.#stream.clearLine === "function";
+  }
+  // Erase the frame that is currently on screen, if the stream can move the cursor
+  #clearDisplay() {
+    if (!this.#canMoveCursor || this.#linesToClear === 0) {
+      return;
     }
-    this.#options = {
-      color: "cyan",
-      stream: process9.stderr,
-      discardStdin: true,
-      hideCursor: true,
-      ...options
-    };
-    this.color = this.#options.color;
-    this.#stream = this.#options.stream;
-    if (typeof this.#options.isEnabled !== "boolean") {
-      this.#options.isEnabled = isInteractive({ stream: this.#stream });
+    const columns = this.#columns;
+    if (this.#renderedFrame !== void 0 && this.#renderedColumns !== columns) {
+      this.#linesToClear = Math.min(this.#linesToClear, rowCount(this.#renderedFrame, columns));
     }
-    if (typeof this.#options.isSilent !== "boolean") {
-      this.#options.isSilent = false;
+    try {
+      this.#eraseRows(this.#linesToClear);
+    } finally {
+      this.#linesToClear = 0;
+      this.#renderedFrame = void 0;
     }
-    if (this.#options.interval !== void 0 && !(Number.isInteger(this.#options.interval) && this.#options.interval > 0)) {
-      throw new Error("The `interval` option must be a positive integer");
-    }
-    const userInterval = this.#options.interval;
-    this.spinner = this.#options.spinner;
-    this.#options.interval = userInterval;
-    this.text = this.#options.text;
-    this.prefixText = this.#options.prefixText;
-    this.suffixText = this.#options.suffixText;
-    this.indent = this.#options.indent;
-    if (process9.env.NODE_ENV === "test") {
-      this._stream = this.#stream;
-      this._isEnabled = this.#options.isEnabled;
-      Object.defineProperty(this, "_linesToClear", {
-        get() {
-          return this.#linesToClear;
-        },
-        set(newValue) {
-          this.#linesToClear = newValue;
+  }
+  // Erase the given number of rows, ending on the row the cursor is on
+  #eraseRows(count) {
+    this.#internalWrite(() => {
+      this.#stream.cursorTo(0);
+      for (let index = 0; index < count; index++) {
+        if (index > 0) {
+          this.#stream.moveCursor(0, -1);
         }
-      });
-      Object.defineProperty(this, "_frameIndex", {
-        get() {
-          return this.#frameIndex;
-        }
-      });
-      Object.defineProperty(this, "_lineCount", {
-        get() {
-          const columns = this.#stream.columns ?? 80;
-          const prefixText = typeof this.#options.prefixText === "function" ? "" : this.#options.prefixText;
-          const suffixText = typeof this.#options.suffixText === "function" ? "" : this.#options.suffixText;
-          const fullPrefixText = typeof prefixText === "string" && prefixText !== "" ? prefixText + " " : "";
-          const fullSuffixText = typeof suffixText === "string" && suffixText !== "" ? " " + suffixText : "";
-          const spinnerChar = "-";
-          const fullText = " ".repeat(this.#options.indent) + fullPrefixText + spinnerChar + (typeof this.#options.text === "string" ? " " + this.#options.text : "") + fullSuffixText;
-          return this.#computeLineCountFrom(fullText, columns);
-        }
-      });
+        this.#stream.clearLine(1);
+      }
+    });
+  }
+  // Helper to hook a single stream
+  #hookStream(stream) {
+    if (!stream || this.#hookedStreams.has(stream) || !stream.isTTY || typeof stream.write !== "function") {
+      return;
     }
+    if (activeHooksPerStream.has(stream)) {
+      console.warn("[ora] Multiple concurrent spinners detected. This may cause visual corruption. Use one spinner at a time.");
+    }
+    if (!originalWritesPerStream.has(stream)) {
+      originalWritesPerStream.set(stream, stream.write);
+    }
+    const originalWrite = stream.write;
+    this.#hookedStreams.add(stream);
+    activeHooksPerStream.set(stream, this);
+    stream.write = (chunk, encoding, callback) => this.#hookedWrite(stream, originalWrite, chunk, encoding, callback);
+  }
+  /**
+  Intercept stream writes while spinner is active to handle external writes cleanly without visual corruption.
+  Hooks process stdio streams and the active spinner stream so console.log(), console.error(), and direct writes stay tidy.
+  */
+  #installHook() {
+    if (!this.isEnabled || this.#hookedStreams.size > 0) {
+      return;
+    }
+    const streamsToHook = /* @__PURE__ */ new Set([this.#stream, process9.stdout, process9.stderr]);
+    for (const stream of streamsToHook) {
+      this.#hookStream(stream);
+    }
+  }
+  #uninstallHook() {
+    for (const stream of this.#hookedStreams) {
+      if (activeHooksPerStream.get(stream) === this) {
+        activeHooksPerStream.delete(stream);
+      }
+      if (activeHooksPerStream.has(stream)) {
+        continue;
+      }
+      const originalWrite = originalWritesPerStream.get(stream);
+      if (originalWrite === void 0) {
+        continue;
+      }
+      stream.write = originalWrite;
+      originalWritesPerStream.delete(stream);
+    }
+    this.#hookedStreams.clear();
+  }
+  // eslint-disable-next-line max-params -- Need stream and originalWrite for multi-stream support
+  #hookedWrite(stream, originalWrite, chunk, encoding, callback) {
+    if (typeof encoding === "function") {
+      callback = encoding;
+      encoding = void 0;
+    }
+    if (this.#isInternalWrite) {
+      return originalWrite.call(stream, chunk, encoding, callback);
+    }
+    this.#clearDisplay();
+    const chunkString = stripVTControlCharacters3(this.#stringifyChunk(chunk, encoding));
+    if (chunkString !== "") {
+      this.#hasUnfinishedLine = !chunkString.endsWith("\n");
+    }
+    const writeResult = originalWrite.call(stream, chunk, encoding, callback);
+    this.#tryRender();
+    return writeResult;
   }
   get indent() {
     return this.#options.indent;
   }
   set indent(indent = 0) {
-    if (!(indent >= 0 && Number.isInteger(indent))) {
+    if (!(indent >= 0 && Number.isSafeInteger(indent))) {
       throw new Error("The `indent` option must be an integer from 0 and up");
     }
     this.#options.indent = indent;
@@ -84417,25 +84279,28 @@ var Ora = class {
     return this.#spinner;
   }
   set spinner(spinner) {
-    this.#frameIndex = -1;
-    this.#options.interval = void 0;
-    if (typeof spinner === "object") {
+    if (typeof spinner === "object" && spinner !== null) {
       if (!Array.isArray(spinner.frames) || spinner.frames.length === 0 || spinner.frames.some((frame) => typeof frame !== "string")) {
         throw new Error("The given spinner must have a non-empty `frames` array of strings");
       }
-      if (spinner.interval !== void 0 && !(Number.isInteger(spinner.interval) && spinner.interval > 0)) {
+      if (spinner.interval !== void 0 && !(Number.isSafeInteger(spinner.interval) && spinner.interval > 0)) {
         throw new Error("`spinner.interval` must be a positive integer if provided");
       }
       this.#spinner = spinner;
-    } else if (!isUnicodeSupported()) {
-      this.#spinner = cli_spinners_default.line;
-    } else if (spinner === void 0) {
-      this.#spinner = cli_spinners_default.dots;
-    } else if (spinner !== "default" && cli_spinners_default[spinner]) {
-      this.#spinner = cli_spinners_default[spinner];
-    } else {
+    } else if (spinner !== void 0 && (spinner === "default" || !Object.hasOwn(cli_spinners_default, spinner))) {
       throw new Error(`There is no built-in spinner named '${spinner}'. See https://github.com/sindresorhus/cli-spinners/blob/main/spinners.json for a full list.`);
+    } else if (isUnicodeSupported()) {
+      this.#spinner = cli_spinners_default[spinner ?? "dots"];
+    } else {
+      this.#spinner = cli_spinners_default.line;
     }
+    this.#frameIndex = -1;
+    this.#options.interval = void 0;
+    if (!this.isSpinning) {
+      return;
+    }
+    this.#startRenderTimer();
+    this.render();
   }
   get text() {
     return this.#options.text;
@@ -84457,26 +84322,6 @@ var Ora = class {
   }
   get isSpinning() {
     return this.#id !== void 0;
-  }
-  #formatAffix(value, separator, placeBefore = false) {
-    const resolved = typeof value === "function" ? value() : value;
-    if (typeof resolved === "string" && resolved !== "") {
-      return placeBefore ? separator + resolved : resolved + separator;
-    }
-    return "";
-  }
-  #getFullPrefixText(prefixText = this.#options.prefixText, postfix = " ") {
-    return this.#formatAffix(prefixText, postfix, false);
-  }
-  #getFullSuffixText(suffixText = this.#options.suffixText, prefix = " ") {
-    return this.#formatAffix(suffixText, prefix, true);
-  }
-  #computeLineCountFrom(text, columns) {
-    let count = 0;
-    for (const line of stripVTControlCharacters3(text).split("\n")) {
-      count += Math.max(1, Math.ceil(stringWidth(line) / columns));
-    }
-    return count;
   }
   get color() {
     return this.#color;
@@ -84516,92 +84361,24 @@ var Ora = class {
     if (this.#color) {
       frame = source_default[this.#color](frame);
     }
-    const fullPrefixText = this.#getFullPrefixText(this.#options.prefixText, " ");
-    const fullText = typeof this.text === "string" ? " " + this.text : "";
-    const fullSuffixText = this.#getFullSuffixText(this.#options.suffixText, " ");
-    return fullPrefixText + frame + fullText + fullSuffixText;
+    const line = this.#buildOutputLine(frame, this.text, this.#options.prefixText, this.#options.suffixText);
+    return " ".repeat(this.#options.indent) + line;
   }
   clear() {
-    if (!this.isEnabled || !this.#stream.isTTY) {
+    if (!this.isEnabled) {
       return this;
     }
-    this.#internalWrite(() => {
-      this.#stream.cursorTo(0);
-      for (let index = 0; index < this.#linesToClear; index++) {
-        if (index > 0) {
-          this.#stream.moveCursor(0, -1);
-        }
-        this.#stream.clearLine(1);
-      }
-      if (this.#options.indent) {
-        this.#stream.cursorTo(this.#options.indent);
-      }
-    });
-    this.#linesToClear = 0;
+    this.#clearDisplay();
     return this;
   }
-  // Helper to hook a single stream
-  #hookStream(stream) {
-    if (!stream || this.#hookedStreams.has(stream) || !stream.isTTY || typeof stream.write !== "function") {
-      return;
-    }
-    if (activeHooksPerStream.has(stream)) {
-      console.warn("[ora] Multiple concurrent spinners detected. This may cause visual corruption. Use one spinner at a time.");
-    }
-    const originalWrite = stream.write;
-    this.#hookedStreams.set(stream, originalWrite);
-    activeHooksPerStream.set(stream, this);
-    stream.write = (chunk, encoding, callback) => this.#hookedWrite(stream, originalWrite, chunk, encoding, callback);
-  }
-  /**
-  Intercept stream writes while spinner is active to handle external writes cleanly without visual corruption.
-  Hooks process stdio streams and the active spinner stream so console.log(), console.error(), and direct writes stay tidy.
+  /*
+  A stream without the readline cursor methods, such as a CI log stream that reports a TTY, gets the frame written where the cursor is. External writes are only kept out of the frame while the spinner runs, since that is when the streams are hooked.
   */
-  #installHook() {
-    if (!this.isEnabled || this.#hookedStreams.size > 0) {
-      return;
-    }
-    const streamsToHook = /* @__PURE__ */ new Set([this.#stream, process9.stdout, process9.stderr]);
-    for (const stream of streamsToHook) {
-      this.#hookStream(stream);
-    }
-  }
-  #uninstallHook() {
-    for (const [stream, originalWrite] of this.#hookedStreams) {
-      stream.write = originalWrite;
-      if (activeHooksPerStream.get(stream) === this) {
-        activeHooksPerStream.delete(stream);
-      }
-    }
-    this.#hookedStreams.clear();
-  }
-  // eslint-disable-next-line max-params -- Need stream and originalWrite for multi-stream support
-  #hookedWrite(stream, originalWrite, chunk, encoding, callback) {
-    if (typeof encoding === "function") {
-      callback = encoding;
-      encoding = void 0;
-    }
-    if (this.#isInternalWrite) {
-      return originalWrite.call(stream, chunk, encoding, callback);
-    }
-    this.clear();
-    const chunkString = this.#stringifyChunk(chunk, encoding);
-    const chunkTerminatesLine = this.#chunkTerminatesLine(chunkString);
-    const writeResult = originalWrite.call(stream, chunk, encoding, callback);
-    if (chunkTerminatesLine) {
-      this.#clearRenderDeferral();
-    } else if (chunkString.length > 0) {
-      this.#scheduleRenderDeferral();
-    }
-    if (this.isSpinning && !this.#deferRenderTimer) {
-      this.render();
-    }
-    return writeResult;
-  }
   render() {
-    if (!this.isEnabled || this.#drainHandler || this.#deferRenderTimer) {
+    if (!this.isEnabled || this.#drainHandler || this.#hasUnfinishedLine) {
       return this;
     }
+    let frameContent = this.frame();
     const useSynchronizedOutput = this.#stream.isTTY;
     let shouldDisableSynchronizedOutput = false;
     try {
@@ -84609,15 +84386,32 @@ var Ora = class {
         this.#internalWrite(() => this.#stream.write(SYNCHRONIZED_OUTPUT_ENABLE));
         shouldDisableSynchronizedOutput = true;
       }
-      this.clear();
-      let frameContent = this.frame();
-      const columns = this.#stream.columns ?? 80;
-      const actualLineCount = this.#computeLineCountFrom(frameContent, columns);
-      const consoleHeight = this.#stream.rows;
-      if (consoleHeight && consoleHeight > 1 && actualLineCount > consoleHeight) {
-        const lines = frameContent.split("\n");
-        const maxLines = consoleHeight - 1;
-        frameContent = [...lines.slice(0, maxLines), "... (content truncated to fit terminal)"].join("\n");
+      if (this.#linesToClear > 0) {
+        this.#clearDisplay();
+      } else if (this.#canMoveCursor) {
+        this.#internalWrite(() => this.#stream.cursorTo(0));
+      }
+      const columns = this.#columns;
+      let layout = layOut(frameContent, columns);
+      const maxRows = this.#stream.rows > 1 ? this.#stream.rows - 1 : void 0;
+      if (layout.rows.length > maxRows) {
+        let message = TRUNCATION_MESSAGE;
+        while (message.length > 1 && rowCount(message, columns) > maxRows) {
+          message = message.slice(0, -1);
+        }
+        let rowBudget = maxRows - rowCount(message, columns);
+        const keptLines = [];
+        for (const line of frameContent.split("\n")) {
+          const lineRows = layOut(line, columns).rows;
+          if (lineRows.length > rowBudget) {
+            keptLines.push(...lineRows.slice(0, rowBudget).map((cells) => cells.join("")));
+            break;
+          }
+          keptLines.push(line);
+          rowBudget -= lineRows.length;
+        }
+        frameContent = [...keptLines, STYLE_RESET + message].join("\n");
+        layout = layOut(frameContent, columns);
       }
       const canContinue = this.#internalWrite(() => this.#stream.write(frameContent));
       if (canContinue === false && this.#stream.isTTY) {
@@ -84627,7 +84421,9 @@ var Ora = class {
         };
         this.#stream.once("drain", this.#drainHandler);
       }
-      this.#linesToClear = this.#computeLineCountFrom(frameContent, columns);
+      this.#linesToClear = layout.rows.length;
+      this.#renderedFrame = layout.expandedText;
+      this.#renderedColumns = columns;
     } finally {
       if (shouldDisableSynchronizedOutput) {
         this.#internalWrite(() => this.#stream.write(SYNCHRONIZED_OUTPUT_DISABLE));
@@ -84639,7 +84435,7 @@ var Ora = class {
     if (text !== void 0) {
       this.text = text;
     }
-    if (this.isSilent) {
+    if (this.isSpinning || this.isSilent) {
       return this;
     }
     if (!this.isEnabled) {
@@ -84650,9 +84446,6 @@ var Ora = class {
       }
       return this;
     }
-    if (this.isSpinning) {
-      return this;
-    }
     if (this.#options.hideCursor) {
       cli_cursor_default.hide(this.#stream);
     }
@@ -84661,30 +84454,25 @@ var Ora = class {
       this.#isDiscardingStdin = true;
     }
     this.#installHook();
-    this.render();
-    this.#id = setInterval(this.render.bind(this), this.interval);
+    try {
+      this.render();
+    } catch (error2) {
+      this.#release();
+      this.#showCursor();
+      throw error2;
+    }
+    this.#startRenderTimer();
     return this;
   }
   stop() {
-    clearInterval(this.#id);
-    this.#id = void 0;
-    this.#frameIndex = -1;
-    this.#lastFrameTime = 0;
-    this.#clearRenderDeferral();
-    this.#uninstallHook();
-    if (this.#drainHandler) {
-      this.#stream.removeListener("drain", this.#drainHandler);
-      this.#drainHandler = void 0;
+    const wasSpinning = this.isSpinning;
+    this.#release();
+    try {
+      this.#clearDisplay();
+    } catch {
     }
-    if (this.isEnabled) {
-      this.clear();
-      if (this.#options.hideCursor) {
-        cli_cursor_default.show(this.#stream);
-      }
-    }
-    if (this.#isDiscardingStdin) {
-      this.#isDiscardingStdin = false;
-      stdin_discarder_default.stop();
+    if (wasSpinning) {
+      this.#showCursor();
     }
     return this;
   }
@@ -84700,16 +84488,18 @@ var Ora = class {
   info(text) {
     return this.stopAndPersist({ symbol: symbols_exports.info, text });
   }
-  stopAndPersist(options = {}) {
+  stopAndPersist(options) {
+    const hasUnfinishedLine = this.#hasUnfinishedLine;
+    this.stop();
     if (this.isSilent) {
       return this;
     }
-    const symbol = options.symbol ?? " ";
-    const text = options.text ?? this.text;
-    const prefixText = options.prefixText ?? this.#options.prefixText;
-    const suffixText = options.suffixText ?? this.#options.suffixText;
-    const textToWrite = this.#buildOutputLine(symbol, text, prefixText, suffixText) + "\n";
-    this.stop();
+    const symbolText = String(options?.symbol ?? " ");
+    const renderedSymbol = this.isEnabled && this.#stream.isTTY ? symbolText : stripVTControlCharacters3(symbolText);
+    const text = options?.text ?? this.text;
+    const prefixText = options?.prefixText ?? this.#options.prefixText;
+    const suffixText = options?.suffixText ?? this.#options.suffixText;
+    const textToWrite = (hasUnfinishedLine ? "\n" : "") + " ".repeat(this.#options.indent) + this.#buildOutputLine(renderedSymbol, text, prefixText, suffixText) + "\n";
     this.#internalWrite(() => this.#stream.write(textToWrite));
     return this;
   }
@@ -84726,28 +84516,28 @@ init_source();
 init_version();
 var theme = {
   // Status
-  success: source_default2.green,
-  error: source_default2.red,
-  warning: source_default2.yellow,
-  info: source_default2.cyan,
-  hint: source_default2.dim,
+  success: source_default.green,
+  error: source_default.red,
+  warning: source_default.yellow,
+  info: source_default.cyan,
+  hint: source_default.dim,
   // Typography
-  bold: source_default2.bold,
-  heading: source_default2.bold,
-  label: source_default2.bold.dim,
+  bold: source_default.bold,
+  heading: source_default.bold,
+  label: source_default.bold.dim,
   // Branding
-  brand: source_default2.cyan.bold,
-  version: source_default2.dim,
+  brand: source_default.cyan.bold,
+  version: source_default.dim,
   // Marks
-  checkmark: source_default2.green("\u2713"),
-  crossmark: source_default2.red("\u2717"),
-  planned: source_default2.dim("[planned]")
+  checkmark: source_default.green("\u2713"),
+  crossmark: source_default.red("\u2717"),
+  planned: source_default.dim("[planned]")
 };
 function banner(title) {
   const v = getVersion();
-  const dot = source_default2.cyan("\xB7");
-  const ln = source_default2.dim;
-  const hub = source_default2.cyan.bold("\u2590\u2588\u258C");
+  const dot = source_default.cyan("\xB7");
+  const ln = source_default.dim;
+  const hub = source_default.cyan.bold("\u2590\u2588\u258C");
   const name = theme.brand("phone-a-friend");
   const ver = theme.version(`v${v}`);
   const sub = theme.heading(title);
@@ -85070,8 +84860,8 @@ var NOTIFY_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1e3;
 var FETCH_TIMEOUT_MS = 5e3;
 var PACKAGE_NAME = "@freibergergarcia/phone-a-friend";
 var REGISTRY_URL = "https://registry.npmjs.org/-/package/@freibergergarcia%2Fphone-a-friend/dist-tags";
-function defaultCachePath2(env4 = process.env, home = homedir8()) {
-  const base = env4.XDG_CONFIG_HOME ?? join11(home, ".config");
+function defaultCachePath2(env3 = process.env, home = homedir8()) {
+  const base = env3.XDG_CONFIG_HOME ?? join11(home, ".config");
   return join11(base, "phone-a-friend", "update-check.json");
 }
 function emptySnapshot(currentVersion) {
@@ -85310,11 +85100,11 @@ function isPafEntryScript(entryScript) {
   }
   return false;
 }
-function isTestRuntimeEnv(env4) {
-  if (env4.PHONE_A_FRIEND_DISABLE_UPDATE_REFRESH === "1") return true;
-  if (env4.NODE_ENV === "test") return true;
-  if (env4.VITEST || env4.VITEST_WORKER_ID) return true;
-  if (env4.JEST_WORKER_ID) return true;
+function isTestRuntimeEnv(env3) {
+  if (env3.PHONE_A_FRIEND_DISABLE_UPDATE_REFRESH === "1") return true;
+  if (env3.NODE_ENV === "test") return true;
+  if (env3.VITEST || env3.VITEST_WORKER_ID) return true;
+  if (env3.JEST_WORKER_ID) return true;
   return false;
 }
 async function runRefresh(args) {
@@ -85339,14 +85129,14 @@ function recordNotified(args) {
   } catch {
   }
 }
-function buildSuppressionContext(argv, configEnabled, env4 = process.env) {
-  const optOutRaw = env4.PHONE_A_FRIEND_UPDATE_CHECK;
+function buildSuppressionContext(argv, configEnabled, env3 = process.env) {
+  const optOutRaw = env3.PHONE_A_FRIEND_UPDATE_CHECK;
   const envOptedOut = optOutRaw !== void 0 && (optOutRaw === "false" || optOutRaw === "0" || optOutRaw.toLowerCase() === "no");
   return {
     isStdoutTty: Boolean(process.stdout.isTTY),
     isStderrTty: Boolean(process.stderr.isTTY),
-    isCi: Boolean(env4.CI),
-    isDumbTerm: env4.TERM === "dumb",
+    isCi: Boolean(env3.CI),
+    isDumbTerm: env3.TERM === "dumb",
     hasMachineFlag: detectMachineFlag(argv),
     configEnabled,
     envOptedOut
