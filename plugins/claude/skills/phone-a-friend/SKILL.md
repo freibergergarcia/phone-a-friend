@@ -1,16 +1,29 @@
 ---
 name: phone-a-friend
-description: Ask Antigravity, Codex, Gemini, Claude, OpenCode, pi, Grok, Ollama, or xAI for a second opinion through the phone-a-friend CLI while preserving the user's request in --prompt.
-argument-hint: "[optional review focus]"
+description: Ask another AI for a code review, a second opinion, or a follow-up.
+when_to_use: For requests like "Ask Codex and AGY for a review" or "Continue my Gemini session".
+argument-hint: "Ask Gemini to review my changes"
 ---
 
 # /phone-a-friend
 
-Use this skill after an assistant reply you want reviewed by another AI.
+## Understand the request
 
-## Goal
+Use the user's message directly, even without a slash command or a prior reply.
+Use `phone-a-friend` for each relay. Send only relevant context to the selected reviewers.
+"Ask Codex and AGY to review my uncommitted changes and keep both sessions"
+means two independent working-tree reviews with separate saved sessions.
+AGY (agy) means Antigravity. Recognize Codex, Gemini, Claude, OpenCode, pi,
+Grok, Ollama and xAI when named as reviewers. A model mentioned in the
+subject of a question is not necessarily a reviewer. Respect host restrictions
+and report any unavailable reviewer instead of silently replacing it.
 
-Send compact task context + the latest assistant reply to a backend (Antigravity, Codex, Gemini, Claude, OpenCode, pi, Grok, Ollama, or xAI) using `phone-a-friend`, then bring the feedback back into the current conversation.
+For independent opinions, run one call per requested reviewer in parallel
+and attribute the results. For Claude Code reviews, use one background reviewer per call.
+In Claude Code, Codex, and Grok, use `/phone-a-team` for requested refinement
+across rounds. In OpenCode and pi, run separate invocations yourself.
+"Ask Codex to revisit the second finding" is a follow-up to
+Codex alone. Check session continuity before starting the relay.
 
 ## Execution rules
 
@@ -40,10 +53,7 @@ Send compact task context + the latest assistant reply to a backend (Antigravity
   only include the diff when the user explicitly asked for a
   diff/branch/staged review.
 - One backend per call. Never pass comma-separated values to `--to` (e.g.
-  `phone-a-friend --to codex,gemini`). To consult multiple models, run
-  separate `phone-a-friend` calls. In Claude Code, Codex, and Grok, `/phone-a-team`
-  orchestrates those calls using the host-specific skill. In OpenCode and pi, run
-  separate invocations yourself; `/phone-a-team` is not installed there.
+  `phone-a-friend --to codex,gemini`). Keep each reviewer on its own relay.
 - `curiosity-engine` is a host slash command / Agent Skill, not a PaF CLI
   subcommand. Never run `phone-a-friend curiosity-engine`. Same shape rule
   applies to any other slash command: never invoke them as PaF
@@ -105,7 +115,7 @@ PHONE_A_FRIEND_HOST=grok PHONE_A_FRIEND_INCLUDE_DIFF=false \
 
 ## Inputs
 
-- Review focus (optional): `$ARGUMENTS`
+- Request or optional review focus: `$ARGUMENTS`
 - In pi this skill runs as `/skill:phone-a-friend <focus>`. `$ARGUMENTS` is not substituted there: the focus is the user request that follows these instructions.
 
 ## Host awareness
@@ -290,13 +300,14 @@ while `--verdict-json` returns `abstain` with no findings. Treat that envelope a
 
 ## Workflow
 
-1. Identify:
-   - The latest relevant user request.
-   - The most recent assistant reply to review.
-2. Build relay prompt:
-   - If `$ARGUMENTS` is non-empty: `Review this response in context and provide your opinion. Focus: $ARGUMENTS`
-   - Otherwise: `Review this response in context and provide your opinion. Focus on correctness, risks, and missing assumptions.`
-3. Build context payload:
+1. Use the current request or `$ARGUMENTS` to identify the question, reviewers,
+   review scope and any request to save or resume a session.
+2. Preserve the actual question and constraints in the relay prompt. For a
+   follow-up, send just the new question to the matching session. For a code
+   review use the requested scope as described above. Only default to reviewing
+   the latest assistant reply when the user gives no other task.
+3. Include only necessary context. Use this template only for a reply review.
+   Omit the context file entirely for a self-contained question.
 
 ```text
 Task Context:
@@ -373,7 +384,9 @@ PAF_CONTEXT_EOF
    only available in binary mode. Do not append them to direct-mode
    invocations of `agy`, `codex`, `gemini`, or `grok`.
 
-5. Return backend feedback in concise review format:
+5. Answer a question or follow-up directly. For independent opinions, identify
+   each reviewer and summarize where they agree or differ. For reviews, group
+   the findings by severity:
    - Critical issues
    - Important issues
    - Suggested fixes
@@ -444,7 +457,7 @@ When the user asks more than one backend in the same request (e.g. "ask claude a
 - `--timeout 600` for second opinions, code reviews and refactor advice. Do not lower it.
 - `--timeout 0` (no limit) when the user delegates work that can take longer (a migration, a large refactor, a full audit), or a larger number if they want a bound. Run it in the background, if your host can, so the conversation is not blocked. At a limit PaF kills the backend, and any output from that run is lost.
 
-**Bash pattern** (use this exactly when you have two or more backends to query):
+**Bash example** for a one-off prompt. Substitute the requested reviewers, add the selected review scope for a diff review and pass each reviewer its own session label when requested. Follow host-specific background review instructions where available.
 
 ```bash
 RELAY_BIN="$(command -v phone-a-friend)"
@@ -499,7 +512,7 @@ For every binary-mode review, or when checking progress, recovering a result, or
 
 ## Session continuity
 
-For a follow-up, session label or supplied backend thread ID, read [session continuity](references/sessions.md) before constructing the relay. Omit `--session` for one-off requests.
+For a request to save a session, follow-up, session label or supplied backend thread ID, read [session continuity](references/sessions.md) before constructing the relay. Omit `--session` for one-off requests.
 
 ## Antigravity vs Gemini CLI
 

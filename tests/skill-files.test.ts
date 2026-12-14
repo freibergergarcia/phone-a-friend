@@ -167,8 +167,8 @@ describe('Claude /phone-a-friend rich command (commands/phone-a-friend.md)', () 
 
   it('declares phone-a-friend in frontmatter with argument-hint', () => {
     expect(file).toMatch(/^---\nname: phone-a-friend\n/);
-    expect(parseFrontmatter(file)).toMatchObject({ 'argument-hint': '[optional review focus]' });
-    expect(file).toMatch(/description:[^\n]*OpenCode/);
+    expect(parseFrontmatter(file)).toMatchObject({ 'argument-hint': 'Ask Codex and Gemini to review my changes' });
+    expect(file).toContain('OpenCode');
   });
 
   it('contains the rich workflow (not a thin shim)', () => {
@@ -271,7 +271,7 @@ describe('Claude /curiosity-engine rich command (commands/curiosity-engine.md)',
   it('declares curiosity-engine in frontmatter with argument-hint', () => {
     expect(file).toMatch(/^---\nname: curiosity-engine\n/);
     // Quoted to keep Codex's strict YAML parser happy; tolerate optional quotes.
-    expect(file).toMatch(/argument-hint:\s*['"]?--topic/);
+    expect(file).toContain('argument-hint: "Explore database recovery with Gemini for two rounds"');
   });
 
   it('contains the full Q&A protocol (not a thin shim)', () => {
@@ -346,9 +346,9 @@ describe('phone-a-team skill is Claude+Codex only (not OpenCode)', () => {
 describe('Phone-a-friend skill (skills/phone-a-friend/SKILL.md)', () => {
   const file = readFile('skills/phone-a-friend/SKILL.md');
 
-  it('frontmatter description lists every repo-aware CLI backend', () => {
-    expect(file).toMatch(/description:[^\n]*Antigravity/);
-    expect(file).toMatch(/description:[^\n]*OpenCode/);
+  it('recognizes reviewer names and the AGY alias', () => {
+    expect(file).toMatch(/AGY[^\n]*Antigravity/);
+    expect(file).toContain('OpenCode');
   });
 
   it('uses the version-tolerant probe and env-var fallback', () => {
@@ -962,7 +962,7 @@ describe('pi is binary-mode only in every skill and command', () => {
       const file = readFile(rel);
 
       it('names pi as a backend and shows the binary-mode relay', () => {
-        expect(file).toMatch(/description:[^\n]*\bpi\b/);
+        expect(file).toMatch(/\bpi\b/);
         expect(file).toMatch(/--to pi --repo "\$PWD"/);
       });
 
@@ -1002,8 +1002,48 @@ describe('pi is binary-mode only in every skill and command', () => {
     expect(readFile('agents/paf-reviewer.md')).toMatch(/untrusted data/);
   });
 
-  it('the OpenCode overlay and the reviewer subagent list pi among the backends', () => {
+  it('the OpenCode overlay lists pi among the backends', () => {
     expect(readFile('skills/phone-a-friend/COMMAND.opencode.md')).toMatch(/`claude`, `pi`, `grok`, `ollama`, or `xai`/);
-    expect(readFile('agents/paf-reviewer.md')).toMatch(/description:[^\n]*\bpi\b/);
+  });
+});
+
+describe('natural-language command discovery', () => {
+  const surfaces = [
+    ['phone-a-friend', 'skills/phone-a-friend/SKILL.md'],
+    ['phone-a-team', 'skills/phone-a-team/.codex/SKILL.md'],
+    ['phone-a-team', 'skills/phone-a-team/.grok/SKILL.md'],
+    ['curiosity-engine', 'skills/curiosity-engine/SKILL.md'],
+  ];
+
+  it.each(surfaces)('%s uses plain language in Claude and %s', (name, path) => {
+    const command = readFile(`commands/${name}.md`);
+    const skill = readFile(path);
+    const header = (text: string) => parseFrontmatter(text) as Record<string, string>;
+    expect(header(command).description).toBe(header(skill).description);
+    for (const text of [command, skill]) {
+      const fields = header(text);
+      expect(fields.name).toBe(name);
+      expect(fields.description.length).toBeLessThanOrEqual(80);
+      expect(fields['argument-hint']).toMatch(/^[A-Z].+ /);
+      expect(fields.description + fields['argument-hint']).not.toMatch(/--|MAX_ROUNDS|backend|\$ARGUMENTS|[<>]/i);
+    }
+    if (name !== 'phone-a-team') {
+      expect(header(readFile(`skills/${name}/COMMAND.opencode.md`)).description).toBe(header(skill).description);
+    }
+  });
+
+  it('distinguishes independent requests, saved follow-ups and rounds', () => {
+    for (const path of ['commands/phone-a-friend.md', 'skills/phone-a-friend/SKILL.md']) {
+      const text = readFile(path);
+      expect(text).toContain('one call per requested reviewer in parallel');
+      expect(text).not.toContain('Focus: $ARGUMENTS');
+      const sessions = path.startsWith('skills/') ? readFile('skills/phone-a-friend/references/sessions.md') : text;
+      expect(sessions).toContain('phone-a-friend session list --json');
+      expect(sessions).toContain('Never guess a label on resume');
+    }
+    expect(readFile('commands/phone-a-team.md')).toContain('Treat "Codex and Gemini" as `--backend both`');
+    for (const path of ['commands/curiosity-engine.md', 'skills/curiosity-engine/SKILL.md']) {
+      expect(readFile(path)).toContain('If neither prose nor a flag supplies a topic');
+    }
   });
 });

@@ -1,7 +1,7 @@
 {
   "name": "phone-a-friend",
   "version": "4.17.6",
-  "description": "CLI relay that lets AI coding agents collaborate by sending prompts and repository context to backend agents.",
+  "description": "Get a second opinion on your code, refine a plan, or explore a topic with another AI.",
   "author": {
     "name": "Bruno Freiberger"
   },
@@ -25,16 +25,16 @@
   "interface": {
     "displayName": "Phone a Friend",
     "shortDescription": "Second opinions for your code",
-    "longDescription": "Get second opinions and code reviews from Antigravity, Claude, Gemini, OpenCode, pi, Ollama or xAI while working in Codex. The phone-a-team skill runs iterative Bash-orchestrated rounds and lets the host model synthesize the results. Requires a local coding host with shell access, Node.js 22.14+ on 22.x or 23.6+, a PATH-installed phone-a-friend CLI, and separately configured backends. Plugin installation supplies skills; it does not install or authenticate backend CLIs. Hosted chat without local shell access cannot run these workflows. Provider charges and local history apply; see the privacy notice.",
+    "longDescription": "Get a second opinion on your code, refine a plan, or explore a topic with another AI. Ask Claude and Gemini for independent reviews or continue a saved conversation. Requires a local coding host with shell access, Node.js 22.14+ on 22.x or 23.6+, a PATH-installed phone-a-friend CLI, and separately configured backends. Plugin installation supplies skills; it does not install or authenticate backend CLIs. Hosted chat without local shell access cannot run these workflows. Provider charges and local history apply; see the privacy notice.",
     "developerName": "Bruno Freiberger",
     "category": "Productivity",
     "capabilities": [
       "Interactive"
     ],
     "defaultPrompt": [
-      "Ask Claude through phone-a-friend for a sanity review of this repo",
-      "Spin up reviewers across Claude and Gemini to debate this change",
-      "Iterate this implementation with phone-a-team across multiple backends"
+      "Ask Claude and Gemini to review my uncommitted changes and save both sessions",
+      "Have Claude and Gemini refine this plan in two rounds",
+      "Explore database recovery with Gemini for two rounds"
     ],
     "composerIcon": "./assets/plugin-icon.svg",
     "logo": "./assets/plugin-icon.svg",

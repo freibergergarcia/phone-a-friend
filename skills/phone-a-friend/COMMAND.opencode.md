@@ -1,5 +1,5 @@
 ---
-description: Ask another model for a second opinion through Phone-a-Friend.
+description: Ask another AI for a code review, a second opinion, or a follow-up.
 ---
 
 Use the `phone-a-friend` skill with this exact user request:

@@ -1,7 +1,7 @@
 ---
 name: phone-a-team
-description: "Iterative multi-model refinement from inside Grok. Runs parallel phone-a-friend relays across rounds, with Grok synthesizing the replies. Use for a team discussion that should converge, rather than a one-shot second opinion."
-argument-hint: '<task description> [--backend <name>[,<name>,...]] [--max-rounds N] [--model <name>]'
+description: Have AI reviewers challenge and refine a solution together.
+argument-hint: "Have Claude and Gemini refine this plan in two rounds"
 ---
 
 # /phone-a-team for Grok
@@ -12,6 +12,15 @@ use Agent Teams. `/phone-a-friend` also handles a single parallel consultation;
 when the user explicitly invokes this skill for one, run one round here.
 
 ## Inputs and preflight
+
+Read the user request even without flags. Infer participants only from
+explicit requests to involve them. AGY means Antigravity. Treat "for two
+rounds" as a two-round cap when it describes the review process. Apply the
+same limits and host restrictions as for flags. Explicit flags take precedence.
+Keep the task and its constraints intact. If a requested combination is
+unsupported, ask before substituting or adding reviewers.
+
+For example, "Have Claude and Gemini refine this plan in two rounds" selects `claude,gemini` with a cap of 2. Use defaults only for unspecified choices.
 
 Read the task and options from the user's request after the skill text (or
 `$ARGUMENTS` when the host supplies it). Preserve the full task in the first
