@@ -20,8 +20,12 @@ export type SqliteHandle = import('better-sqlite3').Database;
 
 // Lazy-load better-sqlite3 (native addon can't be bundled by tsup).
 let _Database: typeof import('better-sqlite3') | null = null;
-function getDatabase(): typeof import('better-sqlite3') {
+export function getDatabase(): typeof import('better-sqlite3') {
   if (!_Database) {
+    // The native addon targets Node-API 10. Older runtimes can crash during registration.
+    if (!(Number(process.versions.napi) >= 10)) {
+      throw new Error(`SQLite requires Node-API 10. Upgrade Node.js ${process.version} to 22.14+ on 22.x or 23.6+.`);
+    }
     _Database = require('better-sqlite3');
   }
   return _Database!;

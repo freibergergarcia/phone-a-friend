@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["22"]
+        node-version: ["22", "24"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -48,6 +48,30 @@ jobs:
       - run: npm test
       - run: npm run typecheck
 
+  sqlite-runtime:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.14.0"
+      - run: npm ci --omit=dev
+      - name: Open SQLite stores on the minimum supported runtime
+        run: |
+          node dist/index.js task list --json
+          node dist/index.js session list --json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.13.1"
+      - name: Reject unsupported Node-API without crashing
+        run: |
+          for store in task session; do
+            status=0
+            node dist/index.js "$store" list --json 2>error.log || status=$?
+            test "$status" = 1
+            grep -F 'Node-API 10' error.log
+          done
+
   paf-tasks:
     # The Claude Code mod in mods/paf-tasks/ (needs Claude Code 2.1.287+).
     # Pinned to 2.1.311, the first version that passes a pane's
@@ -70,12 +94,12 @@ jobs:
         run: npx -y "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin test mods/paf-tasks
 
   tests:
-    needs: [test-node, paf-tasks]
+    needs: [test-node, sqlite-runtime, paf-tasks]
     runs-on: ubuntu-latest
     if: always()
     steps:
       - name: Check test results
         run: |
-          if [ "${{ needs.test-node.result }}" != "success" ] || [ "${{ needs.paf-tasks.result }}" != "success" ]; then
+          if [ "${{ needs.sqlite-runtime.result }}" != "success" ] || [ "${{ needs.test-node.result }}" != "success" ] || [ "${{ needs.paf-tasks.result }}" != "success" ]; then
             exit 1
           fi
