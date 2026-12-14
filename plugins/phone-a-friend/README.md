@@ -25,13 +25,17 @@ testing for these workflows.
 
 ## Use
 
-- `phone-a-friend`: ask another backend for a second opinion or review. For
-  example: "Use phone-a-friend to ask Claude for a read-only review of this repo."
-- `curiosity-engine`: run a structured question-and-answer exchange. For example:
-  "Use curiosity-engine to explore this design with Gemini for three rounds."
-- `phone-a-team`: iterate across backends in Claude Code or Codex. Claude uses
-  its host orchestration; Codex uses Bash rounds and the host model's synthesis.
-  For example: "Use phone-a-team to refine this plan with Gemini and OpenCode."
+Ask in your own words. You can name the reviewers and say whether to keep
+the conversation going. Choose reviewers other than your current host.
+
+- **Independent reviews** — "Ask Gemini and AGY to review my uncommitted changes and save both sessions."
+- **Follow-up** — "Ask Gemini to explain its second finding in the same session."
+- **Team feedback** — "Have Codex and Gemini refine this plan in two rounds." In Codex, ask Claude and Gemini instead.
+- **Q&A** — "Explore how databases recover from a crash with Gemini."
+
+AGY is short for Antigravity. If your host needs an explicit command, use
+`phone-a-friend` for reviews and follow-ups, `phone-a-team` for refinement,
+or `curiosity-engine` for Q&A with the same wording.
 
 Claude Code exposes namespaced commands such as
 `/phone-a-friend:phone-a-friend`; Codex exposes installed skills through its

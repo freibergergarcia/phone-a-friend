@@ -1,7 +1,8 @@
 ---
 name: curiosity-engine
-description: "Structured Q&A rally between the host orchestrating model and a backend model. Both sides must always reply with ANSWER and QUESTION prefixes. Seeded by topic, runs for N rounds."
-argument-hint: '--topic "<topic>" [--rounds N] [--backend antigravity|codex|gemini|ollama|grok]'
+description: Explore a topic by having two AI models ask each other questions.
+when_to_use: Use when the user wants two models to take turns asking and answering questions.
+argument-hint: "Explore database recovery with Gemini for two rounds"
 ---
 
 # /curiosity-engine
@@ -136,11 +137,16 @@ explicit flag is preferred when available.
 
 ## Step 1 — Parse Arguments
 
-Extract `--topic`, `--rounds`, and `--backend` from `$ARGUMENTS`.
+Read the request or `$ARGUMENTS` as ordinary language. "Explore database
+recovery with Gemini for two rounds" means the topic is database recovery,
+the partner is Gemini and the round count is 2. AGY means Antigravity.
+Only extract clear instructions about the partner or rounds. Keep names
+and numbers that are part of the topic. Explicit flags take precedence.
+Validate inferred choices against the same host and backend rules as flags.
 
-- `--topic <string>` — required. Everything after `--topic` up to the next flag. If missing, ask the user: "What topic should the Curiosity Engine explore?" Do not proceed until provided.
+- `--topic <string>` — optional syntax for the topic up to the next flag. If neither prose nor a flag supplies a topic, ask the user: "What topic should the Curiosity Engine explore?" Do not proceed until provided.
 - `--rounds N` — optional, default 3, clamp to [1, 6].
-- `--backend antigravity|codex|gemini|ollama|grok` — optional, default `codex`.
+- `--backend antigravity|codex|gemini|ollama|grok` — optional, default `codex` outside Codex and `gemini` inside Codex.
 
 If `--backend` value is not `antigravity`, `codex`, `gemini`, `ollama`, or `grok`: report error and stop. When the host is Grok (`PHONE_A_FRIEND_HOST=grok` or `GROK_AGENT=1`) and BACKEND is `grok`, report an error and stop. Do not run the direct `grok` command. When BACKEND is `grok` from another host, reuse `--session` across rounds; `--fast` adds no Grok flag.
 
@@ -148,7 +154,7 @@ Set:
 - TOPIC = parsed topic string
 - TOPIC_SAFE = TOPIC (untrusted text; never splice it into an inline shell command)
 - MAX_ROUNDS = parsed rounds (default 3, clamped [1, 6])
-- BACKEND = parsed backend (default `codex`)
+- BACKEND = parsed backend (default `codex`, or `gemini` inside Codex)
 - ROUND = 1
 
 ## Step 2 — Preflight Check

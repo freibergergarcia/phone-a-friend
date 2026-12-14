@@ -1,7 +1,8 @@
 ---
 name: curiosity-engine
-description: "Structured Q&A rally between the host orchestrating model and a backend model. Both sides must always reply with ANSWER and QUESTION prefixes. Seeded by topic, runs for N rounds."
-argument-hint: '--topic "<topic>" [--rounds N] [--backend antigravity|codex|gemini|ollama|grok]'
+description: Explore a topic by having two AI models ask each other questions.
+when_to_use: Use when the user wants two models to take turns asking and answering questions.
+argument-hint: "Explore database recovery with Gemini for two rounds"
 ---
 
 # /curiosity-engine
@@ -126,9 +127,14 @@ explicit flag is preferred when available.
 
 ## Step 1 — Parse Arguments
 
-Extract `--topic`, `--rounds`, and `--backend` from `$ARGUMENTS`.
+Read the request or `$ARGUMENTS` as ordinary language. "Explore database
+recovery with Gemini for two rounds" means the topic is database recovery,
+the partner is Gemini and the round count is 2. AGY means Antigravity.
+Only extract clear instructions about the partner or rounds. Keep names
+and numbers that are part of the topic. Explicit flags take precedence.
+Validate inferred choices against the same host and backend rules as flags.
 
-- `--topic <string>` — required. Everything after `--topic` up to the next flag. If missing, ask the user: "What topic should the Curiosity Engine explore?" Do not proceed until provided.
+- `--topic <string>` — optional syntax for the topic up to the next flag. If neither prose nor a flag supplies a topic, ask the user: "What topic should the Curiosity Engine explore?" Do not proceed until provided.
 - `--rounds N` — optional, default 3, clamp to [1, 6].
 - `--backend antigravity|codex|gemini|ollama|grok` — optional, default `codex`.
 

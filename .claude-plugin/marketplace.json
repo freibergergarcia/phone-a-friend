@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "phone-a-friend",
-      "description": "Get second opinions and code reviews from other coding backends in Claude Code. Requires the phone-a-friend CLI and separately configured backends.",
+      "description": "Get a second opinion on your code, refine a plan, or explore a topic with another AI. Requires the phone-a-friend CLI and separately configured models.",
       "source": {
         "source": "npm",
         "package": "@freibergergarcia/phone-a-friend"

@@ -1,7 +1,8 @@
 ---
 name: phone-a-team
-description: Iterative refinement — delegates tasks to backend(s) via agent teams, reviews, iterates up to MAX_ROUNDS rounds, synthesizes result.
-argument-hint: <task description> [--backend antigravity|codex|gemini|ollama|opencode|both|all] [--max-rounds N] [--model <name>]
+description: Have AI reviewers challenge and refine a solution together.
+when_to_use: Use for several rounds of feedback on the same task.
+argument-hint: "Have Codex and Gemini refine this plan in two rounds"
 ---
 
 # /phone-a-team
@@ -90,6 +91,17 @@ Extract the `--backend` flag, `--max-rounds` flag, and task description from
 
 ### Backend parsing
 
+Read the user request even without flags. Infer participants only from
+explicit requests to involve them. AGY means Antigravity. Treat "for two
+rounds" as a two-round cap when it describes the review process. Apply the
+same limits and host restrictions as for flags. Explicit flags take precedence.
+Keep the task and its constraints intact. If a requested combination is
+unsupported, ask before substituting or adding reviewers.
+
+Treat "Codex and Gemini" as `--backend both`. For example, "Have Codex and Gemini refine this plan in two rounds" selects both with a cap of 2.
+
+Supported syntax: `--backend antigravity|codex|gemini|ollama|opencode|both|all`.
+
 - If `$ARGUMENTS` contains `--backend antigravity`: set BACKEND = `antigravity`
 - If `$ARGUMENTS` contains `--backend codex`: set BACKEND = `codex`
 - If `$ARGUMENTS` contains `--backend gemini`: set BACKEND = `gemini`
@@ -97,7 +109,7 @@ Extract the `--backend` flag, `--max-rounds` flag, and task description from
 - If `$ARGUMENTS` contains `--backend opencode`: set BACKEND = `opencode`
 - If `$ARGUMENTS` contains `--backend both`: set BACKEND = `both`
 - If `$ARGUMENTS` contains `--backend all`: set BACKEND = `all`
-- If no `--backend` flag is present: set BACKEND = `codex` (default)
+- If neither a flag nor prose selects a backend: set BACKEND = `codex` (default)
 - If `--backend` is present but the value is not `antigravity`, `codex`, `gemini`, `ollama`,
   `opencode`, `both`, or `all`: report an error and stop. Valid values:
   `antigravity`, `codex`, `gemini`, `ollama`, `opencode`, `both`, `all`.

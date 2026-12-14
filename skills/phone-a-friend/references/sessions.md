@@ -1,23 +1,17 @@
 ## Session continuity
 
-If this relay is a follow-up to a previous `/phone-a-friend` relay in the
-same conversation (e.g., user asked for a review, saw the feedback, and now
-wants the same backend to apply fixes or dig deeper), reuse the session:
+For "keep the session", "use session persistence" or a similar request,
+use binary mode and pass `--session <label>` from the first call. Honor a
+requested label. Otherwise create a separate `paf-<backend>-<short-slug>-<4-char-random>`
+label per reviewer and tell the user which labels were saved. Never share a
+label between backends. If PaF is unavailable, explain that persistence requires it.
 
-1. On the **first** relay in a conversation, generate a session ID:
-   `paf-<backend>-<short-slug>-<4-char-random>` (e.g.,
-   `paf-codex-auth-review-a3f2`). The random suffix prevents collisions
-   across repos and conversations.
-2. Add `--session <id>` to the relay command.
-3. On **subsequent** relays to the **same backend** in the same
-   conversation, reuse the same session ID. The backend remembers previous
-   turns.
-4. If switching backends (e.g., first call to codex, second to ollama),
-   generate a new session ID for the new backend. Sessions are
-   backend-specific.
-
-Benefits: the backend keeps full conversation history, so follow-up prompts
-can be shorter (no need to re-send context from previous turns).
+For "continue the previous session", reuse the matching label from this
+conversation or check `phone-a-friend session list --json` for the requested
+backend and repository. If multiple sessions fit, ask which one. If none
+matches, explain and ask before starting over. Never guess a label on resume:
+an unknown label starts a new conversation. Use the raw thread instructions
+below when the user supplies a backend thread ID.
 
 For structured Codex follow-ups, keep passing the requested `--schema` with
 `--session` or `--backend-session`. PaF probes resume support and fails clearly
@@ -49,7 +43,7 @@ and not relevant to the typical `/phone-a-friend` flow.
 
 **Omit `--session`** for one-off relays where no follow-up is expected.
 This is the common case. Only add `--session` when the user explicitly
-asks for a follow-up or continuation of a previous relay.
+asks to save a session or continue a previous relay.
 
 Session continuity is only available in binary mode (`RELAY_MODE = binary`).
 

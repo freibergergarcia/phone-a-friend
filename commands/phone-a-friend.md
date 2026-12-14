@@ -1,18 +1,29 @@
 ---
 name: phone-a-friend
-description: Ask Antigravity, Codex, Gemini, Claude, OpenCode, pi, Grok, Ollama, or xAI for a second opinion through the phone-a-friend CLI while preserving the user's request in --prompt.
-argument-hint: "[optional review focus]"
+description: Ask another AI for a code review, a second opinion, or a follow-up.
+when_to_use: For requests like "Ask Codex and AGY for a review" or "Continue my Gemini session".
+argument-hint: "Ask Codex and Gemini to review my changes"
 ---
 
 # /phone-a-friend
 
-Use this command after an assistant reply you want reviewed by another AI.
+## Understand the request
 
-## Goal
+Use the user's message directly, even without a slash command or a prior reply.
+Use `phone-a-friend` for each relay. Send only relevant context to the selected reviewers.
+"Ask Codex and AGY to review my uncommitted changes and keep both sessions"
+means two independent working-tree reviews with separate saved sessions.
+AGY (agy) means Antigravity. Recognize Codex, Gemini, Claude, OpenCode, pi,
+Grok, Ollama and xAI when named as reviewers. A model mentioned in the
+subject of a question is not necessarily a reviewer. Respect host restrictions
+and report any unavailable reviewer instead of silently replacing it.
 
-Send compact task context + the latest assistant reply to a backend
-(Antigravity, Codex, Gemini, Claude, OpenCode, pi, Grok, Ollama, or xAI) using
-`phone-a-friend`, then bring the feedback back into the current conversation.
+For independent opinions, run one call per requested reviewer in parallel
+and attribute the results. For Claude Code reviews, use one background reviewer per call.
+In Claude Code, Codex, and Grok, use `/phone-a-team` for requested refinement
+across rounds. In OpenCode and pi, run separate invocations yourself.
+"Ask Codex to revisit the second finding" is a follow-up to
+Codex alone. Check session continuity before starting the relay.
 
 ## Execution rules
 
@@ -29,9 +40,7 @@ Send compact task context + the latest assistant reply to a backend
   only include the diff when the user explicitly asked to review the diff,
   branch changes, or staged changes.
 - One backend per call. Never pass comma-separated values to `--to` (e.g.
-  `phone-a-friend --to codex,gemini`). To consult multiple models, run
-  separate `phone-a-friend` calls. The `/phone-a-team` slash command
-  orchestrates that for you in Claude Code, Codex, and Grok through host-specific workflows.
+  `phone-a-friend --to codex,gemini`). Keep each reviewer on its own relay.
 - From Grok, do not select `grok`. Set `PHONE_A_FRIEND_HOST=grok` and
   `PHONE_A_FRIEND_INCLUDE_DIFF=false` on every relay. PaF also refuses
   `--to grok` when `GROK_AGENT=1`. Choose `antigravity`, `codex`,
@@ -51,7 +60,7 @@ Send compact task context + the latest assistant reply to a backend
 
 ## Inputs
 
-- Review focus (optional): `$ARGUMENTS`
+- Request or optional review focus: `$ARGUMENTS`
 
 ## Relay mode
 
@@ -177,13 +186,14 @@ while `--verdict-json` returns `abstain` with no findings. Treat that envelope a
 
 ## Workflow
 
-1. Identify:
-   - The latest relevant user request.
-   - The most recent assistant reply to review.
-2. Build relay prompt:
-   - If `$ARGUMENTS` is non-empty: `Review this response in context and provide your opinion. Focus: $ARGUMENTS`
-   - Otherwise: `Review this response in context and provide your opinion. Focus on correctness, risks, and missing assumptions.`
-3. Build context payload:
+1. Use the current request or `$ARGUMENTS` to identify the question, reviewers,
+   review scope and any request to save or resume a session.
+2. Preserve the actual question and constraints in the relay prompt. For a
+   follow-up, send just the new question to the matching session. For a code
+   review use the requested scope as described above. Only default to reviewing
+   the latest assistant reply when the user gives no other task.
+3. Include only necessary context. Use this template only for a reply review.
+   Omit the context file entirely for a self-contained question.
 
 ```text
 Task Context:
@@ -261,7 +271,9 @@ PAF_CONTEXT_EOF
    only available in binary mode. Do not append them to direct-mode
    invocations of `agy`, `codex`, `gemini`, or `grok`.
 
-5. Return backend feedback in concise review format:
+5. Answer a question or follow-up directly. For independent opinions, identify
+   each reviewer and summarize where they agree or differ. For reviews, group
+   the findings by severity:
    - Critical issues
    - Important issues
    - Suggested fixes
@@ -414,24 +426,18 @@ Deleting a task does not delete the backend's own session.
 
 ## Session continuity
 
-If this relay is a follow-up to a previous `/phone-a-friend` relay in the
-same conversation (e.g., user asked for a review, saw the feedback, and now
-wants the same backend to apply fixes or dig deeper), reuse the session:
+For "keep the session", "use session persistence" or a similar request,
+use binary mode and pass `--session <label>` from the first call. Honor a
+requested label. Otherwise create a separate `paf-<backend>-<short-slug>-<4-char-random>`
+label per reviewer and tell the user which labels were saved. Never share a
+label between backends. If PaF is unavailable, explain that persistence requires it.
 
-1. On the **first** relay in a conversation, generate a session ID:
-   `paf-<backend>-<short-slug>-<4-char-random>` (e.g.,
-   `paf-codex-auth-review-a3f2`). The random suffix prevents collisions
-   across repos and conversations.
-2. Add `--session <id>` to the relay command.
-3. On **subsequent** relays to the **same backend** in the same
-   conversation, reuse the same session ID. The backend remembers previous
-   turns.
-4. If switching backends (e.g., first call to codex, second to ollama),
-   generate a new session ID for the new backend. Sessions are
-   backend-specific.
-
-Benefits: the backend keeps full conversation history, so follow-up prompts
-can be shorter (no need to re-send context from previous turns).
+For "continue the previous session", reuse the matching label from this
+conversation or check `phone-a-friend session list --json` for the requested
+backend and repository. If multiple sessions fit, ask which one. If none
+matches, explain and ask before starting over. Never guess a label on resume:
+an unknown label starts a new conversation. Use the raw thread instructions
+below when the user supplies a backend thread ID.
 
 For structured Codex follow-ups, keep passing the requested `--schema` with
 `--session` or `--backend-session`. PaF probes resume support and fails clearly
@@ -459,7 +465,7 @@ and not relevant to the typical `/phone-a-friend` flow.
 
 **Omit `--session`** for one-off relays where no follow-up is expected.
 This is the common case. Only add `--session` when the user explicitly
-asks for a follow-up or continuation of a previous relay.
+asks to save a session or continue a previous relay.
 
 Session continuity is only available in binary mode (`RELAY_MODE = binary`).
 

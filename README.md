@@ -57,6 +57,13 @@ $ phone-a-friend --to codex --review
 | Recursion guard (`PHONE_A_FRIEND_HOST=<host>`) | n/a | ✓ | ✓ | automatic | ✓ |
 | Review panel in the session ([`paf-tasks` mod](mods/paf-tasks/README.md), optional) | ✓ | — | — | — | — |
 
+Try asking in plain language in Claude Code, for example
+"Ask Codex and AGY to review my uncommitted changes and save both sessions."
+AGY means Antigravity. Follow up with "Ask Codex to explain its second finding
+in the same session." For reviewers to refine an answer together, try
+"Have Codex and Gemini improve this plan in two rounds." See the
+[plugin examples](docs/distribution/plugin-readme.md#use) for other hosts.
+
 Claude `/phone-a-team` orchestrates rounds with Agent Teams: the lead spawns named teammates through the Agent tool and coordinates them with SendMessage. It needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your settings `env` (teams are off by default) and shows one split pane per teammate when `teammateMode` is `"tmux"`; otherwise it falls back to direct relays in the lead session. On Claude, `/phone-a-friend` reviews run in the background through the plugin's `paf-reviewer` subagent, so they show up in the agent panel and come back as a receipt plus verbatim findings. Codex and Grok `/phone-a-team` use Bash orchestration from their host-specific skills, with the host model synthesizing between rounds. OpenCode has no comparable primitive and replicates `/phone-a-team` by running repeated `/phone-a-friend` calls manually.
 
 > [!IMPORTANT]

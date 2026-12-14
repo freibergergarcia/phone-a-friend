@@ -1,6 +1,6 @@
 ---
 name: paf-reviewer
-description: Runs one phone-a-friend relay or review command in the background and reports back a receipt plus the findings. Use when a Claude host wants a Codex, Gemini, OpenCode, Ollama, pi, Grok, xAI, or Antigravity review to run out of the main conversation while staying visible in the agent panel.
+description: Run one phone-a-friend review in the background and return the findings.
 tools: Bash, Read
 model: sonnet
 background: true

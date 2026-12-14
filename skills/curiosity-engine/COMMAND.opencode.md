@@ -1,5 +1,5 @@
 ---
-description: Run a structured Q&A rally between the current agent and another backend model through Phone-a-Friend.
+description: Explore a topic by having two AI models ask each other questions.
 ---
 
 Use the `curiosity-engine` skill with this exact user request:

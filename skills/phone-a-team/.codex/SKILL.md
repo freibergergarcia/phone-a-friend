@@ -1,7 +1,7 @@
 ---
 name: phone-a-team
-description: "Iterative multi-model refinement from inside Codex. Runs N rounds of parallel relays through phone-a-friend to friend backends (Claude, Gemini, OpenCode, Ollama), synthesizes between rounds, and converges on a final answer. No subagent spawn, no Agent Teams primitive: pure Bash orchestration plus the model's own synthesis."
-argument-hint: '<task description> [--backend <name>[,<name>,...]] [--max-rounds N] [--model <name>]'
+description: Have AI reviewers challenge and refine a solution together.
+argument-hint: "Have Claude and Gemini refine this plan in two rounds"
 ---
 
 # /phone-a-team for Codex
@@ -11,6 +11,15 @@ Iterative multi-model refinement loop. Use this when the user wants more than a 
 You orchestrate the rounds yourself via Bash. Do not spawn Codex subagents for this — the skill is designed to run end-to-end in the parent turn. Codex's own model does the synthesis between rounds by reading the per-backend outputs you write to disk.
 
 ## Inputs
+
+Read the user request even without flags. Infer participants only from
+explicit requests to involve them. AGY means Antigravity. Treat "for two
+rounds" as a two-round cap when it describes the review process. Apply the
+same limits and host restrictions as for flags. Explicit flags take precedence.
+Keep the task and its constraints intact. If a requested combination is
+unsupported, ask before substituting or adding reviewers.
+
+For example, "Have Claude and Gemini refine this plan in two rounds" selects `claude,gemini` with a cap of 2. Use defaults only for unspecified choices.
 
 `$ARGUMENTS` contains the user's request. Parse:
 
