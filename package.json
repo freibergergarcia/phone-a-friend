@@ -73,7 +73,7 @@
     "themes": []
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "^22.14.0 || >=23.6.0"
   },
   "license": "Apache-2.0",
   "author": "Bruno Freiberger",

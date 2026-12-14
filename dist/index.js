@@ -1886,6 +1886,9 @@ import { mkdirSync as mkdirSync2 } from "fs";
 import { dirname as dirname2 } from "path";
 function getDatabase() {
   if (!_Database) {
+    if (!(Number(process.versions.napi) >= 10)) {
+      throw new Error(`SQLite requires Node-API 10. Upgrade Node.js ${process.version} to 22.14+ on 22.x or 23.6+.`);
+    }
     _Database = __require("better-sqlite3");
   }
   return _Database;
@@ -4651,6 +4654,7 @@ var MAX_SESSIONS, SessionStore;
 var init_sessions = __esm({
   "src/sessions.ts"() {
     "use strict";
+    init_sqlite_open();
     MAX_SESSIONS = 100;
     SessionStore = class {
       filePath;
@@ -4666,7 +4670,7 @@ var init_sessions = __esm({
       }
       transaction(operation) {
         mkdirSync6(dirname7(this.dbPath), { recursive: true });
-        const Sqlite = __require("better-sqlite3");
+        const Sqlite = getDatabase();
         const db = new Sqlite(this.dbPath, { timeout: 5e3 });
         try {
           return db.transaction(() => {

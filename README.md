@@ -7,7 +7,7 @@
   [![pi package](https://img.shields.io/badge/pi-package-blueviolet)](https://pi.dev/packages/@freibergergarcia/phone-a-friend)
   [![CI](https://github.com/freibergergarcia/phone-a-friend/actions/workflows/ci.yml/badge.svg)](https://github.com/freibergergarcia/phone-a-friend/actions/workflows/ci.yml)
   [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-  ![Node.js 22.13+](https://img.shields.io/badge/node-%E2%89%A522.13-green)
+  ![Node.js 22.14+ on 22.x or 23.6+](https://img.shields.io/badge/node-22.14%2B%20%7C%2023.6%2B-green)
 
   <br>
 
@@ -70,7 +70,7 @@ Claude `/phone-a-team` orchestrates rounds with Agent Teams: the lead spawns nam
 
 ## Quick Start
 
-**Prerequisites:** Node.js 22.13+ and at least one backend:
+**Prerequisites:** Node.js 22.14+ on 22.x or 23.6+ and at least one backend:
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup)
 - [Google Antigravity CLI](https://antigravity.google/) (`agy`) for Google AI Pro/Ultra or consumer Google accounts

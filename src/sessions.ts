@@ -3,6 +3,7 @@ import { readFileSync, existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import type Database from 'better-sqlite3';
+import { getDatabase } from './sqlite-open.js';
 import type { SessionHistoryEntry } from './backends/index.js';
 
 export interface RelaySession {
@@ -34,7 +35,7 @@ export class SessionStore {
   private transaction<T>(operation: () => T): T {
     mkdirSync(dirname(this.dbPath), { recursive: true });
     // Keep the native addon lazy so help and version work without loading it.
-    const Sqlite = require('better-sqlite3') as typeof Database;
+    const Sqlite = getDatabase();
     const db = new Sqlite(this.dbPath, { timeout: 5000 });
     try {
       return db.transaction(() => {

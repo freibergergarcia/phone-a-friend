@@ -5,7 +5,7 @@ a local repository. Maintained by Bruno Freiberger, licensed under Apache-2.0.
 
 ## Setup
 
-Install Node.js 22.13+ and the relay CLI:
+Install Node.js 22.14+ on 22.x or 23.6+ and the relay CLI:
 
 ```bash
 npm install -g @freibergergarcia/phone-a-friend
