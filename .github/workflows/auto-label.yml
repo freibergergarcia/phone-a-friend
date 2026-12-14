@@ -6,7 +6,7 @@ name: Auto Label
 # calls the API.
 on:
   pull_request_target:
-    types: [opened]
+    types: [opened, labeled]
     branches: [main]
 
 permissions:
@@ -15,12 +15,37 @@ permissions:
 
 jobs:
   auto-label:
+    if: >-
+      github.event.action == 'opened' ||
+      (github.event.pull_request.user.login == 'dependabot[bot]' &&
+       github.event.sender.login == 'dependabot[bot]' &&
+       contains(fromJSON('["patch","minor","major"]'), github.event.label.name))
     runs-on: ubuntu-latest
     steps:
-      - name: Add version label from branch prefix
+      - name: Set the release label
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
+            const { pull_request: pr, action, sender, label: added } = context.payload;
+            if (pr.user.login === 'dependabot[bot]') {
+              // Dependabot applies its own SemVer label and our patch in either order.
+              // Only clean up the bot's duplicate, never a maintainer's edit.
+              if (action !== 'labeled' || sender.login !== 'dependabot[bot]') return;
+              const names = pr.labels.map(l => l.name);
+              if (!names.includes('patch')) return;
+              const extras = names.filter(name => ['minor', 'major'].includes(name));
+              if (extras.length !== 1 || !['patch', extras[0]].includes(added.name)) return;
+              try {
+                await github.rest.issues.removeLabel({
+                  ...context.repo, issue_number: pr.number, name: extras[0],
+                });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+              return;
+            }
+            if (action !== 'opened') return;
+
             const BRANCH_MAP = {
               'fix/':       'patch',
               'bugfix/':    'patch',
