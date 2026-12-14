@@ -1,50 +1,61 @@
 name: Auto Label
 
-# pull_request_target is required so the token keeps write access on fork
-# PRs (plain pull_request demotes it to read-only). Safe here: this workflow
-# never checks out or executes PR code — it only reads the event payload and
-# calls the API.
+# Run the default branch workflow while the read-only label check polls.
+# Never check out the PR, run its code or consume artifacts from the run.
 on:
-  pull_request_target:
-    types: [opened, labeled]
-    branches: [main]
+  workflow_run:
+    workflows: ["Label Check"]
+    types: [requested]
 
 permissions:
-  pull-requests: write
+  pull-requests: read
   issues: write
 
 jobs:
   auto-label:
-    if: >-
-      github.event.action == 'opened' ||
-      (github.event.pull_request.user.login == 'dependabot[bot]' &&
-       github.event.sender.login == 'dependabot[bot]' &&
-       contains(fromJSON('["patch","minor","major"]'), github.event.label.name))
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Set the release label
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const { pull_request: pr, action, sender, label: added } = context.payload;
-            if (pr.user.login === 'dependabot[bot]') {
-              // Dependabot applies its own SemVer label and our patch in either order.
-              // Only clean up the bot's duplicate, never a maintainer's edit.
-              if (action !== 'labeled' || sender.login !== 'dependabot[bot]') return;
-              const names = pr.labels.map(l => l.name);
-              if (!names.includes('patch')) return;
-              const extras = names.filter(name => ['minor', 'major'].includes(name));
-              if (extras.length !== 1 || !['patch', extras[0]].includes(added.name)) return;
+            const run = context.payload.workflow_run;
+            if (!run.head_repository || run.path !== '.github/workflows/label-check.yml') return;
+            // Fork runs can have an empty pull_requests array. Confirm the exact
+            // repository, branch and commit against the current open PR.
+            const { data } = await github.rest.pulls.list({
+              ...context.repo, state: 'open', base: 'main',
+              head: run.head_repository.full_name.split('/')[0] + ':' + run.head_branch,
+            });
+            const pr = data.find(p => p.head.repo?.id === run.head_repository.id &&
+              p.head.ref === run.head_branch && p.head.sha === run.head_sha);
+            if (!pr) return;
+            const issue = { ...context.repo, issue_number: pr.number };
+            const versions = ['patch', 'minor', 'major'];
+            const labels = pr.labels.map(l => l.name).filter(n => versions.includes(n));
+            const bot = 'dependabot[bot]';
+            const isBot = pr.user.login === bot;
+            if (isBot) {
+              if (run.actor?.login !== bot || labels.length !== 2 || !labels.includes('patch')) return;
+            } else if (labels.length) return;
+
+            // A maintainer may have changed labels while this job was queued.
+            const events = await github.paginate(github.rest.issues.listEvents, { ...issue, per_page: 100 });
+            const changes = events.filter(e => ['labeled', 'unlabeled'].includes(e.event) &&
+              versions.includes(e.label?.name));
+            if (isBot) {
+              if (changes.some(e => e.actor?.login !== bot)) return;
+              if (!labels.every(name => changes.some(e => e.event === 'labeled' && e.label.name === name))) return;
+              const extra = labels.find(name => name !== 'patch');
               try {
-                await github.rest.issues.removeLabel({
-                  ...context.repo, issue_number: pr.number, name: extras[0],
-                });
+                await github.rest.issues.removeLabel({ ...issue, name: extra });
               } catch (error) {
                 if (error.status !== 404) throw error;
               }
               return;
             }
-            if (action !== 'opened') return;
+            if (changes.length) return;
 
             const BRANCH_MAP = {
               'fix/':       'patch',
@@ -58,7 +69,7 @@ jobs:
               'breaking/':  'major',
             };
 
-            const branch = context.payload.pull_request.head.ref;
+            const branch = pr.head.ref;
             let label = null;
 
             for (const [prefix, value] of Object.entries(BRANCH_MAP)) {
@@ -69,25 +80,8 @@ jobs:
             }
 
             if (label) {
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                labels: [label],
-              });
+              await github.rest.issues.addLabels({ ...issue, labels: [label] });
               core.info(`Added "${label}" label for branch "${branch}"`);
             } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                body: [
-                  '⚠️ Could not determine a version label from the branch name `' + branch + '`.',
-                  '',
-                  'Please add one of `patch`, `minor`, or `major` manually.',
-                  '',
-                  'Recognized branch prefixes: `fix/`, `bugfix/`, `chore/`, `docs/`, `ci/`, `refactor/` → **patch** | `feat/`, `feature/` → **minor** | `breaking/` → **major**',
-                ].join('\n'),
-              });
-              core.warning(`Branch "${branch}" does not match any prefix — commented reminder.`);
+              core.warning('Unknown branch prefix. Add patch, minor or major manually.');
             }

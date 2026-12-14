@@ -40,11 +40,12 @@ jobs:
             // Dependabot also triggers cleanup when it adds a second version label.
             const bot = context.payload.pull_request.user.login === 'dependabot[bot]';
             const racesAutoLabel = ['opened', 'reopened'].includes(context.payload.action);
-            const attempts = racesAutoLabel || bot ? 6 : 1;
+            const attempts = 9;
             const delayMs = 10000;
 
             let found = await versionLabels();
-            for (let i = 1; i < attempts && ((racesAutoLabel && !found.length) || (bot && found.length > 1)); i++) {
+            for (let i = 1; i < attempts; i++) {
+              if (!(racesAutoLabel && !found.length) && !(bot && found.length > 1)) break;
               core.info(`Waiting for one version label — retrying in ${delayMs / 1000}s (${i}/${attempts - 1})`);
               await new Promise(resolve => setTimeout(resolve, delayMs));
               found = await versionLabels();
