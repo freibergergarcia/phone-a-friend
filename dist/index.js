@@ -7741,46 +7741,126 @@ var init_use_keypress = __esm({
   }
 });
 
-// node_modules/cli-width/index.js
-var require_cli_width = __commonJS({
-  "node_modules/cli-width/index.js"(exports, module) {
+// node_modules/mute-stream/lib/index.js
+var require_lib = __commonJS({
+  "node_modules/mute-stream/lib/index.js"(exports, module) {
     "use strict";
-    module.exports = cliWidth2;
-    function normalizeOpts(options) {
-      const defaultOpts = {
-        defaultWidth: 0,
-        output: process.stdout,
-        tty: __require("tty")
-      };
-      if (!options) {
-        return defaultOpts;
+    var Stream2 = __require("stream");
+    var MuteStream2 = class extends Stream2 {
+      #isTTY = null;
+      constructor(opts = {}) {
+        super(opts);
+        this.writable = this.readable = true;
+        this.muted = false;
+        this.on("pipe", this._onpipe);
+        this.replace = opts.replace;
+        this._prompt = opts.prompt || null;
+        this._hadControl = false;
       }
-      Object.keys(defaultOpts).forEach(function(key) {
-        if (!options[key]) {
-          options[key] = defaultOpts[key];
+      #destSrc(key, def) {
+        if (this._dest) {
+          return this._dest[key];
         }
-      });
-      return options;
-    }
-    function cliWidth2(options) {
-      const opts = normalizeOpts(options);
-      if (opts.output.getWindowSize) {
-        return opts.output.getWindowSize()[0] || opts.defaultWidth;
+        if (this._src) {
+          return this._src[key];
+        }
+        return def;
       }
-      if (opts.tty.getWindowSize) {
-        return opts.tty.getWindowSize()[1] || opts.defaultWidth;
-      }
-      if (opts.output.columns) {
-        return opts.output.columns;
-      }
-      if (process.env.CLI_WIDTH) {
-        const width = parseInt(process.env.CLI_WIDTH, 10);
-        if (!isNaN(width) && width !== 0) {
-          return width;
+      #proxy(method, ...args) {
+        if (typeof this._dest?.[method] === "function") {
+          this._dest[method](...args);
+        }
+        if (typeof this._src?.[method] === "function") {
+          this._src[method](...args);
         }
       }
-      return opts.defaultWidth;
-    }
+      get isTTY() {
+        if (this.#isTTY !== null) {
+          return this.#isTTY;
+        }
+        return this.#destSrc("isTTY", false);
+      }
+      // basically just get replace the getter/setter with a regular value
+      set isTTY(val) {
+        this.#isTTY = val;
+      }
+      get rows() {
+        return this.#destSrc("rows");
+      }
+      get columns() {
+        return this.#destSrc("columns");
+      }
+      mute() {
+        this.muted = true;
+      }
+      unmute() {
+        this.muted = false;
+      }
+      _onpipe(src) {
+        this._src = src;
+      }
+      pipe(dest, options) {
+        this._dest = dest;
+        return super.pipe(dest, options);
+      }
+      pause() {
+        if (this._src) {
+          return this._src.pause();
+        }
+      }
+      resume() {
+        if (this._src) {
+          return this._src.resume();
+        }
+      }
+      write(c) {
+        if (this.muted) {
+          if (!this.replace) {
+            return true;
+          }
+          if (c.match(/^\u001b/)) {
+            if (c.indexOf(this._prompt) === 0) {
+              c = c.slice(this._prompt.length);
+              c = c.replace(/./g, this.replace);
+              c = this._prompt + c;
+            }
+            this._hadControl = true;
+            return this.emit("data", c);
+          } else {
+            if (this._prompt && this._hadControl && c.indexOf(this._prompt) === 0) {
+              this._hadControl = false;
+              this.emit("data", this._prompt);
+              c = c.slice(this._prompt.length);
+            }
+            c = c.toString().replace(/./g, this.replace);
+          }
+        }
+        this.emit("data", c);
+      }
+      end(c) {
+        if (this.muted) {
+          if (c && this.replace) {
+            c = c.toString().replace(/./g, this.replace);
+          } else {
+            c = null;
+          }
+        }
+        if (c) {
+          this.emit("data", c);
+        }
+        this.emit("end");
+      }
+      destroy(...args) {
+        return this.#proxy("destroy", ...args);
+      }
+      destroySoon(...args) {
+        return this.#proxy("destroySoon", ...args);
+      }
+      close(...args) {
+        return this.#proxy("close", ...args);
+      }
+    };
+    module.exports = MuteStream2;
   }
 });
 
@@ -7929,6 +8009,49 @@ var init_dist4 = __esm({
       return dist_default2(input, NO_TRUNCATION2, options).width;
     };
     dist_default3 = fastStringWidth;
+  }
+});
+
+// node_modules/cli-width/index.js
+var require_cli_width = __commonJS({
+  "node_modules/cli-width/index.js"(exports, module) {
+    "use strict";
+    module.exports = cliWidth2;
+    function normalizeOpts(options) {
+      const defaultOpts = {
+        defaultWidth: 0,
+        output: process.stdout,
+        tty: __require("tty")
+      };
+      if (!options) {
+        return defaultOpts;
+      }
+      Object.keys(defaultOpts).forEach(function(key) {
+        if (!options[key]) {
+          options[key] = defaultOpts[key];
+        }
+      });
+      return options;
+    }
+    function cliWidth2(options) {
+      const opts = normalizeOpts(options);
+      if (opts.output.getWindowSize) {
+        return opts.output.getWindowSize()[0] || opts.defaultWidth;
+      }
+      if (opts.tty.getWindowSize) {
+        return opts.tty.getWindowSize()[1] || opts.defaultWidth;
+      }
+      if (opts.output.columns) {
+        return opts.output.columns;
+      }
+      if (process.env.CLI_WIDTH) {
+        const width = parseInt(process.env.CLI_WIDTH, 10);
+        if (!isNaN(width) && width !== 0) {
+          return width;
+        }
+      }
+      return opts.defaultWidth;
+    }
   }
 });
 
@@ -8209,260 +8332,9 @@ var init_utils2 = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/pagination/use-pagination.js
-function usePointerPosition({ active, renderedItems, pageSize, loop }) {
-  const state = useRef({
-    lastPointer: active,
-    lastActive: void 0
-  });
-  const { lastPointer, lastActive } = state.current;
-  const middle = Math.floor(pageSize / 2);
-  const renderedLength = renderedItems.reduce((acc, item) => acc + item.length, 0);
-  const defaultPointerPosition = renderedItems.slice(0, active).reduce((acc, item) => acc + item.length, 0);
-  let pointer = defaultPointerPosition;
-  if (renderedLength > pageSize) {
-    if (loop) {
-      pointer = lastPointer;
-      if (
-        // First render, skip this logic.
-        lastActive != null && // Only move the pointer down when the user moves down.
-        lastActive < active && // Check user didn't move up across page boundary.
-        active - lastActive < pageSize
-      ) {
-        pointer = Math.min(
-          // Furthest allowed position for the pointer is the middle of the list
-          middle,
-          Math.abs(active - lastActive) === 1 ? Math.min(
-            // Move the pointer at most the height of the last active item.
-            lastPointer + (renderedItems[lastActive]?.length ?? 0),
-            // If the user moved by one item, move the pointer to the natural position of the active item as
-            // long as it doesn't move the cursor up.
-            Math.max(defaultPointerPosition, lastPointer)
-          ) : (
-            // Otherwise, move the pointer down by the difference between the active and last active item.
-            lastPointer + active - lastActive
-          )
-        );
-      }
-    } else {
-      const spaceUnderActive = renderedItems.slice(active).reduce((acc, item) => acc + item.length, 0);
-      pointer = spaceUnderActive < pageSize - middle ? (
-        // If the active item is near the end of the list, progressively move the cursor towards the end.
-        pageSize - spaceUnderActive
-      ) : (
-        // Otherwise, progressively move the pointer to the middle of the list.
-        Math.min(defaultPointerPosition, middle)
-      );
-    }
-  }
-  state.current.lastPointer = pointer;
-  state.current.lastActive = active;
-  return pointer;
-}
-function usePagination({ items, active, renderItem, pageSize, loop = true }) {
-  const width = readlineWidth();
-  const bound = (num) => (num % items.length + items.length) % items.length;
-  const renderedItems = items.map((item, index) => {
-    if (item == null)
-      return [];
-    return breakLines(renderItem({ item, index, isActive: index === active }), width).split("\n");
-  });
-  const renderedLength = renderedItems.reduce((acc, item) => acc + item.length, 0);
-  const renderItemAtIndex = (index) => renderedItems[index] ?? [];
-  const pointer = usePointerPosition({ active, renderedItems, pageSize, loop });
-  const activeItem = renderItemAtIndex(active).slice(0, pageSize);
-  const activeItemPosition = pointer + activeItem.length <= pageSize ? pointer : pageSize - activeItem.length;
-  const pageBuffer = Array.from({ length: pageSize });
-  pageBuffer.splice(activeItemPosition, activeItem.length, ...activeItem);
-  const itemVisited = /* @__PURE__ */ new Set([active]);
-  let bufferPointer = activeItemPosition + activeItem.length;
-  let itemPointer = bound(active + 1);
-  while (bufferPointer < pageSize && !itemVisited.has(itemPointer) && (loop && renderedLength > pageSize ? itemPointer !== active : itemPointer > active)) {
-    const lines = renderItemAtIndex(itemPointer);
-    const linesToAdd = lines.slice(0, pageSize - bufferPointer);
-    pageBuffer.splice(bufferPointer, linesToAdd.length, ...linesToAdd);
-    itemVisited.add(itemPointer);
-    bufferPointer += linesToAdd.length;
-    itemPointer = bound(itemPointer + 1);
-  }
-  bufferPointer = activeItemPosition - 1;
-  itemPointer = bound(active - 1);
-  while (bufferPointer >= 0 && !itemVisited.has(itemPointer) && (loop && renderedLength > pageSize ? itemPointer !== active : itemPointer < active)) {
-    const lines = renderItemAtIndex(itemPointer);
-    const linesToAdd = lines.slice(Math.max(0, lines.length - bufferPointer - 1));
-    pageBuffer.splice(bufferPointer - linesToAdd.length + 1, linesToAdd.length, ...linesToAdd);
-    itemVisited.add(itemPointer);
-    bufferPointer -= linesToAdd.length;
-    itemPointer = bound(itemPointer - 1);
-  }
-  return pageBuffer.filter((line) => typeof line === "string").join("\n");
-}
-var init_use_pagination = __esm({
-  "node_modules/@inquirer/core/dist/lib/pagination/use-pagination.js"() {
-    "use strict";
-    init_use_ref();
-    init_utils2();
-  }
-});
-
-// node_modules/@inquirer/type/dist/inquirer.js
-var init_inquirer = __esm({
-  "node_modules/@inquirer/type/dist/inquirer.js"() {
-    "use strict";
-  }
-});
-
-// node_modules/@inquirer/type/dist/utils.js
-function withResolver() {
-  let resolve5;
-  let reject;
-  const promise = new Promise((res, rej) => {
-    resolve5 = res;
-    reject = rej;
-  });
-  return { promise, resolve: resolve5, reject };
-}
-var init_utils3 = __esm({
-  "node_modules/@inquirer/type/dist/utils.js"() {
-    "use strict";
-  }
-});
-
-// node_modules/@inquirer/type/dist/index.js
-var init_dist5 = __esm({
-  "node_modules/@inquirer/type/dist/index.js"() {
-    "use strict";
-    init_inquirer();
-    init_utils3();
-  }
-});
-
-// node_modules/mute-stream/lib/index.js
-var require_lib = __commonJS({
-  "node_modules/mute-stream/lib/index.js"(exports, module) {
-    "use strict";
-    var Stream2 = __require("stream");
-    var MuteStream2 = class extends Stream2 {
-      #isTTY = null;
-      constructor(opts = {}) {
-        super(opts);
-        this.writable = this.readable = true;
-        this.muted = false;
-        this.on("pipe", this._onpipe);
-        this.replace = opts.replace;
-        this._prompt = opts.prompt || null;
-        this._hadControl = false;
-      }
-      #destSrc(key, def) {
-        if (this._dest) {
-          return this._dest[key];
-        }
-        if (this._src) {
-          return this._src[key];
-        }
-        return def;
-      }
-      #proxy(method, ...args) {
-        if (typeof this._dest?.[method] === "function") {
-          this._dest[method](...args);
-        }
-        if (typeof this._src?.[method] === "function") {
-          this._src[method](...args);
-        }
-      }
-      get isTTY() {
-        if (this.#isTTY !== null) {
-          return this.#isTTY;
-        }
-        return this.#destSrc("isTTY", false);
-      }
-      // basically just get replace the getter/setter with a regular value
-      set isTTY(val) {
-        this.#isTTY = val;
-      }
-      get rows() {
-        return this.#destSrc("rows");
-      }
-      get columns() {
-        return this.#destSrc("columns");
-      }
-      mute() {
-        this.muted = true;
-      }
-      unmute() {
-        this.muted = false;
-      }
-      _onpipe(src) {
-        this._src = src;
-      }
-      pipe(dest, options) {
-        this._dest = dest;
-        return super.pipe(dest, options);
-      }
-      pause() {
-        if (this._src) {
-          return this._src.pause();
-        }
-      }
-      resume() {
-        if (this._src) {
-          return this._src.resume();
-        }
-      }
-      write(c) {
-        if (this.muted) {
-          if (!this.replace) {
-            return true;
-          }
-          if (c.match(/^\u001b/)) {
-            if (c.indexOf(this._prompt) === 0) {
-              c = c.slice(this._prompt.length);
-              c = c.replace(/./g, this.replace);
-              c = this._prompt + c;
-            }
-            this._hadControl = true;
-            return this.emit("data", c);
-          } else {
-            if (this._prompt && this._hadControl && c.indexOf(this._prompt) === 0) {
-              this._hadControl = false;
-              this.emit("data", this._prompt);
-              c = c.slice(this._prompt.length);
-            }
-            c = c.toString().replace(/./g, this.replace);
-          }
-        }
-        this.emit("data", c);
-      }
-      end(c) {
-        if (this.muted) {
-          if (c && this.replace) {
-            c = c.toString().replace(/./g, this.replace);
-          } else {
-            c = null;
-          }
-        }
-        if (c) {
-          this.emit("data", c);
-        }
-        this.emit("end");
-      }
-      destroy(...args) {
-        return this.#proxy("destroy", ...args);
-      }
-      destroySoon(...args) {
-        return this.#proxy("destroySoon", ...args);
-      }
-      close(...args) {
-        return this.#proxy("close", ...args);
-      }
-    };
-    module.exports = MuteStream2;
-  }
-});
-
 // node_modules/@inquirer/ansi/dist/index.js
 var ESC2, cursorLeft, cursorHide, cursorShow, cursorUp, cursorDown, cursorTo, eraseLine, eraseLines;
-var init_dist6 = __esm({
+var init_dist5 = __esm({
   "node_modules/@inquirer/ansi/dist/index.js"() {
     "use strict";
     ESC2 = "\x1B[";
@@ -8490,7 +8362,7 @@ var init_screen_manager = __esm({
     "use strict";
     init_dist4();
     init_utils2();
-    init_dist6();
+    init_dist5();
     height = (content) => content.split("\n").length;
     lastLine = (content) => content.split("\n").pop() ?? "";
     ScreenManager = class {
@@ -8598,7 +8470,7 @@ function createPrompt(view) {
     });
     output.mute();
     const screen = new ScreenManager(rl);
-    const { promise, resolve: resolve5, reject } = withResolver();
+    const { promise, resolve: resolve5, reject } = Promise.withResolvers();
     return withHooks(rl, (cycle) => {
       const clearEffects = AsyncResource3.bind(() => effectScheduler.clearAll());
       const settlePrompt = (settle) => {
@@ -8681,7 +8553,6 @@ var import_mute_stream, nativeSetImmediate, nativeClearImmediate;
 var init_create_prompt = __esm({
   "node_modules/@inquirer/core/dist/lib/create-prompt.js"() {
     "use strict";
-    init_dist5();
     import_mute_stream = __toESM(require_lib(), 1);
     init_mjs();
     init_screen_manager();
@@ -8715,7 +8586,7 @@ var init_Separator = __esm({
 });
 
 // node_modules/@inquirer/core/dist/index.js
-var init_dist7 = __esm({
+var init_dist6 = __esm({
   "node_modules/@inquirer/core/dist/index.js"() {
     "use strict";
     init_key();
@@ -8727,69 +8598,372 @@ var init_dist7 = __esm({
     init_use_ref();
     init_use_keypress();
     init_make_theme();
-    init_use_pagination();
     init_create_prompt();
     init_Separator();
   }
 });
 
-// node_modules/@inquirer/checkbox/dist/index.js
-import { styleText as styleText3 } from "util";
-function isSelectable(item) {
-  return !Separator.isSeparator(item) && !item.disabled;
+// node_modules/@inquirer/core/dist/lib/list/use-pagination.js
+function sumLinesUpTo(getItemLines, start, end, limit) {
+  let total = 0;
+  for (let i = start; i < end && total < limit; i++) {
+    total += getItemLines(i).length;
+  }
+  return total;
 }
-function isNavigable(item) {
-  return !Separator.isSeparator(item);
+function usePointerPosition({ active, itemCount, getItemLines, exceedsPageSize, pageSize, loop }) {
+  const state = useRef({
+    lastPointer: void 0,
+    lastActive: void 0
+  });
+  if (itemCount === 0) {
+    state.current.lastPointer = void 0;
+    state.current.lastActive = void 0;
+    return 0;
+  }
+  const { lastActive } = state.current;
+  const lastPointer = state.current.lastPointer ?? active;
+  const middle = Math.floor(pageSize / 2);
+  let pointer;
+  if (!exceedsPageSize) {
+    pointer = sumLinesUpTo(getItemLines, 0, active, pageSize + 1);
+  } else if (loop) {
+    pointer = lastPointer;
+    if (
+      // First render, skip this logic.
+      lastActive != null && // Only move the pointer down when the user moves down.
+      lastActive < active && // Check user didn't move up across page boundary.
+      active - lastActive < pageSize
+    ) {
+      pointer = Math.min(
+        // Furthest allowed position for the pointer is the middle of the list
+        middle,
+        Math.abs(active - lastActive) === 1 ? Math.min(
+          // Move the pointer at most the height of the last active item.
+          lastPointer + getItemLines(lastActive).length,
+          // If the user moved by one item, move the pointer to the natural position of the active item as
+          // long as it doesn't move the cursor up.
+          Math.max(sumLinesUpTo(getItemLines, 0, active, middle), lastPointer)
+        ) : (
+          // Otherwise, move the pointer down by the difference between the active and last active item.
+          lastPointer + active - lastActive
+        )
+      );
+    }
+  } else {
+    const spaceUnderActive = sumLinesUpTo(getItemLines, active, itemCount, pageSize - middle);
+    pointer = spaceUnderActive < pageSize - middle ? (
+      // If the active item is near the end of the list, progressively move the cursor towards the end.
+      pageSize - spaceUnderActive
+    ) : (
+      // Otherwise, progressively move the pointer to the middle of the list.
+      Math.min(sumLinesUpTo(getItemLines, 0, active, middle), middle)
+    );
+  }
+  state.current.lastPointer = pointer;
+  state.current.lastActive = active;
+  return pointer;
 }
-function isChecked(item) {
-  return !Separator.isSeparator(item) && item.checked;
-}
-function toggle(item) {
-  return isSelectable(item) ? { ...item, checked: !item.checked } : item;
-}
-function check(checked) {
-  return function(item) {
-    return isSelectable(item) ? { ...item, checked } : item;
+function usePagination({ items, active, renderItem, pageSize, loop = true }) {
+  const width = readlineWidth();
+  const isEmpty = items.length === 0;
+  const bound = (num) => (num % items.length + items.length) % items.length;
+  const lineCache = /* @__PURE__ */ new Map();
+  const renderItemAtIndex = (index) => {
+    const cached = lineCache.get(index);
+    if (cached !== void 0)
+      return cached;
+    const item = items[index];
+    const lines = item == null ? [] : breakLines(renderItem({ item, index, isActive: index === active }), width).split("\n");
+    lineCache.set(index, lines);
+    return lines;
   };
+  const exceedsPageSize = !isEmpty && sumLinesUpTo(renderItemAtIndex, 0, items.length, pageSize + 1) > pageSize;
+  const pointer = usePointerPosition({
+    active: active < 0 ? 0 : active,
+    itemCount: items.length,
+    getItemLines: renderItemAtIndex,
+    exceedsPageSize,
+    pageSize,
+    loop
+  });
+  if (isEmpty) {
+    return "";
+  }
+  const activeItem = renderItemAtIndex(active).slice(0, pageSize);
+  const activeItemPosition = pointer + activeItem.length <= pageSize ? pointer : pageSize - activeItem.length;
+  const pageBuffer = Array.from({ length: pageSize });
+  pageBuffer.splice(activeItemPosition, activeItem.length, ...activeItem);
+  const itemVisited = /* @__PURE__ */ new Set([active]);
+  let bufferPointer = activeItemPosition + activeItem.length;
+  let itemPointer = bound(active + 1);
+  while (bufferPointer < pageSize && !itemVisited.has(itemPointer) && (loop && exceedsPageSize ? itemPointer !== active : itemPointer > active)) {
+    const lines = renderItemAtIndex(itemPointer);
+    const linesToAdd = lines.slice(0, pageSize - bufferPointer);
+    pageBuffer.splice(bufferPointer, linesToAdd.length, ...linesToAdd);
+    itemVisited.add(itemPointer);
+    bufferPointer += linesToAdd.length;
+    itemPointer = bound(itemPointer + 1);
+  }
+  bufferPointer = activeItemPosition - 1;
+  itemPointer = bound(active - 1);
+  while (bufferPointer >= 0 && !itemVisited.has(itemPointer) && (loop && exceedsPageSize ? itemPointer !== active : itemPointer < active)) {
+    const lines = renderItemAtIndex(itemPointer);
+    const linesToAdd = lines.slice(Math.max(0, lines.length - bufferPointer - 1));
+    pageBuffer.splice(bufferPointer - linesToAdd.length + 1, linesToAdd.length, ...linesToAdd);
+    itemVisited.add(itemPointer);
+    bufferPointer -= linesToAdd.length;
+    itemPointer = bound(itemPointer - 1);
+  }
+  return pageBuffer.filter((line) => typeof line === "string").join("\n");
 }
-function normalizeChoices(choices) {
-  return choices.map((choice) => {
-    if (Separator.isSeparator(choice))
-      return choice;
-    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
-      const name2 = String(choice);
-      return {
-        value: choice,
+var init_use_pagination = __esm({
+  "node_modules/@inquirer/core/dist/lib/list/use-pagination.js"() {
+    "use strict";
+    init_use_ref();
+    init_utils2();
+  }
+});
+
+// node_modules/@inquirer/core/dist/lib/list/use-list-prompt.js
+function isChoiceObject(choice) {
+  return typeof choice === "object" && choice !== null && "value" in choice;
+}
+function toBaseData(input) {
+  if (!isChoiceObject(input)) {
+    const name2 = String(input);
+    return {
+      data: {
+        value: input,
         name: name2,
         short: name2,
-        checkedName: name2,
-        disabled: false,
-        checked: false
-      };
-    }
-    const name = choice.name ?? String(choice.value);
-    const normalizedChoice = {
-      value: choice.value,
-      name,
-      short: choice.short ?? name,
-      checkedName: choice.checkedName ?? name,
-      disabled: choice.disabled ?? false,
-      checked: choice.checked ?? false
+        disabled: false
+      },
+      raw: void 0
     };
-    if (choice.description) {
-      normalizedChoice.description = choice.description;
+  }
+  const name = input.name ?? String(input.value);
+  const data = {
+    value: input.value,
+    name,
+    short: input.short ?? name,
+    disabled: input.disabled ?? false
+  };
+  if (input.description) {
+    data.description = input.description;
+  }
+  return { data, raw: input };
+}
+function getChoiceKey(item) {
+  const value = Reflect.get(item, choiceKey);
+  return typeof value === "symbol" ? value : void 0;
+}
+function stepFrom(ctx, id, direction) {
+  const { items, indexByKey, proxyByKey, loop } = ctx;
+  const current = indexByKey.get(id) ?? -1;
+  const fallback = proxyByKey.get(id);
+  const { length } = items;
+  if (length === 0 || current === -1)
+    return fallback;
+  const isNavigable = (item) => item != null && !Separator.isSeparator(item) && item.isSelectable();
+  if (loop) {
+    let next = ((current + direction) % length + length) % length;
+    for (let i = 0; i < length; i++) {
+      const candidate = items[next];
+      if (isNavigable(candidate))
+        return candidate;
+      next = ((next + direction) % length + length) % length;
     }
-    return normalizedChoice;
+    return fallback;
+  }
+  for (let next = current + direction; next >= 0 && next < length; next += direction) {
+    const candidate = items[next];
+    if (isNavigable(candidate))
+      return candidate;
+  }
+  return fallback;
+}
+function createChoiceProxy(id, target, ctxRef) {
+  const liveTarget = () => ctxRef.current.targetByKey.get(id) ?? target;
+  const isSelectable = () => !liveTarget().disabled;
+  const next = () => stepFrom(ctxRef.current, id, 1);
+  const prev = () => stepFrom(ctxRef.current, id, -1);
+  const setActive = () => {
+    ctxRef.current.setActiveByKey(id);
+  };
+  const update = (patch) => {
+    ctxRef.current.updateByKey(id, patch);
+  };
+  const toData = () => ({ ...liveTarget() });
+  return new Proxy(target, {
+    get(_t, prop, receiver) {
+      if (prop === choiceKey)
+        return id;
+      if (prop === "isSelectable")
+        return isSelectable;
+      if (prop === "next")
+        return next;
+      if (prop === "prev")
+        return prev;
+      if (prop === "setActive")
+        return setActive;
+      if (prop === "update")
+        return update;
+      if (prop === "toData")
+        return toData;
+      return Reflect.get(liveTarget(), prop, receiver);
+    },
+    ownKeys() {
+      return Reflect.ownKeys(liveTarget());
+    },
+    getOwnPropertyDescriptor(_t, prop) {
+      return Reflect.getOwnPropertyDescriptor(liveTarget(), prop);
+    },
+    set() {
+      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
+    },
+    defineProperty() {
+      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
+    },
+    deleteProperty() {
+      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
+    }
   });
 }
+function useListPrompt(options) {
+  const { choices: rawChoices, pageSize = 7, loop = true, extend, renderItem } = options;
+  const [, setRevision] = useState(0);
+  const ctxRef = useRef({
+    items: [],
+    indexByKey: /* @__PURE__ */ new Map(),
+    targetByKey: /* @__PURE__ */ new Map(),
+    proxyByKey: /* @__PURE__ */ new Map(),
+    loop,
+    setActiveByKey: () => {
+    },
+    updateByKey: () => {
+    }
+  });
+  const buildStore = (input) => {
+    const items2 = [];
+    const choices2 = [];
+    const choiceIndexByItemIndex2 = [];
+    const indexByKey2 = /* @__PURE__ */ new Map();
+    const targetByKey2 = /* @__PURE__ */ new Map();
+    const proxyByKey2 = /* @__PURE__ */ new Map();
+    for (let i = 0; i < input.length; i++) {
+      const rawItem = input[i];
+      if (Separator.isSeparator(rawItem)) {
+        items2.push(rawItem);
+        choiceIndexByItemIndex2.push(-1);
+      } else {
+        const { data: base, raw } = toBaseData(rawItem);
+        const choiceIndex = choices2.length;
+        const data = extend ? { ...base, ...extend(base, raw, choiceIndex) } : base;
+        const id = /* @__PURE__ */ Symbol("choice");
+        const proxy = createChoiceProxy(id, data, ctxRef);
+        items2.push(proxy);
+        choiceIndexByItemIndex2.push(choiceIndex);
+        choices2.push(proxy);
+        indexByKey2.set(id, i);
+        targetByKey2.set(id, data);
+        proxyByKey2.set(id, proxy);
+      }
+    }
+    return {
+      source: input,
+      items: items2,
+      choices: choices2,
+      choiceIndexByItemIndex: choiceIndexByItemIndex2,
+      indexByKey: indexByKey2,
+      targetByKey: targetByKey2,
+      proxyByKey: proxyByKey2
+    };
+  };
+  const storeRef = useRef();
+  const activeKeyRef = useRef();
+  const sourceChanged = !storeRef.current || storeRef.current.source !== rawChoices;
+  if (sourceChanged) {
+    storeRef.current = buildStore(rawChoices);
+  }
+  const { items, choices, choiceIndexByItemIndex, indexByKey, targetByKey, proxyByKey } = storeRef.current;
+  const isSelectable = (item) => item.isSelectable();
+  ctxRef.current = {
+    items,
+    indexByKey,
+    targetByKey,
+    proxyByKey,
+    loop,
+    setActiveByKey: (key) => {
+      if (activeKeyRef.current !== key) {
+        activeKeyRef.current = key;
+        setRevision((r) => r + 1);
+      }
+    },
+    updateByKey: (key, patch) => {
+      const currentData = targetByKey.get(key);
+      if (!currentData)
+        return;
+      targetByKey.set(key, { ...currentData, ...patch });
+      setRevision((r) => r + 1);
+    }
+  };
+  if (sourceChanged) {
+    const picked = options.initialActive?.(choices);
+    const initial = picked ?? choices.find(isSelectable);
+    activeKeyRef.current = initial ? getChoiceKey(initial) : void 0;
+  }
+  const activeKey = activeKeyRef.current;
+  const active = (activeKey ? proxyByKey.get(activeKey) : void 0) ?? choices.find(isSelectable);
+  const resolvedActiveKey = active ? getChoiceKey(active) : void 0;
+  const activeIndex = resolvedActiveKey === void 0 ? -1 : indexByKey.get(resolvedActiveKey) ?? -1;
+  const page = usePagination({
+    items,
+    active: activeIndex,
+    pageSize,
+    loop,
+    renderItem({ item, index, isActive }) {
+      return renderItem({
+        item,
+        index,
+        choiceIndex: choiceIndexByItemIndex[index] ?? -1,
+        isActive
+      });
+    }
+  });
+  return { choices, active, page };
+}
+var choiceKey;
+var init_use_list_prompt = __esm({
+  "node_modules/@inquirer/core/dist/lib/list/use-list-prompt.js"() {
+    "use strict";
+    init_Separator();
+    init_use_ref();
+    init_use_state();
+    init_use_pagination();
+    choiceKey = /* @__PURE__ */ Symbol("inquirer.choiceKey");
+  }
+});
+
+// node_modules/@inquirer/core/dist/lib/list/index.js
+var init_list = __esm({
+  "node_modules/@inquirer/core/dist/lib/list/index.js"() {
+    "use strict";
+    init_use_list_prompt();
+  }
+});
+
+// node_modules/@inquirer/checkbox/dist/index.js
+import { styleText as styleText3 } from "util";
 var checkboxTheme, dist_default4;
-var init_dist8 = __esm({
+var init_dist7 = __esm({
   "node_modules/@inquirer/checkbox/dist/index.js"() {
     "use strict";
-    init_dist7();
     init_dist6();
+    init_list();
+    init_dist5();
     init_dist2();
-    init_dist7();
+    init_dist6();
     checkboxTheme = {
       icon: {
         checked: styleText3("green", dist_default.circleFilled),
@@ -8812,24 +8986,51 @@ var init_dist8 = __esm({
       const { keybindings: keybindings2 } = theme2;
       const [status, setStatus] = useState("idle");
       const prefix = usePrefix({ status, theme: theme2 });
-      const [items, setItems] = useState(normalizeChoices(config.choices));
-      const bounds = useMemo(() => {
-        const first = items.findIndex(isNavigable);
-        const last = items.findLastIndex(isNavigable);
-        if (first === -1) {
-          throw new ValidationError("[checkbox prompt] No selectable choices. All choices are disabled.");
+      const { choices, active, page } = useListPrompt({
+        choices: config.choices,
+        pageSize,
+        loop,
+        extend: (choice, raw) => ({
+          checkedName: raw?.checkedName ?? choice.name,
+          checked: raw?.checked ?? false
+        }),
+        renderItem({ item, isActive }) {
+          if (Separator.isSeparator(item)) {
+            return ` ${item.separator}`;
+          }
+          const cursor = isActive ? theme2.icon.cursor : " ";
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            const checkbox2 = item.checked ? theme2.icon.disabledChecked : theme2.icon.disabledUnchecked;
+            return theme2.style.disabled(`${cursor}${checkbox2} ${item.name} ${disabledLabel}`);
+          }
+          const checkbox = item.checked ? theme2.icon.checked : theme2.icon.unchecked;
+          const name = item.checked ? item.checkedName : item.name;
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          return color(`${cursor}${checkbox} ${name}`);
         }
-        return { first, last };
-      }, [items]);
-      const [active, setActive] = useState(bounds.first);
+      });
+      const toggle = (item) => {
+        if (item.isSelectable()) {
+          item.update({ checked: !item.checked });
+        }
+      };
+      const check2 = (checked) => (item) => {
+        if (item.isSelectable()) {
+          item.update({ checked });
+        }
+      };
+      if (!active) {
+        throw new ValidationError("[checkbox prompt] No selectable choices. All choices are disabled.");
+      }
       const [errorMsg, setError] = useState();
       useKeypress(async (key) => {
         if (status !== "idle")
           return;
         if (isEnterKey(key)) {
           setStatus("loading");
-          const selection = items.filter(isChecked);
-          const isValid = await validate2([...selection]);
+          const selection = choices.map((choice) => choice.toData()).filter((choice) => choice.checked);
+          const isValid = await validate2(selection);
           setStatus("idle");
           if (required && !selection.length) {
             setError("At least one choice must be selected");
@@ -8843,81 +9044,43 @@ var init_dist8 = __esm({
           if (errorMsg) {
             setError(void 0);
           }
-          if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
-            const offset = isUpKey(key, keybindings2) ? -1 : 1;
-            let next = active;
-            do {
-              next = (next + offset + items.length) % items.length;
-            } while (!isNavigable(items[next]));
-            setActive(next);
+          if (isUpKey(key, keybindings2)) {
+            active.prev().setActive();
+          } else {
+            active.next().setActive();
           }
         } else if (isSpaceKey(key)) {
-          const activeItem = items[active];
-          if (activeItem && !Separator.isSeparator(activeItem)) {
-            if (activeItem.disabled) {
-              setError(theme2.i18n.disabledError);
-            } else {
-              setError(void 0);
-              setItems(items.map((choice, i) => i === active ? toggle(choice) : choice));
-            }
+          if (!active.isSelectable()) {
+            setError(theme2.i18n.disabledError);
+          } else {
+            setError(void 0);
+            toggle(active);
           }
         } else if (key.name === shortcuts.all) {
-          const selectAll = items.some((choice) => isSelectable(choice) && !choice.checked);
+          const selectAll = choices.some((choice) => choice.isSelectable() && !choice.checked);
           setError(void 0);
-          setItems(items.map(check(selectAll)));
+          choices.forEach(check2(selectAll));
         } else if (key.name === shortcuts.invert) {
           setError(void 0);
-          setItems(items.map(toggle));
+          choices.forEach(toggle);
         } else if (isNumberKey(key)) {
-          const selectedIndex = Number(key.name) - 1;
-          let selectableIndex = -1;
-          const position = items.findIndex((item) => {
-            if (Separator.isSeparator(item))
-              return false;
-            selectableIndex++;
-            return selectableIndex === selectedIndex;
-          });
-          const selectedItem = items[position];
-          if (selectedItem && !Separator.isSeparator(selectedItem)) {
-            if (selectedItem.disabled) {
+          const selectedItem = choices[Number(key.name) - 1];
+          if (selectedItem) {
+            if (!selectedItem.isSelectable()) {
               setError(theme2.i18n.disabledError);
             } else {
               setError(void 0);
-              setActive(position);
-              setItems(items.map((choice, i) => i === position ? toggle(choice) : choice));
+              selectedItem.setActive();
+              toggle(selectedItem);
             }
           }
         }
       });
       const message = theme2.style.message(config.message, status);
-      let description;
-      const page = usePagination({
-        items,
-        active,
-        renderItem({ item, isActive }) {
-          if (Separator.isSeparator(item)) {
-            return ` ${item.separator}`;
-          }
-          const cursor = isActive ? theme2.icon.cursor : " ";
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            const checkbox2 = item.checked ? theme2.icon.disabledChecked : theme2.icon.disabledUnchecked;
-            return theme2.style.disabled(`${cursor}${checkbox2} ${item.name} ${disabledLabel}`);
-          }
-          if (isActive) {
-            description = item.description;
-          }
-          const checkbox = item.checked ? theme2.icon.checked : theme2.icon.unchecked;
-          const name = item.checked ? item.checkedName : item.name;
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          return color(`${cursor}${checkbox} ${name}`);
-        },
-        pageSize,
-        loop
-      });
       if (status === "done") {
-        const selection = items.filter(isChecked);
-        const answer = theme2.style.answer(theme2.style.renderSelectedChoices(selection, items));
+        const allChoices = choices.map((choice) => choice.toData());
+        const selection = allChoices.filter((choice) => choice.checked);
+        const answer = theme2.style.answer(theme2.style.renderSelectedChoices(selection, allChoices));
         return [prefix, message, answer].filter(Boolean).join(" ");
       }
       const keys = [
@@ -8934,7 +9097,7 @@ var init_dist8 = __esm({
         [prefix, message].filter(Boolean).join(" "),
         page,
         " ",
-        description ? theme2.style.description(description) : "",
+        active.description ? theme2.style.description(active.description) : "",
         errorMsg ? theme2.style.error(errorMsg) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
@@ -18888,7 +19051,7 @@ function sanitizeAffix(affix) {
   return affix.replaceAll(/[^a-zA-Z0-9_.-]/g, "_");
 }
 var import_chardet, import_iconv_lite, editAsync, ExternalEditor;
-var init_dist9 = __esm({
+var init_dist8 = __esm({
   "node_modules/@inquirer/external-editor/dist/index.js"() {
     "use strict";
     import_chardet = __toESM(require_lib2(), 1);
@@ -19016,11 +19179,11 @@ var init_dist9 = __esm({
 
 // node_modules/@inquirer/editor/dist/index.js
 var editorTheme, dist_default5;
-var init_dist10 = __esm({
+var init_dist9 = __esm({
   "node_modules/@inquirer/editor/dist/index.js"() {
     "use strict";
-    init_dist9();
-    init_dist7();
+    init_dist8();
+    init_dist6();
     editorTheme = {
       validationFailureMode: "keep",
       style: {
@@ -19102,10 +19265,10 @@ function keywordInitial(keyword) {
   return segmenter4.segment(keyword).containing(0)?.segment.toLowerCase() ?? "";
 }
 var segmenter4, confirmTheme, dist_default6;
-var init_dist11 = __esm({
+var init_dist10 = __esm({
   "node_modules/@inquirer/confirm/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
     segmenter4 = new Intl.Segmenter();
     confirmTheme = {
       keywords: {
@@ -19202,10 +19365,10 @@ var init_dist11 = __esm({
 
 // node_modules/@inquirer/input/dist/index.js
 var inputTheme, dist_default7;
-var init_dist12 = __esm({
+var init_dist11 = __esm({
   "node_modules/@inquirer/input/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
     inputTheme = {
       validationFailureMode: "keep"
     };
@@ -19336,10 +19499,10 @@ function validateNumber(value, { min, max, step }) {
   return true;
 }
 var PLAIN_DECIMAL, dist_default8;
-var init_dist13 = __esm({
+var init_dist12 = __esm({
   "node_modules/@inquirer/number/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
     init_is_step_of();
     PLAIN_DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
     dist_default8 = createPrompt((config, done) => {
@@ -19414,7 +19577,7 @@ var init_dist13 = __esm({
 
 // node_modules/@inquirer/expand/dist/index.js
 import { styleText as styleText5 } from "util";
-function normalizeChoices2(choices) {
+function normalizeChoices(choices) {
   return choices.map((choice) => {
     if (Separator.isSeparator(choice)) {
       return choice;
@@ -19430,10 +19593,10 @@ function normalizeChoices2(choices) {
   });
 }
 var helpChoice, expand, dist_default9;
-var init_dist14 = __esm({
+var init_dist13 = __esm({
   "node_modules/@inquirer/expand/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
     helpChoice = {
       key: "h",
       name: "Help, list all options",
@@ -19441,7 +19604,7 @@ var init_dist14 = __esm({
     };
     expand = createPrompt((config, done) => {
       const { default: defaultKey = "h" } = config;
-      const choices = useMemo(() => normalizeChoices2(config.choices), [config.choices]);
+      const choices = useMemo(() => normalizeChoices(config.choices), [config.choices]);
       const [status, setStatus] = useState("idle");
       const [value, setValue] = useState("");
       const [expanded, setExpanded] = useState(config.expanded ?? false);
@@ -19521,10 +19684,13 @@ var init_dist14 = __esm({
 
 // node_modules/@inquirer/rawlist/dist/index.js
 import { styleText as styleText6 } from "util";
-function isSelectableChoice(choice) {
+function isNavigableChoice(choice) {
   return choice != null && !Separator.isSeparator(choice);
 }
-function normalizeChoices3(choices) {
+function isSelectableChoice(choice) {
+  return isNavigableChoice(choice) && !choice.disabled;
+}
+function normalizeChoices2(choices) {
   let index = 0;
   return choices.map((choice) => {
     if (Separator.isSeparator(choice))
@@ -19536,7 +19702,8 @@ function normalizeChoices3(choices) {
         value: choice,
         name: name2,
         short: name2,
-        key: String(index)
+        key: String(index),
+        disabled: false
       };
     }
     const name = choice.name ?? String(choice.value);
@@ -19544,7 +19711,8 @@ function normalizeChoices3(choices) {
       value: choice.value,
       name,
       short: choice.short ?? name,
-      key: choice.key ?? String(index)
+      key: choice.key ?? String(index),
+      disabled: choice.disabled ?? false
     };
     if (choice.description) {
       normalizedChoice.description = choice.description;
@@ -19554,29 +19722,31 @@ function normalizeChoices3(choices) {
 }
 function getSelectedChoice(input, choices) {
   let selectedChoice;
-  const selectableChoices = choices.filter(isSelectableChoice);
+  const navigableChoices = choices.filter(isNavigableChoice);
   const trimmedInput = input.trim();
-  selectedChoice = selectableChoices.find((choice) => choice.key === input || choice.key === trimmedInput);
+  selectedChoice = navigableChoices.find((choice) => choice.key === input || choice.key === trimmedInput);
   if (!selectedChoice && numberRegex.test(trimmedInput)) {
     const answer = Number.parseInt(trimmedInput, 10) - 1;
-    selectedChoice = selectableChoices[answer];
+    selectedChoice = navigableChoices[answer];
   }
   return selectedChoice ? [selectedChoice, choices.indexOf(selectedChoice)] : [void 0, void 0];
 }
 var numberRegex, rawlistTheme, dist_default10;
-var init_dist15 = __esm({
+var init_dist14 = __esm({
   "node_modules/@inquirer/rawlist/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
     numberRegex = /^\d+$/;
     rawlistTheme = {
       style: {
+        disabled: (text) => styleText6("dim", text),
         description: (text) => styleText6("cyan", text)
-      }
+      },
+      i18n: { disabledError: "This option is disabled and cannot be selected." }
     };
     dist_default10 = createPrompt((config, done) => {
       const { loop = true } = config;
-      const choices = useMemo(() => normalizeChoices3(config.choices), [config.choices]);
+      const choices = useMemo(() => normalizeChoices2(config.choices), [config.choices]);
       const [status, setStatus] = useState("idle");
       const [value, setValue] = useState(() => {
         const defaultChoice = config.default === void 0 ? void 0 : choices.find((choice) => isSelectableChoice(choice) && choice.value === config.default);
@@ -19587,8 +19757,8 @@ var init_dist15 = __esm({
       const { keybindings: keybindings2 } = theme2;
       const prefix = usePrefix({ status, theme: theme2 });
       const bounds = useMemo(() => {
-        const first = choices.findIndex(isSelectableChoice);
-        const last = choices.findLastIndex(isSelectableChoice);
+        const first = choices.findIndex(isNavigableChoice);
+        const last = choices.findLastIndex(isNavigableChoice);
         if (first === -1) {
           throw new ValidationError("[rawlist prompt] No selectable choices. All choices are disabled.");
         }
@@ -19597,10 +19767,15 @@ var init_dist15 = __esm({
       useKeypress((key, rl) => {
         if (isEnterKey(key)) {
           const [selectedChoice2] = getSelectedChoice(value, choices);
-          if (isSelectableChoice(selectedChoice2)) {
-            setValue(selectedChoice2.short);
-            setStatus("done");
-            done(selectedChoice2.value);
+          if (selectedChoice2 != null) {
+            if (selectedChoice2.disabled) {
+              setValue("");
+              setError(theme2.i18n.disabledError);
+            } else {
+              setValue(selectedChoice2.short);
+              setStatus("done");
+              done(selectedChoice2.value);
+            }
           } else if (value === "") {
             setError("Please input a value");
           } else {
@@ -19612,7 +19787,7 @@ var init_dist15 = __esm({
           rl.clearLine(0);
           const [selectedChoice2, active] = getSelectedChoice(value, choices);
           if (!selectedChoice2) {
-            const firstChoice = isDownKey(key, keybindings2) ? choices.find(isSelectableChoice) : choices.findLast(isSelectableChoice);
+            const firstChoice = isDownKey(key, keybindings2) ? choices.find(isNavigableChoice) : choices.findLast(isNavigableChoice);
             setValue(firstChoice.key);
             rl.write(firstChoice.key);
           } else if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
@@ -19622,7 +19797,7 @@ var init_dist15 = __esm({
             do {
               next = (next + offset + choices.length) % choices.length;
               nextChoice = choices[next];
-            } while (!isSelectableChoice(nextChoice));
+            } while (!isNavigableChoice(nextChoice));
             setValue(nextChoice.key);
             rl.write(nextChoice.key);
           } else if (lineHadInput) {
@@ -19643,6 +19818,10 @@ var init_dist15 = __esm({
           return ` ${choice.separator}`;
         }
         const line = `  ${choice.key}) ${choice.name}`;
+        if (choice.disabled) {
+          const disabledLabel = typeof choice.disabled === "string" ? choice.disabled : "(disabled)";
+          return theme2.style.disabled(`${line} ${disabledLabel}`);
+        }
         if (selectedChoice && choice.key === selectedChoice.key) {
           return theme2.style.highlight(line);
         }
@@ -19666,11 +19845,11 @@ var init_dist15 = __esm({
 
 // node_modules/@inquirer/password/dist/index.js
 var passwordTheme, dist_default11;
-var init_dist16 = __esm({
+var init_dist15 = __esm({
   "node_modules/@inquirer/password/dist/index.js"() {
     "use strict";
-    init_dist7();
     init_dist6();
+    init_dist5();
     passwordTheme = {
       style: {
         maskedText: "[input is masked]"
@@ -19737,40 +19916,12 @@ var init_dist16 = __esm({
 
 // node_modules/@inquirer/search/dist/index.js
 import { styleText as styleText7 } from "util";
-function isSelectable2(item) {
-  return !Separator.isSeparator(item) && !item.disabled;
-}
-function normalizeChoices4(choices) {
-  return choices.map((choice) => {
-    if (Separator.isSeparator(choice))
-      return choice;
-    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
-      const name2 = String(choice);
-      return {
-        value: choice,
-        name: name2,
-        short: name2,
-        disabled: false
-      };
-    }
-    const name = choice.name ?? String(choice.value);
-    const normalizedChoice = {
-      value: choice.value,
-      name,
-      short: choice.short ?? name,
-      disabled: choice.disabled ?? false
-    };
-    if (choice.description) {
-      normalizedChoice.description = choice.description;
-    }
-    return normalizedChoice;
-  });
-}
 var searchTheme, dist_default12;
-var init_dist17 = __esm({
+var init_dist16 = __esm({
   "node_modules/@inquirer/search/dist/index.js"() {
     "use strict";
-    init_dist7();
+    init_dist6();
+    init_list();
     init_dist2();
     searchTheme = {
       icon: { cursor: dist_default.pointer },
@@ -19787,17 +19938,36 @@ var init_dist17 = __esm({
       const [searchTerm, setSearchTerm] = useState(config.initialValue ?? "");
       const [searchResults, setSearchResults] = useState([]);
       const [searchError, setSearchError] = useState();
+      const hasFetched = useRef(false);
       const defaultApplied = useRef(false);
       const prefix = usePrefix({
         status: status === "validating" ? "loading" : status,
         theme: theme2
       });
-      const bounds = useMemo(() => {
-        const first = searchResults.findIndex(isSelectable2);
-        const last = searchResults.findLastIndex(isSelectable2);
-        return { first, last };
-      }, [searchResults]);
-      const [active = bounds.first, setActive] = useState();
+      const { active, page } = useListPrompt({
+        choices: searchResults,
+        pageSize,
+        loop: false,
+        initialActive: (list) => {
+          if (hasFetched.current && !defaultApplied.current && "default" in config) {
+            defaultApplied.current = true;
+            return list.find((item) => item.isSelectable() && item.value === config.default);
+          }
+          return void 0;
+        },
+        renderItem({ item, isActive }) {
+          if (Separator.isSeparator(item)) {
+            return ` ${item.separator}`;
+          }
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            return theme2.style.disabled(`${item.name} ${disabledLabel}`);
+          }
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          const cursor = isActive ? theme2.icon.cursor : ` `;
+          return color(`${cursor} ${item.name}`);
+        }
+      });
       useEffect((rl) => {
         if (config.initialValue) {
           rl.write(config.initialValue);
@@ -19813,23 +19983,15 @@ var init_dist17 = __esm({
               signal: controller.signal
             });
             if (!controller.signal.aborted) {
-              const normalized = normalizeChoices4(results);
-              let initialActive;
-              if (!defaultApplied.current && "default" in config) {
-                const defaultIndex = normalized.findIndex((item) => isSelectable2(item) && item.value === config.default);
-                initialActive = defaultIndex === -1 ? void 0 : defaultIndex;
-                defaultApplied.current = true;
-              }
-              setActive(initialActive);
+              hasFetched.current = true;
               setSearchError(void 0);
-              setSearchResults(normalized);
+              setSearchResults([...results]);
               setStatus("idle");
             }
           } catch (error3) {
             if (!controller.signal.aborted) {
               const message2 = error3 instanceof Error && error3.message ? error3.message : "Search failed";
               setSearchError(message2);
-              setActive(void 0);
               setSearchResults([]);
               setStatus("idle");
             }
@@ -19840,7 +20002,6 @@ var init_dist17 = __esm({
           controller.abort();
         };
       }, [searchTerm]);
-      const selectedChoice = searchResults[active];
       useKeypress(async (key, rl) => {
         if (status === "validating") {
           rl.clearLine(0);
@@ -19848,38 +20009,35 @@ var init_dist17 = __esm({
           return;
         }
         if (isEnterKey(key)) {
-          if (selectedChoice && status === "idle") {
+          if (active && status === "idle") {
             setStatus("validating");
-            const isValid = await validate2(selectedChoice.value);
+            const isValid = await validate2(active.value);
             setStatus("idle");
             if (isValid === true) {
               setStatus("done");
-              done(selectedChoice.value);
-            } else if (selectedChoice.name === searchTerm) {
+              done(active.value);
+            } else if (active.name === searchTerm) {
               rl.write(searchTerm);
               setSearchError(isValid || "You must provide a valid value");
             } else {
               rl.clearLine(0);
-              rl.write(selectedChoice.name);
-              setSearchTerm(selectedChoice.name);
+              rl.write(active.name);
+              setSearchTerm(active.name);
             }
           } else {
             rl.write(searchTerm);
           }
-        } else if (isTabKey(key) && selectedChoice) {
+        } else if (isTabKey(key) && active) {
           rl.clearLine(0);
-          rl.write(selectedChoice.name);
-          setSearchTerm(selectedChoice.name);
+          rl.write(active.name);
+          setSearchTerm(active.name);
         } else if (status !== "loading" && (isUpKey(key) || isDownKey(key))) {
           rl.clearLine(0);
           rl.write(searchTerm);
-          if (isUpKey(key) && active !== bounds.first || isDownKey(key) && active !== bounds.last) {
-            const offset = isUpKey(key) ? -1 : 1;
-            let next = active;
-            do {
-              next = (next + offset + searchResults.length) % searchResults.length;
-            } while (!isSelectable2(searchResults[next]));
-            setActive(next);
+          if (isUpKey(key)) {
+            active?.prev().setActive();
+          } else {
+            active?.next().setActive();
           }
         } else {
           setSearchTerm(rl.line);
@@ -19890,24 +20048,6 @@ var init_dist17 = __esm({
         ["\u2191\u2193", "navigate"],
         ["\u23CE", "select"]
       ]);
-      const page = usePagination({
-        items: searchResults,
-        active,
-        renderItem({ item, isActive }) {
-          if (Separator.isSeparator(item)) {
-            return ` ${item.separator}`;
-          }
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            return theme2.style.disabled(`${item.name} ${disabledLabel}`);
-          }
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          const cursor = isActive ? theme2.icon.cursor : ` `;
-          return color(`${cursor} ${item.name}`);
-        },
-        pageSize,
-        loop: false
-      });
       let error2;
       if (searchError) {
         error2 = theme2.style.error(searchError);
@@ -19915,17 +20055,16 @@ var init_dist17 = __esm({
         error2 = theme2.style.error("No results found");
       }
       let searchStr;
-      if (status === "done" && selectedChoice) {
-        return [prefix, message, theme2.style.answer(selectedChoice.short)].filter(Boolean).join(" ").trimEnd();
+      if (status === "done" && active) {
+        return [prefix, message, theme2.style.answer(active.short)].filter(Boolean).join(" ").trimEnd();
       } else {
         searchStr = theme2.style.searchTerm(searchTerm);
       }
-      const description = selectedChoice?.description;
       const header = [prefix, message, searchStr].filter(Boolean).join(" ").trimEnd();
       const body = [
         error2 ?? page,
         " ",
-        description ? theme2.style.description(description) : "",
+        active?.description ? theme2.style.description(active.description) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
       return [header, body];
@@ -19935,44 +20074,13 @@ var init_dist17 = __esm({
 
 // node_modules/@inquirer/select/dist/index.js
 import { styleText as styleText8 } from "util";
-function isSelectable3(item) {
-  return !Separator.isSeparator(item) && !item.disabled;
-}
-function isNavigable2(item) {
-  return !Separator.isSeparator(item);
-}
-function normalizeChoices5(choices) {
-  return choices.map((choice) => {
-    if (Separator.isSeparator(choice))
-      return choice;
-    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
-      const name2 = String(choice);
-      return {
-        value: choice,
-        name: name2,
-        short: name2,
-        disabled: false
-      };
-    }
-    const name = choice.name ?? String(choice.value);
-    const normalizedChoice = {
-      value: choice.value,
-      name,
-      short: choice.short ?? name,
-      disabled: choice.disabled ?? false
-    };
-    if (choice.description) {
-      normalizedChoice.description = choice.description;
-    }
-    return normalizedChoice;
-  });
-}
 var numberLineRegex, selectTheme, dist_default13;
-var init_dist18 = __esm({
+var init_dist17 = __esm({
   "node_modules/@inquirer/select/dist/index.js"() {
     "use strict";
-    init_dist7();
     init_dist6();
+    init_list();
+    init_dist5();
     init_dist2();
     numberLineRegex = /^\d+$/;
     selectTheme = {
@@ -19992,24 +20100,28 @@ var init_dist18 = __esm({
       const prefix = usePrefix({ status, theme: theme2 });
       const searchTimeoutRef = useRef();
       const searchEnabled = !keybindings2.includes("vim");
-      const items = useMemo(() => normalizeChoices5(config.choices), [config.choices]);
-      const bounds = useMemo(() => {
-        const first = items.findIndex(isNavigable2);
-        const last = items.findLastIndex(isNavigable2);
-        if (first === -1) {
-          throw new ValidationError("[select prompt] No selectable choices. All choices are disabled.");
+      const { choices, active, page } = useListPrompt({
+        choices: config.choices,
+        pageSize,
+        loop,
+        initialActive: (list) => "default" in config ? list.find((item) => item.isSelectable() && item.value === config.default) : void 0,
+        renderItem({ item, choiceIndex, isActive }) {
+          if (Separator.isSeparator(item)) {
+            return ` ${item.separator}`;
+          }
+          const cursor = isActive ? theme2.icon.cursor : " ";
+          const indexLabel = theme2.indexMode === "number" ? `${choiceIndex + 1}. ` : "";
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            const disabledCursor = isActive ? theme2.icon.cursor : "-";
+            return theme2.style.disabled(`${disabledCursor} ${indexLabel}${item.name} ${disabledLabel}`);
+          }
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          return color(`${cursor} ${indexLabel}${item.name}`);
         }
-        return { first, last };
-      }, [items]);
-      const defaultItemIndex = useMemo(() => {
-        if (!("default" in config))
-          return -1;
-        return items.findIndex((item) => isSelectable3(item) && item.value === config.default);
-      }, [config.default, items]);
-      const [active, setActive] = useState(defaultItemIndex === -1 ? bounds.first : defaultItemIndex);
-      const selectedChoice = items[active];
-      if (selectedChoice == null || Separator.isSeparator(selectedChoice)) {
-        throw new Error("Active index does not point to a choice");
+      });
+      if (!active) {
+        throw new ValidationError("[select prompt] No selectable choices. All choices are disabled.");
       }
       const [errorMsg, setError] = useState();
       useKeypress((key, rl) => {
@@ -20018,34 +20130,23 @@ var init_dist18 = __esm({
           setError(void 0);
         }
         if (isEnterKey(key)) {
-          if (selectedChoice.disabled) {
+          if (!active.isSelectable()) {
             setError(theme2.i18n.disabledError);
           } else {
             setStatus("done");
-            done(selectedChoice.value);
+            done(active.value);
           }
         } else if (isUpKey(key, keybindings2) || isDownKey(key, keybindings2)) {
           rl.clearLine(0);
-          if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
-            const offset = isUpKey(key, keybindings2) ? -1 : 1;
-            let next = active;
-            do {
-              next = (next + offset + items.length) % items.length;
-            } while (!isNavigable2(items[next]));
-            setActive(next);
+          if (isUpKey(key, keybindings2)) {
+            active.prev().setActive();
+          } else {
+            active.next().setActive();
           }
         } else if (isNumberKey(key) && numberLineRegex.test(rl.line)) {
-          const selectedIndex = Number(rl.line) - 1;
-          let selectableIndex = -1;
-          const position = items.findIndex((item2) => {
-            if (Separator.isSeparator(item2))
-              return false;
-            selectableIndex++;
-            return selectableIndex === selectedIndex;
-          });
-          const item = items[position];
-          if (item != null && isSelectable3(item)) {
-            setActive(position);
+          const item = choices[Number(rl.line) - 1];
+          if (item?.isSelectable()) {
+            item.setActive();
           }
           searchTimeoutRef.current = setTimeout(() => {
             rl.clearLine(0);
@@ -20054,14 +20155,8 @@ var init_dist18 = __esm({
           rl.clearLine(0);
         } else if (searchEnabled && rl.line !== "") {
           const searchTerm = rl.line.toLowerCase();
-          const matchIndex = items.findIndex((item) => {
-            if (Separator.isSeparator(item) || !isSelectable3(item))
-              return false;
-            return item.name.toLowerCase().startsWith(searchTerm);
-          });
-          if (matchIndex !== -1) {
-            setActive(matchIndex);
-          }
+          const match = choices.find((choice) => choice.isSelectable() && choice.name.toLowerCase().startsWith(searchTerm));
+          match?.setActive();
           searchTimeoutRef.current = setTimeout(() => {
             rl.clearLine(0);
           }, 700);
@@ -20077,37 +20172,14 @@ var init_dist18 = __esm({
         ["\u2191\u2193", "navigate"],
         ["\u23CE", "select"]
       ]);
-      let separatorCount = 0;
-      const page = usePagination({
-        items,
-        active,
-        renderItem({ item, isActive, index }) {
-          if (Separator.isSeparator(item)) {
-            separatorCount++;
-            return ` ${item.separator}`;
-          }
-          const cursor = isActive ? theme2.icon.cursor : " ";
-          const indexLabel = theme2.indexMode === "number" ? `${index + 1 - separatorCount}. ` : "";
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            const disabledCursor = isActive ? theme2.icon.cursor : "-";
-            return theme2.style.disabled(`${disabledCursor} ${indexLabel}${item.name} ${disabledLabel}`);
-          }
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          return color(`${cursor} ${indexLabel}${item.name}`);
-        },
-        pageSize,
-        loop
-      });
       if (status === "done") {
-        return [prefix, message, theme2.style.answer(selectedChoice.short)].filter(Boolean).join(" ");
+        return [prefix, message, theme2.style.answer(active.short)].filter(Boolean).join(" ");
       }
-      const { description } = selectedChoice;
       const lines = [
         [prefix, message].filter(Boolean).join(" "),
         page,
         " ",
-        description ? theme2.style.description(description) : "",
+        active.description ? theme2.style.description(active.description) : "",
         errorMsg ? theme2.style.error(errorMsg) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
@@ -20131,10 +20203,11 @@ __export(dist_exports, {
   search: () => dist_default12,
   select: () => dist_default13
 });
-var init_dist19 = __esm({
+var init_dist18 = __esm({
   "node_modules/@inquirer/prompts/dist/index.js"() {
     "use strict";
-    init_dist8();
+    init_dist7();
+    init_dist9();
     init_dist10();
     init_dist11();
     init_dist12();
@@ -20143,7 +20216,6 @@ var init_dist19 = __esm({
     init_dist15();
     init_dist16();
     init_dist17();
-    init_dist18();
   }
 });
 
@@ -22159,12 +22231,12 @@ var init_ansi_escapes = __esm({
 
 // node_modules/is-in-ci/index.js
 import { env as env2 } from "process";
-var check2, isInCi, is_in_ci_default;
+var check, isInCi, is_in_ci_default;
 var init_is_in_ci = __esm({
   "node_modules/is-in-ci/index.js"() {
     "use strict";
-    check2 = (key) => key in env2 && env2[key] !== "0" && env2[key] !== "false";
-    isInCi = check2("CI") || check2("CONTINUOUS_INTEGRATION");
+    check = (key) => key in env2 && env2[key] !== "0" && env2[key] !== "false";
+    isInCi = check("CI") || check("CONTINUOUS_INTEGRATION");
     is_in_ci_default = isInCi;
   }
 });
@@ -22409,7 +22481,7 @@ var require_signal_exit = __commonJS({
 // node_modules/patch-console/dist/index.js
 import { PassThrough } from "stream";
 var consoleMethods, originalMethods, patchConsole, dist_default14;
-var init_dist20 = __esm({
+var init_dist19 = __esm({
   "node_modules/patch-console/dist/index.js"() {
     "use strict";
     consoleMethods = [
@@ -24861,7 +24933,7 @@ var init_terminal_size = __esm({
 
 // node_modules/ink/build/utils.js
 var resolveDimension, getWindowSize;
-var init_utils4 = __esm({
+var init_utils3 = __esm({
   "node_modules/ink/build/utils.js"() {
     "use strict";
     init_terminal_size();
@@ -32758,10 +32830,10 @@ var require_react_reconciler_production = __commonJS({
           var tag = node.tag;
           if ((0 === tag || 11 === tag || 15 === tag) && node.flags & 16384 && (tag = node.updateQueue, null !== tag && (tag = tag.stores, null !== tag)))
             for (var i = 0; i < tag.length; i++) {
-              var check3 = tag[i], getSnapshot = check3.getSnapshot;
-              check3 = check3.value;
+              var check2 = tag[i], getSnapshot = check2.getSnapshot;
+              check2 = check2.value;
               try {
-                if (!objectIs(getSnapshot(), check3)) return false;
+                if (!objectIs(getSnapshot(), check2)) return false;
               } catch (error2) {
                 return false;
               }
@@ -45593,10 +45665,10 @@ var require_react_reconciler_development = __commonJS({
           var tag = node.tag;
           if ((0 === tag || 11 === tag || 15 === tag) && node.flags & 16384 && (tag = node.updateQueue, null !== tag && (tag = tag.stores, null !== tag)))
             for (var i = 0; i < tag.length; i++) {
-              var check3 = tag[i], getSnapshot = check3.getSnapshot;
-              check3 = check3.value;
+              var check2 = tag[i], getSnapshot = check2.getSnapshot;
+              check2 = check2.value;
               try {
-                if (!objectIs(getSnapshot(), check3)) return false;
+                if (!objectIs(getSnapshot(), check2)) return false;
               } catch (error2) {
                 return false;
               }
@@ -70708,7 +70780,7 @@ var require_stack_utils = __commonJS({
 
 // node_modules/convert-to-spaces/dist/index.js
 var convertToSpaces, dist_default15;
-var init_dist21 = __esm({
+var init_dist20 = __esm({
   "node_modules/convert-to-spaces/dist/index.js"() {
     "use strict";
     convertToSpaces = (input, spaces = 2) => {
@@ -70720,10 +70792,10 @@ var init_dist21 = __esm({
 
 // node_modules/code-excerpt/dist/index.js
 var generateLineNumbers, codeExcerpt, dist_default16;
-var init_dist22 = __esm({
+var init_dist21 = __esm({
   "node_modules/code-excerpt/dist/index.js"() {
     "use strict";
-    init_dist21();
+    init_dist20();
     generateLineNumbers = (line, around) => {
       const lineNumbers = [];
       const min = line - around;
@@ -70984,7 +71056,7 @@ var init_ErrorOverview = __esm({
     "use strict";
     import_react13 = __toESM(require_react(), 1);
     import_stack_utils = __toESM(require_stack_utils(), 1);
-    init_dist22();
+    init_dist21();
     init_Box();
     init_Text();
     cleanupPath = (path4) => path4?.startsWith("file://") ? relative(cwd(), fileURLToPath3(path4)) : path4;
@@ -71548,11 +71620,11 @@ var init_ink = __esm({
     init_is_in_ci();
     init_auto_bind();
     import_signal_exit4 = __toESM(require_signal_exit(), 1);
-    init_dist20();
+    init_dist19();
     import_constants2 = __toESM(require_constants(), 1);
     await init_src();
     init_wrap_ansi();
-    init_utils4();
+    init_utils3();
     await init_reconciler();
     await init_renderer();
     await init_dom();
@@ -72669,7 +72741,7 @@ var init_use_window_size = __esm({
   "node_modules/ink/build/hooks/use-window-size.js"() {
     "use strict";
     import_react34 = __toESM(require_react(), 1);
-    init_utils4();
+    init_utils3();
     init_use_stdout();
   }
 });
@@ -84559,7 +84631,7 @@ init_backends();
 init_installer();
 
 // src/setup.ts
-init_dist19();
+init_dist18();
 init_detection();
 init_config();
 init_installer();
@@ -86027,7 +86099,7 @@ async function run(argv) {
       const isFirstRun = !existsSync12(paths.user);
       const isTTY = process.stdout.isTTY && process.env.TERM !== "dumb";
       if (isTTY && isFirstRun) {
-        const { select } = await Promise.resolve().then(() => (init_dist19(), dist_exports));
+        const { select } = await Promise.resolve().then(() => (init_dist18(), dist_exports));
         console.log("");
         console.log(banner("AI coding agent relay"));
         console.log("");
@@ -86071,7 +86143,7 @@ async function run(argv) {
       }
       if (isTTY) {
         if (!isPluginInstalled()) {
-          const { select } = await Promise.resolve().then(() => (init_dist19(), dist_exports));
+          const { select } = await Promise.resolve().then(() => (init_dist18(), dist_exports));
           console.log("");
           console.log(banner("AI coding agent relay"));
           console.log("");
