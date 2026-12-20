@@ -155,7 +155,7 @@ describe('grok backend', () => {
       expect(flagValues(args, '--deny')).toEqual(['Bash', 'Edit']);
       expect(args).not.toContain('--always-approve');
       expect(spawnOpts.cwd).toBe(repo);
-      expect(spawnOpts.env).toBe(opts.env);
+      expect(spawnOpts.env).toEqual({ ...opts.env, GROK_MEMORY: '0' });
       expect(spawned.promptBody()).toBe(opts.prompt);
       expect(existsSync(spawned.promptPath())).toBe(false);
     });
@@ -199,6 +199,21 @@ describe('grok backend', () => {
         sandbox: 'read-only',
         model: 'grok-4.7',
       }));
+    });
+
+    it('turns Grok cross-session memory off for the child without changing the caller env', async () => {
+      spawnOk();
+      const opts = makeOpts({ env: { PATH: `${bin}:/usr/bin:/bin`, GROK_MEMORY: '1' } });
+      await GROK_BACKEND.run(opts);
+      expect(mockSpawn.mock.calls[0][2].env).toMatchObject({ GROK_MEMORY: '0', PATH: `${bin}:/usr/bin:/bin` });
+      expect(opts.env.GROK_MEMORY).toBe('1');
+    });
+
+    it('turns Grok cross-session memory off on the stream path too', async () => {
+      const child = mockChild('{"type":"text","data":"2"}\n{"type":"end","stopReason":"end_turn"}');
+      mockSpawn.mockReturnValue(child);
+      for await (const _chunk of GROK_BACKEND.runStream(makeOpts())) { /* drain */ }
+      expect(mockSpawn.mock.calls[0][2].env.GROK_MEMORY).toBe('0');
     });
 
     it('runs with the symlink-resolved repo path as cwd and --cwd', async () => {

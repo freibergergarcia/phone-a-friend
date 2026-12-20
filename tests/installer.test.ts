@@ -31,6 +31,8 @@ import {
   codexConfigRoot,
   codexSkillTarget,
   codexMarketplaceSource,
+  codexMarketplaceStatus,
+  registeredCodexMarketplace,
   isPiInstalled,
   isGrokInstalled,
   piAgentDir,
@@ -2557,5 +2559,153 @@ describe('grok host integration', () => {
     const lines = uninstallHosts({ target: 'grok', grokHome, repoRoot: repo });
     expect(lines).toContain('- grok_skill:phone-a-friend: kept (not PaF-owned; remove manually if desired)');
     expect(fs.lstatSync(target).isSymbolicLink()).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Stale Codex marketplace registrations
+// ---------------------------------------------------------------------------
+
+describe('Codex marketplace source and stale registrations', () => {
+  // Codex 0.179.0, verbatim: exit 1 when the name is registered from another source.
+  const REFUSAL =
+    "Error: marketplace 'phone-a-friend-marketplace' is already added from a different source; remove it before adding this source";
+  const GITHUB_URL = 'https://github.com/freibergergarcia/phone-a-friend.git';
+  let repo: string;
+  let codexHome: string;
+
+  beforeEach(() => {
+    mockExecFileSync.mockReset();
+    repo = makeRepo();
+    codexHome = makeTempDir('paf-codexhome-');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(codexHome, { recursive: true, force: true });
+  });
+
+  function writeRegistration(sourceType: string, source: string): void {
+    fs.writeFileSync(
+      path.join(codexHome, 'config.toml'),
+      `[marketplaces.phone-a-friend-marketplace]\nsource_type = "${sourceType}"\nsource = "${source}"\n`,
+    );
+  }
+
+  /** `marketplace add` answers come from `adds` in call order; everything else succeeds. */
+  function mockCodex(adds: Array<'refuse' | 'ok' | 'fail'>): void {
+    let addCall = 0;
+    mockExecFileSync.mockImplementation((cmd: string, args: string[]) => {
+      if (cmd === 'which' && args[0] === 'codex') return '/usr/bin/codex';
+      if (cmd !== 'codex') return '';
+      if (args[0] === 'plugin' && args[1] === 'marketplace' && args[2] === 'add') {
+        const answer = adds[addCall++] ?? 'ok';
+        if (answer === 'ok') return 'Added marketplace';
+        throw Object.assign(new Error('codex failed'), {
+          status: 1,
+          stdout: '',
+          stderr: answer === 'refuse' ? REFUSAL : 'Error: git clone failed',
+        });
+      }
+      return 'ok';
+    });
+  }
+
+  function codexCalls(): string[] {
+    return mockExecFileSync.mock.calls
+      .filter((call: unknown[]) => call[0] === 'codex')
+      .map((call: unknown[]) => (call[1] as string[]).join(' '));
+  }
+
+  function install(extra: Record<string, unknown> = {}): string[] {
+    return installHosts({
+      repoRoot: repo, target: 'codex', mode: 'symlink', force: false, codexHome, syncClaudeCli: false, ...extra,
+    });
+  }
+
+  it('reads git and local registrations from $CODEX_HOME/config.toml', () => {
+    expect(registeredCodexMarketplace(codexHome)).toBeNull();
+    writeRegistration('git', GITHUB_URL);
+    expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'git', source: GITHUB_URL });
+    writeRegistration('local', '/some/checkout');
+    expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'local', path: '/some/checkout' });
+    fs.writeFileSync(path.join(codexHome, 'config.toml'), 'not = [valid');
+    expect(registeredCodexMarketplace(codexHome)).toBeNull();
+  });
+
+  it('matches a GitHub registration to an npm install and a folder registration to its checkout', () => {
+    const scoped = makeRepo('phone-a-friend-@freibergergarcia-');
+    try {
+      writeRegistration('git', GITHUB_URL);
+      expect(codexMarketplaceStatus(scoped, codexHome).matches).toBe(true);
+      expect(codexMarketplaceStatus(repo, codexHome)).toMatchObject({ matches: false, pafOwned: false });
+      writeRegistration('local', repo);
+      expect(codexMarketplaceStatus(repo, codexHome).matches).toBe(true);
+    } finally {
+      fs.rmSync(scoped, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps a registration PaF cannot prove it made, prints the fix, and never reports ok', () => {
+    writeRegistration('git', GITHUB_URL);
+    mockCodex(['refuse']);
+
+    const lines = install();
+
+    expect(lines).toContain(
+      `- codex_cli_marketplace_add: kept (phone-a-friend-marketplace is registered from GitHub freibergergarcia/phone-a-friend; this install uses folder ${path.resolve(repo)})`,
+    );
+    expect(lines.some((l) => l.includes('--codex --force-marketplace-sync'))).toBe(true);
+    expect(lines.some((l) => l.includes('codex_cli_marketplace_add: ok'))).toBe(false);
+    expect(codexCalls().some((c) => c.startsWith('plugin marketplace remove'))).toBe(false);
+    expect(codexCalls()).toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
+  });
+
+  it('repoints with --force-marketplace-sync: remove, add this source, then plugin add', () => {
+    writeRegistration('git', GITHUB_URL);
+    mockCodex(['refuse', 'ok']);
+
+    const lines = install({ forceMarketplaceSync: true });
+
+    expect(lines).toContain(
+      `- codex_cli_marketplace_repoint: ok (GitHub freibergergarcia/phone-a-friend -> folder ${path.resolve(repo)})`,
+    );
+    expect(codexCalls()).toEqual([
+      `plugin marketplace add ${path.resolve(repo)}`,
+      'plugin marketplace remove phone-a-friend-marketplace',
+      `plugin marketplace add ${path.resolve(repo)}`,
+      'plugin add phone-a-friend@phone-a-friend-marketplace',
+    ]);
+  });
+
+  it('repoints without asking when the old folder is another npm-style PaF install', () => {
+    const oldInstall = path.join(makeTempDir('paf-old-node-'), 'node_modules', '@freibergergarcia', 'phone-a-friend');
+    fs.mkdirSync(oldInstall, { recursive: true });
+    fs.writeFileSync(path.join(oldInstall, 'package.json'), JSON.stringify({ name: '@freibergergarcia/phone-a-friend' }));
+    writeRegistration('local', oldInstall);
+    mockCodex(['refuse', 'ok']);
+
+    const lines = install();
+
+    expect(lines.some((l) => l.startsWith(`- codex_cli_marketplace_repoint: ok (folder ${oldInstall} -> `))).toBe(true);
+  });
+
+  it('restores the old source when the new add fails after the remove', () => {
+    writeRegistration('git', GITHUB_URL);
+    mockCodex(['refuse', 'fail', 'ok']);
+
+    const lines = install({ forceMarketplaceSync: true });
+
+    expect(lines).toContain('- codex_cli_marketplace_repoint: failed (restored GitHub freibergergarcia/phone-a-friend)');
+    expect(lines).toContain('  output: Error: git clone failed');
+    expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL}`);
+  });
+
+  it('still reports a re-add from the same source as ok', () => {
+    writeRegistration('local', repo);
+    mockCodex(['ok']);
+
+    expect(install()).toContain('- codex_cli_marketplace_add: ok');
   });
 });

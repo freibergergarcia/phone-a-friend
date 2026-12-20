@@ -107,7 +107,7 @@ dist/                Built bundle (committed, self-contained)
   - **Progress.** Tool calls (`Running: read src/x.ts`), pi's automatic retries and context compaction (`Compacting context (threshold)`, from `compaction_start`; the `compaction_end` summary is never surfaced) are reported as `activity` events on both `run()` and `runStream()`. The detail is an allowlist of named fields per built-in tool (path, pattern, command), never file contents; a tool PaF does not know is reported by name only.
   - **Cleanup.** Timeouts and signals follow "Timeouts". A broken stdout or an early `return()` while streaming terminates pi the same way.
   - Provider: `[backends.pi] provider` is read through `loadConfig(repoPath)`, so a repo `.phone-a-friend.toml` applies. Model IDs with a slash (`mlx-community/...`) are why provider and model are passed as separate flags.
-- Grok backend in `src/backends/grok.ts` (`grok --no-auto-update --output-format json --cwd <canonical repo> --prompt-file <temp>`; `run()` via `spawnCli()`, `runStream()` via direct spawn; no native `review()` or `preparePrompt()`). `--fast` adds no flag. Native sessions create a UUID with `--session-id` and continue it with `--resume`; both PaF session flags work for relays and generic reviews. `--schema` and `--verdict-json` pass `--json-schema`, preferring the envelope's `structured_output` over `text`. A successful envelope requires a non-empty answer and `stopReason` of `stop`, `length`, or `end_turn`. Streaming reads `streaming-json` text events, drops thoughts, reports tool names only, and requires a successful end event. The CLI selects batch mode for schemas and sessions. Cleanup terminates the child and escalates to SIGKILL after 2s, then removes the temporary prompt file. Raw stdout is never returned.
+- Grok backend in `src/backends/grok.ts` (`grok --no-auto-update --output-format json --cwd <canonical repo> --prompt-file <temp>`; `run()` via `spawnCli()`, `runStream()` via direct spawn; no native `review()` or `preparePrompt()`). `--fast` adds no flag. Native sessions create a UUID with `--session-id` and continue it with `--resume`; both PaF session flags work for relays and generic reviews. `--schema` and `--verdict-json` pass `--json-schema`, preferring the envelope's `structured_output` over `text`. A successful envelope requires a non-empty answer and `stopReason` of `stop`, `length`, or `end_turn`. Streaming reads `streaming-json` text events, drops thoughts, reports tool names only, and requires a successful end event. The CLI selects batch mode for schemas and sessions. Cleanup terminates the child and escalates to SIGKILL after 2s, then removes the temporary prompt file. Raw stdout is never returned. Every relay runs with `GROK_MEMORY=0` (`grokChildEnv()`): Grok's cross-session memory, on by account default where `memory_v2` is enabled, otherwise saves notes from each turn under `~/.grok/memory-v2/`, so relayed prompts and diffs would surface in later Grok sessions. The variable, not `--no-memory`, because an older grok refuses an unknown flag; verified on 1.0.96 ("Memory is turned off for this session", no memory file written).
   - **Sandbox is an allow list plus a permission mode.** `read-only` and `workspace-write` both send `--permission-mode dontAsk` and `--deny Bash`. `read-only` allows Read and Grep under `--sandbox read-only` and also sends `--deny Edit`. CLI allows merge with project rules, so a project Edit allow would otherwise survive `dontAsk`, and Grok's read-only sandbox still permits writes under `/tmp` and `~/.grok`. `workspace-write` adds Edit under `--sandbox workspace` and does not deny it. On grok 1.0.62 the documented allow filters are Bash, Edit, Read, Grep, MCPTool, WebFetch, and WebSearch; Edit creates files, and there is no Write filter. `deny` wins over `allow`. `danger-full-access` sends `--sandbox off --permission-mode bypassPermissions` with no allow or deny list. `dontAsk` and `bypassPermissions` are values `grok --help` lists on 1.0.62.
   - **Inherited host marker.** Grok sets `GROK_AGENT=1` on every process it starts, so a later `--to grok` from any of those processes is refused. `inferHost()` still prefers an explicit `PHONE_A_FRIEND_HOST`, then `CLAUDECODE=1`, and only then `GROK_AGENT=1`.
   - **Recursion guard.** `--to grok` is refused when `GROK_AGENT=1` (Grok sets it on every child) or `PHONE_A_FRIEND_HOST=grok`, before a second grok process starts.
@@ -267,6 +267,7 @@ phone-a-friend plugin install --all         # Install all host integrations
 phone-a-friend plugin install --github      # Switch to GitHub marketplace (npm source, replaces local symlink)
 phone-a-friend plugin update --claude       # Update Claude plugin (repoints a stale marketplace registration PaF made)
 phone-a-friend plugin update --claude --force-marketplace-sync  # Repoint any other registration (checkout, fork, missing folder)
+phone-a-friend plugin update --codex --force-marketplace-sync   # Same for Codex's marketplace registration
 phone-a-friend plugin update --opencode     # Update OpenCode commands and skills
 phone-a-friend plugin update --codex        # Update Codex plugin
 phone-a-friend plugin update --pi           # Update pi skills
@@ -404,7 +405,7 @@ For pi, doctor also prints the configured `[backends.pi] provider` (JSON:
 installed pi is older than 0.79.0. It probes no model endpoint: that would couple
 PaF to pi's `models.json`, and doctor promises no inference.
 
-For Grok, doctor treats a missing binary as optional, with no version floor. When `grok` is on `PATH`, it adds an advisory that `--fast` has no effect for `--to grok` and that a relay still loads project instructions through `--cwd`. It probes no model endpoint.
+For Grok, doctor treats a missing binary as optional, with no version floor. When `grok` is on `PATH`, it adds an advisory that `--fast` has no effect for `--to grok`, that a relay loads project instructions only in folders Grok trusts (`grok inspect --json` showed `projectTrusted: false`, and only the user's own instructions loaded, for an untrusted checkout on 1.0.96; PaF never passes `--trust`, which saves a grant and enables project hooks and MCP servers), and that PaF turns Grok's memory off. It probes no model endpoint.
 
 ## Timeouts
 
@@ -542,10 +543,19 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   variable, so the registry PaF reads must come from the same place.
 - **Doctor** prints an advisory when the registered source differs from this
   install's (`claudeMarketplaceAdvisory()`), naming the fix command.
-- **Not handled:** Codex's marketplace registration has the same add-by-name
-  behavior (`syncCodexPluginRegistration`); its npm installs already register
-  GitHub (`codexMarketplaceSource`), so only checkout registrations can go stale
-  there. Its replace/remove semantics are unverified.
+- **Codex** (`syncCodexPluginRegistration`, verified on 0.179.0) refuses an add
+  whose name is registered from another source: exit 1, `already added from a
+  different source; remove it before adding this source`. PaF used to match
+  "already added" in that text and print `ok`. It now reads the registration
+  from `$CODEX_HOME/config.toml` (`[marketplaces.<name>]`, `source_type`
+  `local` or `git`) and applies Claude's rule: a folder PaF can prove it made
+  is repointed automatically, anything else is kept and the fix is printed
+  (`plugin update --codex --force-marketplace-sync`). A repoint is `marketplace
+  remove`, `marketplace add`, then the usual `plugin add`: `remove` drops the
+  plugin from `codex plugin list` but keeps its `enabled` entry, and `plugin
+  add` installs it from the new source. A failed add re-adds the old source.
+  Doctor prints the same advisory (`codexMarketplaceAdvisory()`). npm installs
+  register GitHub (`codexMarketplaceSource`), checkouts their folder.
 - Tests: `tests/installer.test.ts` ("Claude marketplace source and stale
   registrations") stubs `CLAUDE_CONFIG_DIR` and `XDG_CONFIG_HOME` for every
   test, so the suite never reads or writes the real Claude or PaF config.

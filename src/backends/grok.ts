@@ -52,6 +52,19 @@ export function isGrokHostEnv(env: Record<string, string | undefined>): boolean 
   return env.GROK_AGENT === '1' || env.PHONE_A_FRIEND_HOST?.toLowerCase() === 'grok';
 }
 
+/**
+ * The child environment for a relay. Grok's cross-session memory (on by
+ * account default where `memory_v2` is enabled) saves notes from every turn
+ * under `~/.grok/memory-v2/`, so relayed prompts and diffs would surface in
+ * later Grok sessions, and capture makes extra model calls. `GROK_MEMORY=0`
+ * turns it off for the process ("Memory is turned off for this session",
+ * verified on 1.0.96) and, unlike `--no-memory`, cannot be refused as an
+ * unknown flag by an older grok.
+ */
+export function grokChildEnv(env: Record<string, string>): Record<string, string> {
+  return { ...env, GROK_MEMORY: '0' };
+}
+
 function assertNotGrokHost(env: Record<string, string>): void {
   if (!isGrokHostEnv(env)) return;
   throw new GrokBackendError(
@@ -347,7 +360,7 @@ export class GrokBackend implements Backend {
     try {
       const result = await spawnCli('grok', grokRunArgs(opts, promptFile.file, repoCwd, 'json'), {
         timeoutMs: opts.timeoutSeconds * 1000,
-        env: opts.env,
+        env: grokChildEnv(opts.env),
         cwd: repoCwd,
         label: 'grok',
       });
@@ -377,7 +390,7 @@ export class GrokBackend implements Backend {
       child = spawn('grok', grokRunArgs(opts, promptFile.file, repoCwd, 'streaming-json'), {
         stdio: ['ignore', 'pipe', 'pipe'],
         cwd: repoCwd,
-        env: opts.env,
+        env: grokChildEnv(opts.env),
         ...ownProcessGroup(),
       });
     } catch (err) {
