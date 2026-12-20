@@ -395,6 +395,11 @@ describe('grok backend', () => {
         .toThrow(/did not produce structured output/);
     });
 
+    it('names an unfinished stop reason, not a missing schema value', () => {
+      expect(() => parseGrokEnvelope(envelope('', 'error'), { schema: true }))
+        .toThrow('Grok did not return a finished answer (stopReason: error).');
+    });
+
     it('reports the upstream error, not a missing schema value, when is_error is set', () => {
       const failed = envelope('', 'end_turn', {
         type: 'result',

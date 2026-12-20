@@ -78439,10 +78439,9 @@ function parseGrokEnvelope(stdout, opts = {}) {
   if (record.is_error === true) {
     throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
   }
+  if (!isFinishedGrokStop(record.stopReason)) throw grokStopFailure(record.stopReason);
   const text = opts.schema ? structuredText(record) : record.text;
-  if (isFinishedGrokStop(record.stopReason) && typeof text === "string" && text.trim() !== "") {
-    return { text, sessionId };
-  }
+  if (typeof text === "string" && text.trim() !== "") return { text, sessionId };
   throw grokStopFailure(record.stopReason);
 }
 function textFromAcpUpdate(record) {

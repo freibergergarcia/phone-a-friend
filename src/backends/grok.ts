@@ -209,21 +209,17 @@ export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {
   if (TRUNCATED_STOP_REASONS.has(record.stopReason as string)) throw grokStopFailure(record.stopReason);
   // Most specific first: the schema failure Grok names, then any error the
   // envelope reports (1.0.96 and later carry `is_error`, and a failed run can
-  // exit 0 with a finished stop reason), and only then a missing schema value,
-  // so an upstream error is never reported as "structured output is missing".
+  // exit 0 with a finished stop reason), then an unfinished stop reason, and
+  // only then a missing schema value, so an upstream error or an unfinished
+  // run is never reported as "structured output is missing".
   const schemaError = typeof record.structuredOutputError === 'string' ? record.structuredOutputError.trim() : '';
   if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
   if (record.is_error === true) {
     throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
   }
+  if (!isFinishedGrokStop(record.stopReason)) throw grokStopFailure(record.stopReason);
   const text = opts.schema ? structuredText(record) : record.text;
-  if (
-    isFinishedGrokStop(record.stopReason) &&
-    typeof text === 'string' &&
-    text.trim() !== ''
-  ) {
-    return { text, sessionId };
-  }
+  if (typeof text === 'string' && text.trim() !== '') return { text, sessionId };
   throw grokStopFailure(record.stopReason);
 }
 
