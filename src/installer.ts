@@ -783,6 +783,17 @@ export function registeredCodexMarketplace(codexHome?: string): CodexMarketplace
   }
 }
 
+/** True when `$CODEX_HOME/config.toml` records PaF's plugin (`[plugins."<plugin>@<marketplace>"]`). */
+function codexPluginRecorded(codexHome?: string): boolean {
+  try {
+    const config = tomlParse(readFileSync(join(codexConfigRoot(codexHome), 'config.toml'), 'utf-8')) as Record<string, unknown>;
+    const plugins = config.plugins as Record<string, unknown> | undefined;
+    return Boolean(plugins && Object.hasOwn(plugins, `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`));
+  } catch {
+    return false;
+  }
+}
+
 /** `owner/repo` (lowercase) of a GitHub slug or URL, or null for anything else. */
 function githubSlug(source: string): string | null {
   const match = /^(?:https:\/\/github\.com\/|git@github\.com:)?([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(source.trim());
@@ -862,14 +873,15 @@ const CODEX_FORCE_SYNC_FIX = '`phone-a-friend plugin update --codex --force-mark
  * `plugin add` installs it again from the new source (verified on 0.179.0).
  * Automatic only when PaF can prove it made the old registration; otherwise
  * the registration is kept and the fix is printed. A failed add re-adds the
- * old source.
+ * old source and, when the plugin was recorded before the remove, installs it
+ * again from that restored catalog, so a failed repoint leaves Codex as it was.
  */
 function repointCodexMarketplace(opts: {
   source: string;
   resolvedRepo: string;
   force: boolean;
   codexHome?: string;
-}): { ok: boolean; lines: string[] } {
+}): { ok: boolean; restored?: boolean; lines: string[] } {
   const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
   const from = status.registered ? describeCodexMarketplace(status.registered) : 'another source';
   const missing = status.missingPath ? ' (that folder no longer exists)' : '';
@@ -885,6 +897,7 @@ function repointCodexMarketplace(opts: {
     };
   }
 
+  const hadPlugin = codexPluginRecorded(opts.codexHome);
   const removed = runCodexCommand(['codex', 'plugin', 'marketplace', 'remove', CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
     return {
@@ -901,13 +914,16 @@ function repointCodexMarketplace(opts: {
   const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
   const restored = previous !== null
     && runCodexCommand(['codex', 'plugin', 'marketplace', 'add', previous], opts.codexHome).code === 0;
-  return {
-    ok: false,
-    lines: [
-      `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
-      ...(added.output ? [`  output: ${added.output}`] : []),
-    ],
-  };
+  const lines = [
+    `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
+    ...(added.output ? [`  output: ${added.output}`] : []),
+  ];
+  if (restored && hadPlugin) {
+    const plugin = runCodexCommand(['codex', 'plugin', 'add', `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
+    lines.push(`- codex_cli_plugin_add: ${plugin.code === 0 || looksLikeCodexAlready(plugin.output) ? 'ok' : 'failed'} (reinstalled from ${from})`);
+    if (plugin.code !== 0 && plugin.output) lines.push(`  output: ${plugin.output}`);
+  }
+  return { ok: false, restored, lines };
 }
 
 function syncCodexPluginRegistration(opts: {
@@ -933,7 +949,8 @@ function syncCodexPluginRegistration(opts: {
     lines.push(...repoint.lines);
     // As for Claude: never install from a catalog PaF declined to switch.
     if (!repoint.ok) {
-      lines.push('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
+      // A restored rollback already reinstalled the plugin it had removed.
+      if (!repoint.restored) lines.push('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
       return lines;
     }
   } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {

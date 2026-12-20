@@ -2693,15 +2693,47 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(lines.some((l) => l.startsWith(`- codex_cli_marketplace_repoint: ok (folder ${oldInstall} -> `))).toBe(true);
   });
 
-  it('restores the old source when the new add fails after the remove', () => {
+  it('restores the old source, and the plugin it had, when the new add fails after the remove', () => {
     writeRegistration('git', GITHUB_URL);
+    fs.appendFileSync(path.join(codexHome, 'config.toml'), '\n[plugins."phone-a-friend@phone-a-friend-marketplace"]\nenabled = true\n');
     mockCodex(['refuse', 'fail', 'ok']);
 
     const lines = install({ forceMarketplaceSync: true });
 
     expect(lines).toContain('- codex_cli_marketplace_repoint: failed (restored GitHub freibergergarcia/phone-a-friend)');
     expect(lines).toContain('  output: Error: git clone failed');
-    expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL}`);
+    expect(lines).toContain('- codex_cli_plugin_add: ok (reinstalled from GitHub freibergergarcia/phone-a-friend)');
+    expect(codexCalls()).toEqual([
+      `plugin marketplace add ${path.resolve(repo)}`,
+      'plugin marketplace remove phone-a-friend-marketplace',
+      `plugin marketplace add ${path.resolve(repo)}`,
+      `plugin marketplace add ${GITHUB_URL}`,
+      'plugin add phone-a-friend@phone-a-friend-marketplace',
+    ]);
+  });
+
+  it('does not install a plugin on rollback that was not installed before', () => {
+    writeRegistration('git', GITHUB_URL);
+    mockCodex(['refuse', 'fail', 'ok']);
+
+    const lines = install({ forceMarketplaceSync: true });
+
+    expect(lines).toContain('- codex_cli_marketplace_repoint: failed (restored GitHub freibergergarcia/phone-a-friend)');
+    expect(codexCalls()).not.toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
+    expect(lines.some((l) => l.startsWith('- codex_cli_plugin_add'))).toBe(false);
+  });
+
+  it('reports a rollback that could not restore the old source and installs nothing', () => {
+    writeRegistration('git', GITHUB_URL);
+    fs.appendFileSync(path.join(codexHome, 'config.toml'), '\n[plugins."phone-a-friend@phone-a-friend-marketplace"]\nenabled = true\n');
+    mockCodex(['refuse', 'fail', 'fail']);
+
+    const lines = install({ forceMarketplaceSync: true });
+
+    expect(lines).toContain(
+      '- codex_cli_marketplace_repoint: failed (GitHub freibergergarcia/phone-a-friend could not be restored)',
+    );
+    expect(lines).toContain('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
     expect(codexCalls()).not.toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
   });
 

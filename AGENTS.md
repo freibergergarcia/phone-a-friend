@@ -556,7 +556,8 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   uninstall included. A repoint is `marketplace
   remove`, `marketplace add`, then the usual `plugin add`: `remove` drops the
   plugin from `codex plugin list` but keeps its `enabled` entry, and `plugin
-  add` installs it from the new source. A failed add re-adds the old source.
+  add` installs it from the new source. A failed add re-adds the old source and, when `config.toml` recorded the
+  plugin before the remove, installs it again from that restored catalog.
   Doctor prints the same advisory (`codexMarketplaceAdvisory()`). npm installs
   register GitHub (`codexMarketplaceSource`), checkouts their folder.
 - Tests: `tests/installer.test.ts` ("Claude marketplace source and stale
