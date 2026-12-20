@@ -550,7 +550,10 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   from `$CODEX_HOME/config.toml` (`[marketplaces.<name>]`, `source_type`
   `local` or `git`) and applies Claude's rule: a folder PaF can prove it made
   is repointed automatically, anything else is kept and the fix is printed
-  (`plugin update --codex --force-marketplace-sync`). A repoint is `marketplace
+  (`plugin update --codex --force-marketplace-sync`), and, as for Claude,
+  nothing is installed from a catalog PaF declined to switch. Every `codex`
+  command runs with the `CODEX_HOME` PaF read the registration from,
+  uninstall included. A repoint is `marketplace
   remove`, `marketplace add`, then the usual `plugin add`: `remove` drops the
   plugin from `codex plugin list` but keeps its `enabled` entry, and `plugin
   add` installs it from the new source. A failed add re-adds the old source.

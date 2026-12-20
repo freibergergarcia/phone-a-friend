@@ -6365,26 +6365,35 @@ function repointCodexMarketplace(opts) {
   const missing = status.missingPath ? " (that folder no longer exists)" : "";
   const to = describeCodexSource(opts.source);
   if (!opts.force && !status.pafOwned) {
-    return [
-      `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
-      `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`
-    ];
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
+        `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`
+      ]
+    };
   }
   const removed = runCodexCommand(["codex", "plugin", "marketplace", "remove", CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
-    return [
-      `- codex_cli_marketplace_repoint: failed (could not remove the registration from ${from})`,
-      ...removed.output ? [`  output: ${removed.output}`] : []
-    ];
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_repoint: failed (could not remove the registration from ${from})`,
+        ...removed.output ? [`  output: ${removed.output}`] : []
+      ]
+    };
   }
   const added = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
-  if (added.code === 0) return [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`];
+  if (added.code === 0) return { ok: true, lines: [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`] };
   const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
   const restored = previous !== null && runCodexCommand(["codex", "plugin", "marketplace", "add", previous], opts.codexHome).code === 0;
-  return [
-    `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
-    ...added.output ? [`  output: ${added.output}`] : []
-  ];
+  return {
+    ok: false,
+    lines: [
+      `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
+      ...added.output ? [`  output: ${added.output}`] : []
+    ]
+  };
 }
 function syncCodexPluginRegistration(opts) {
   const lines = [];
@@ -6396,7 +6405,12 @@ function syncCodexPluginRegistration(opts) {
   }
   const add = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
   if (isCodexDifferentSourceRefusal(add.output)) {
-    lines.push(...repointCodexMarketplace(opts));
+    const repoint = repointCodexMarketplace(opts);
+    lines.push(...repoint.lines);
+    if (!repoint.ok) {
+      lines.push("- codex_cli_plugin_add: skipped (the marketplace was not switched)");
+      return lines;
+    }
   } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {
     lines.push("- codex_cli_marketplace_add: ok");
   } else {
@@ -6412,7 +6426,7 @@ function syncCodexPluginRegistration(opts) {
   }
   return lines;
 }
-function unsyncCodexPluginRegistration() {
+function unsyncCodexPluginRegistration(codexHome) {
   const lines = [];
   try {
     execFileSync4("which", ["codex"], { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
@@ -6425,7 +6439,7 @@ function unsyncCodexPluginRegistration() {
     [["codex", "plugin", "marketplace", "remove", CODEX_MARKETPLACE_NAME], "marketplace_remove"]
   ];
   for (const [cmd, label] of commands) {
-    const { code, output } = runCodexCommand(cmd);
+    const { code, output } = runCodexCommand(cmd, codexHome);
     if (code === 0 || looksLikeCodexAlready(output)) {
       lines.push(`- codex_cli_${label}: ok`);
     } else {
@@ -7023,7 +7037,7 @@ function uninstallHosts(opts) {
   if (shouldUninstallCodex) {
     lines.push(...uninstallCodex(codexHome, repoRoot));
     if (codexCliUnsync !== "never") {
-      lines.push(...unsyncCodexPluginRegistration());
+      lines.push(...unsyncCodexPluginRegistration(codexHome));
     } else {
       lines.push("- codex_cli_unsync: skipped");
     }

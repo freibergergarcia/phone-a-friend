@@ -2659,7 +2659,9 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(lines.some((l) => l.includes('--codex --force-marketplace-sync'))).toBe(true);
     expect(lines.some((l) => l.includes('codex_cli_marketplace_add: ok'))).toBe(false);
     expect(codexCalls().some((c) => c.startsWith('plugin marketplace remove'))).toBe(false);
-    expect(codexCalls()).toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
+    // As for Claude: nothing is installed from a catalog PaF declined to switch.
+    expect(lines).toContain('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
+    expect(codexCalls()).not.toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
   });
 
   it('repoints with --force-marketplace-sync: remove, add this source, then plugin add', () => {
@@ -2700,6 +2702,20 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(lines).toContain('- codex_cli_marketplace_repoint: failed (restored GitHub freibergergarcia/phone-a-friend)');
     expect(lines).toContain('  output: Error: git clone failed');
     expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL}`);
+    expect(codexCalls()).not.toContain('plugin add phone-a-friend@phone-a-friend-marketplace');
+  });
+
+  it('runs uninstall codex commands against the given CODEX_HOME too', () => {
+    mockCodex([]);
+
+    uninstallHosts({ target: 'codex', codexHome, repoRoot: repo });
+
+    const calls = mockExecFileSync.mock.calls.filter((call: unknown[]) => call[0] === 'codex');
+    expect(calls.map((call: unknown[]) => (call[1] as string[]).join(' '))).toEqual([
+      'plugin remove phone-a-friend@phone-a-friend-marketplace',
+      'plugin marketplace remove phone-a-friend-marketplace',
+    ]);
+    expect(calls.every((call: unknown[]) => (call[2] as { env?: Record<string, string> }).env?.CODEX_HOME === codexHome)).toBe(true);
   });
 
   it('runs every codex command against the CODEX_HOME it read the registration from', () => {

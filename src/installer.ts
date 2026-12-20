@@ -869,36 +869,45 @@ function repointCodexMarketplace(opts: {
   resolvedRepo: string;
   force: boolean;
   codexHome?: string;
-}): string[] {
+}): { ok: boolean; lines: string[] } {
   const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
   const from = status.registered ? describeCodexMarketplace(status.registered) : 'another source';
   const missing = status.missingPath ? ' (that folder no longer exists)' : '';
   const to = describeCodexSource(opts.source);
 
   if (!opts.force && !status.pafOwned) {
-    return [
-      `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
-      `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`,
-    ];
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
+        `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`,
+      ],
+    };
   }
 
   const removed = runCodexCommand(['codex', 'plugin', 'marketplace', 'remove', CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
-    return [
-      `- codex_cli_marketplace_repoint: failed (could not remove the registration from ${from})`,
-      ...(removed.output ? [`  output: ${removed.output}`] : []),
-    ];
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_repoint: failed (could not remove the registration from ${from})`,
+        ...(removed.output ? [`  output: ${removed.output}`] : []),
+      ],
+    };
   }
   const added = runCodexCommand(['codex', 'plugin', 'marketplace', 'add', opts.source], opts.codexHome);
-  if (added.code === 0) return [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`];
+  if (added.code === 0) return { ok: true, lines: [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`] };
 
   const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
   const restored = previous !== null
     && runCodexCommand(['codex', 'plugin', 'marketplace', 'add', previous], opts.codexHome).code === 0;
-  return [
-    `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
-    ...(added.output ? [`  output: ${added.output}`] : []),
-  ];
+  return {
+    ok: false,
+    lines: [
+      `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
+      ...(added.output ? [`  output: ${added.output}`] : []),
+    ],
+  };
 }
 
 function syncCodexPluginRegistration(opts: {
@@ -920,7 +929,13 @@ function syncCodexPluginRegistration(opts: {
   if (isCodexDifferentSourceRefusal(add.output)) {
     // Before this was handled, "already added" matched the refusal and PaF
     // printed `ok` while Codex kept the old source.
-    lines.push(...repointCodexMarketplace(opts));
+    const repoint = repointCodexMarketplace(opts);
+    lines.push(...repoint.lines);
+    // As for Claude: never install from a catalog PaF declined to switch.
+    if (!repoint.ok) {
+      lines.push('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
+      return lines;
+    }
   } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {
     lines.push('- codex_cli_marketplace_add: ok');
   } else {
@@ -939,7 +954,7 @@ function syncCodexPluginRegistration(opts: {
   return lines;
 }
 
-function unsyncCodexPluginRegistration(): string[] {
+function unsyncCodexPluginRegistration(codexHome?: string): string[] {
   const lines: string[] = [];
 
   try {
@@ -957,7 +972,7 @@ function unsyncCodexPluginRegistration(): string[] {
   ];
 
   for (const [cmd, label] of commands) {
-    const { code, output } = runCodexCommand(cmd);
+    const { code, output } = runCodexCommand(cmd, codexHome);
     if (code === 0 || looksLikeCodexAlready(output)) {
       lines.push(`- codex_cli_${label}: ok`);
     } else {
@@ -1895,7 +1910,7 @@ export function uninstallHosts(opts: UninstallOptions): string[] {
   if (shouldUninstallCodex) {
     lines.push(...uninstallCodex(codexHome, repoRoot));
     if (codexCliUnsync !== 'never') {
-      lines.push(...unsyncCodexPluginRegistration());
+      lines.push(...unsyncCodexPluginRegistration(codexHome));
     } else {
       lines.push('- codex_cli_unsync: skipped');
     }
