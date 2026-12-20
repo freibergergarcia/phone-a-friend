@@ -22,6 +22,7 @@ import {
   isGrokInstalled,
   isPiInstalled,
   isPluginInstalled,
+  GITHUB_REPO,
   MARKETPLACE_NAME,
   type ClaudeMarketplaceStatus,
   type CodexMarketplaceStatus,
@@ -496,7 +497,7 @@ export function codexMarketplaceAdvisory(status: CodexMarketplaceStatus): string
   if (!status.registered || status.matches) return null;
   const from = describeCodexMarketplace(status.registered);
   const missing = status.missingPath ? ' (that folder no longer exists)' : '';
-  const to = status.expected.startsWith('/') ? `folder ${status.expected}` : `GitHub ${status.expected}`;
+  const to = status.expected === GITHUB_REPO ? `GitHub ${GITHUB_REPO}` : `folder ${status.expected}`;
   const fix = status.pafOwned
     ? '`phone-a-friend plugin update --codex`'
     : '`phone-a-friend plugin update --codex --force-marketplace-sync`';

@@ -83,6 +83,7 @@ vi.mock('../src/installer.js', async () => {
     codexMarketplaceStatus: mockCodexMarketplaceStatus,
     describeCodexMarketplace: actual.describeCodexMarketplace,
     MARKETPLACE_NAME: actual.MARKETPLACE_NAME,
+    GITHUB_REPO: actual.GITHUB_REPO,
   };
 });
 
