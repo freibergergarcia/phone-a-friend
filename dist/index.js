@@ -77598,7 +77598,7 @@ function extractClaudeSchemaOutput(stdout) {
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return stdout;
   const envelope = parsed;
-  if (envelope.is_error === true) {
+  if (envelope.type === "result" && envelope.is_error === true) {
     throw new ClaudeBackendError(`claude reported an error: ${claudeEnvelopeDetail(envelope)}`);
   }
   if (Object.prototype.hasOwnProperty.call(envelope, "structured_output")) {

@@ -450,6 +450,14 @@ describe('ClaudeBackend', () => {
     await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).rejects.toThrow(/reported an error: boom/);
   });
 
+  it('schema mode: does not treat is_error in JSON that is not a result envelope as a failure', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ is_error: true, detail: 'a caller value' });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).resolves.toBe(raw);
+  });
+
   it('schema mode: returns JSON that is not a result envelope as it is', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
     const raw = JSON.stringify({ ok: true });
