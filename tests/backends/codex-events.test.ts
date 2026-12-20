@@ -90,6 +90,18 @@ describe('codexEventsFromLine', () => {
       .toEqual([{ type: 'error', message: 'tool crashed', data: { itemId: 'e1' } }]);
   });
 
+  it('reports warning-severity error items as activity, not errors (Codex 0.178.0+)', () => {
+    // Seen on 0.177.4/0.179.0 on a successful run: config deprecations and an
+    // AGENTS.md over project_doc_max_bytes arrive as `error` items.
+    const message = 'Loaded only 32768 of 86996 bytes from `AGENTS.md`.';
+    expect(codexEventsFromLine(line({ type: 'item.completed', item: { id: 'w1', type: 'error', severity: 'warning', message } })))
+      .toEqual([{ type: 'activity', message: `Warning: ${message}`, data: { itemId: 'w1', severity: 'warning' } }]);
+    expect(codexEventsFromLine(line({ type: 'error', severity: 'warning', message: 'deprecated key' })))
+      .toEqual([{ type: 'activity', message: 'Warning: deprecated key', data: { severity: 'warning' } }]);
+    expect(codexEventsFromLine(line({ type: 'item.completed', item: { id: 'e2', type: 'error', severity: 'error', message: 'real' } })))
+      .toEqual([{ type: 'error', message: 'real', data: { itemId: 'e2' } }]);
+  });
+
   it('truncates long commands and messages and ignores malformed lines', () => {
     const long = 'x'.repeat(500);
     const [cmd] = codexEventsFromLine(line({ type: 'item.started', item: { id: 'i', type: 'command_execution', command: long, aggregated_output: '', exit_code: null, status: 'in_progress' } }));

@@ -243,7 +243,9 @@ function piMessageText(message: Record<string, unknown>): string {
  * `message_end`:
  *
  * - `stopReason` `error` or `aborted` throws with `errorMessage`;
- * - only `stop` and `length` are an answer; any other stop reason throws;
+ * - `length` (the model hit its output token limit) throws: the answer is
+ *   incomplete, and pi's own `-p` mode fails on it too (since 1.2.0);
+ * - only `stop` is an answer; any other stop reason throws;
  * - the text blocks are joined and trimmed, and empty text throws.
  *
  * It never falls back to an earlier assistant message.
@@ -262,7 +264,13 @@ function piAnswer(transcript: PiTranscript, ctx: { stderr?: string } = {}): stri
   }
 
   const stopReason = finalAssistant.stopReason;
-  if (stopReason !== 'stop' && stopReason !== 'length') {
+  if (stopReason === 'length') {
+    throw new PiBackendError(
+      "pi's model stopped at its output token limit (stopReason: \"length\"), so the answer is incomplete " +
+        "and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.",
+    );
+  }
+  if (stopReason !== 'stop') {
     const shown = typeof stopReason === 'string' ? `"${stopReason}"` : 'no stop reason';
     throw new PiBackendError(`pi ended with ${shown} instead of a final answer.`);
   }

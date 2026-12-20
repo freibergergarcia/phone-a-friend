@@ -145,8 +145,14 @@ export function claudePeerName(sessionLabel?: string | null, sessionId?: string 
  * We extract `.structured_output` whenever the parsed envelope owns that key,
  * serializing whatever value it holds — JSON Schema roots can be objects,
  * arrays, strings, numbers, booleans, or null, so we must NOT restrict to
- * object values. If the envelope can't be parsed or has no `structured_output`
- * key, we fall back to the raw stdout rather than swallowing output.
+ * object values.
+ *
+ * A result envelope (`type: "result"`) without `structured_output`, or with
+ * `is_error: true`, is a failure and throws: the headless docs say an API
+ * error ends the run with `is_error: true` while `subtype` stays `success`,
+ * and Claude Code before 2.1.353 could drop `structured_output`. Returning the
+ * envelope made the wrapper look like the answer. Output that is not a result
+ * envelope (not JSON, or another shape) is still returned as it is.
  *
  * Only used in schema mode; plain-text runs return stdout verbatim.
  */
@@ -157,15 +163,34 @@ export function extractClaudeSchemaOutput(stdout: string): string {
   } catch {
     return stdout;
   }
-  if (
-    typeof parsed === 'object' &&
-    parsed !== null &&
-    !Array.isArray(parsed) &&
-    Object.prototype.hasOwnProperty.call(parsed, 'structured_output')
-  ) {
-    return JSON.stringify((parsed as Record<string, unknown>).structured_output);
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return stdout;
+  const envelope = parsed as Record<string, unknown>;
+  if (envelope.is_error === true) {
+    throw new ClaudeBackendError(`claude reported an error: ${claudeEnvelopeDetail(envelope)}`);
+  }
+  if (Object.prototype.hasOwnProperty.call(envelope, 'structured_output')) {
+    return JSON.stringify(envelope.structured_output);
+  }
+  if (envelope.type === 'result') {
+    throw new ClaudeBackendError(
+      'claude returned no structured_output for the requested schema ' +
+        `(Claude Code 2.1.353 fixed one cause; run claude --version): ${claudeEnvelopeDetail(envelope)}`,
+    );
   }
   return stdout;
+}
+
+const CLAUDE_ENVELOPE_DETAIL_CHARS = 500;
+
+/** The `result` text (or `subtype`) of a result envelope, bounded for an error message. */
+function claudeEnvelopeDetail(envelope: Record<string, unknown>): string {
+  const result = typeof envelope.result === 'string' ? envelope.result.trim() : '';
+  if (result) {
+    return result.length > CLAUDE_ENVELOPE_DETAIL_CHARS
+      ? `${result.slice(0, CLAUDE_ENVELOPE_DETAIL_CHARS)}…`
+      : result;
+  }
+  return typeof envelope.subtype === 'string' && envelope.subtype ? envelope.subtype : 'no detail';
 }
 
 /**

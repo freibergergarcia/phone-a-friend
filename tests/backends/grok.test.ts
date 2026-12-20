@@ -221,17 +221,32 @@ describe('grok backend', () => {
       await expect(GROK_BACKEND.run(makeOpts())).resolves.toBe('2');
     });
 
-    it('returns text for stopReason length and reports the envelope session id', async () => {
+    it('returns text for stopReason stop and reports the envelope session id', async () => {
       const onSessionCreated = vi.fn();
-      mockSpawn.mockReturnValue(mockChild(envelope('partial', 'length')));
-      await expect(GROK_BACKEND.run(makeOpts({ onSessionCreated }))).resolves.toBe('partial');
+      mockSpawn.mockReturnValue(mockChild(envelope('done', 'stop')));
+      await expect(GROK_BACKEND.run(makeOpts({ onSessionCreated }))).resolves.toBe('done');
       expect(onSessionCreated).toHaveBeenCalledWith('01a14fbf-0000-7000-8000-000000000001');
+    });
+
+    it.each([
+      ['max_tokens', envelope('partial', 'max_tokens')],
+      ['length', envelope('partial', 'length')],
+    ])('rejects a truncated answer (stopReason %s) without returning it', async (_label, stdout) => {
+      const onSessionCreated = vi.fn();
+      mockSpawn.mockReturnValue(mockChild(stdout));
+      const run = GROK_BACKEND.run(makeOpts({ onSessionCreated }));
+      await expect(run).rejects.toThrow(/output token limit .*incomplete/);
+      await expect(run).rejects.not.toThrow(/partial/);
+      expect(onSessionCreated).not.toHaveBeenCalled();
     });
 
     it.each([
       ['empty text', envelope('   '), /finished answer/],
       ['failed stop reason', envelope('nope', 'error'), /stopReason: error/],
       ['non-JSON stdout', 'hello', /not JSON/],
+      ['an is_error envelope with a finished stop reason',
+        envelope('{"x":1}', 'end_turn', { type: 'result', subtype: 'success', is_error: true, result: 'upstream 500' }),
+        /Grok reported an error: upstream 500/],
     ])('rejects %s', async (_label, stdout, pattern) => {
       mockSpawn.mockReturnValue(mockChild(stdout));
       await expect(GROK_BACKEND.run(makeOpts())).rejects.toThrow(pattern);
@@ -352,6 +367,33 @@ describe('grok backend', () => {
     expect(parseGrokEnvelope(envelope('prose', 'end_turn', { structured_output: value }), { schema: true }).text).toBe(JSON.stringify(value));
   });
 
+  it('reads the camelCase structuredOutput when structured_output is absent', () => {
+    expect(parseGrokEnvelope(envelope('prose', 'end_turn', { structuredOutput: { n: 2 } }), { schema: true }).text)
+      .toBe('{"n":2}');
+  });
+
+  describe('schema failure (documented shape: exit 0, structured_output omitted)', () => {
+    it('throws on structuredOutputError instead of returning the text null', () => {
+      const failed = envelope('I could not comply.', 'end_turn', {
+        structuredOutput: null,
+        structuredOutputError: 'model did not produce structured output',
+        is_error: true,
+      });
+      expect(() => parseGrokEnvelope(failed, { schema: true }))
+        .toThrow('Grok did not produce structured output: model did not produce structured output');
+    });
+
+    it('throws on structuredOutput null without an error field', () => {
+      expect(() => parseGrokEnvelope(envelope('prose', 'end_turn', { structuredOutput: null }), { schema: true }))
+        .toThrow(/did not produce structured output/);
+    });
+
+    it('names structuredOutputError when only is_error is checked (no schema requested)', () => {
+      const failed = envelope('prose', 'end_turn', { is_error: true, structuredOutputError: 'no fit' });
+      expect(() => parseGrokEnvelope(failed)).toThrow('Grok reported an error: no fit');
+    });
+  });
+
   describe('isGrokHostEnv()', () => {
     it('matches the Grok child marker and the explicit host marker only', () => {
       expect(isGrokHostEnv({ GROK_AGENT: '1' })).toBe(true);
@@ -451,6 +493,7 @@ describe('grok backend', () => {
     it.each([
       ['{"type":"error","message":"auth required"}', 0, /auth required/],
       ['{"type":"text","data":"partial"}\n{"type":"end","stopReason":"error"}', 0, /stopReason: error/],
+      ['{"type":"text","data":"partial"}\n{"type":"end","stopReason":"max_tokens"}', 0, /output token limit/],
       ['{"type":"end","stopReason":"end_turn"}', 0, /finished answer/],
       ['{"type":"text","data":"2"}\n{"type":"end","stopReason":"end_turn"}', 1, /exited with code 1/],
     ])('rejects unsuccessful stream %s', async (stdout, code, message) => {

@@ -872,7 +872,7 @@ var init_ollama = __esm({
   }
 });
 
-// node_modules/smol-toml/dist/error.js
+// ../phone-a-friend/node_modules/smol-toml/dist/error.js
 function getLineColFromPtr(string, ptr) {
   let lines = string.slice(0, ptr).split(/\r?\n/);
   return [lines.length, lines.pop().length + 1];
@@ -898,7 +898,7 @@ function makeCodeBlock(string, line, column) {
 }
 var TomlError;
 var init_error = __esm({
-  "node_modules/smol-toml/dist/error.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/error.js"() {
     "use strict";
     TomlError = class _TomlError extends Error {
       line;
@@ -922,7 +922,7 @@ ${codeblock}`, options);
   }
 });
 
-// node_modules/smol-toml/dist/primitive.js
+// ../phone-a-friend/node_modules/smol-toml/dist/primitive.js
 function parseString(ctx) {
   let startPtr = ctx.p;
   let c = ctx.s.charCodeAt(ctx.p++);
@@ -1023,16 +1023,16 @@ function parseString(ctx) {
   TomlError.x("unfinished string", ctx, startPtr);
 }
 var init_primitive = __esm({
-  "node_modules/smol-toml/dist/primitive.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/primitive.js"() {
     "use strict";
     init_error();
   }
 });
 
-// node_modules/smol-toml/dist/date.js
+// ../phone-a-friend/node_modules/smol-toml/dist/date.js
 var DATE_TIME_RE, TomlDate;
 var init_date = __esm({
-  "node_modules/smol-toml/dist/date.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/date.js"() {
     "use strict";
     DATE_TIME_RE = /^(\d{4}-\d{2}-\d{2})?[Tt ]?(?:(\d{2}):\d{2}(?::\d{2}(?:\.\d+)?)?)?(Z|z|[-+]\d{2}:\d{2})?$/i;
     TomlDate = class _TomlDate extends Date {
@@ -1150,7 +1150,7 @@ var init_date = __esm({
   }
 });
 
-// node_modules/smol-toml/dist/extract.js
+// ../phone-a-friend/node_modules/smol-toml/dist/extract.js
 function isDigit(char, base = 10) {
   return base === 16 ? char > 47 && char < 58 || char > 64 && char < 71 || char > 96 && char < 103 : char > 47 && char < 48 + base;
 }
@@ -1359,7 +1359,7 @@ function readDate(ctx, str, type, unsafeDelim, errPtr, temporalSuffix) {
   }
 }
 var init_extract = __esm({
-  "node_modules/smol-toml/dist/extract.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/extract.js"() {
     "use strict";
     init_primitive();
     init_struct();
@@ -1368,7 +1368,7 @@ var init_extract = __esm({
   }
 });
 
-// node_modules/smol-toml/dist/util.js
+// ../phone-a-friend/node_modules/smol-toml/dist/util.js
 function skipComment(ctx) {
   for (; ctx.p < ctx.s.length; ctx.p++) {
     let c = ctx.s.charCodeAt(ctx.p);
@@ -1394,13 +1394,13 @@ function skipVoid(ctx, banNewLines, banComments) {
   }
 }
 var init_util = __esm({
-  "node_modules/smol-toml/dist/util.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/util.js"() {
     "use strict";
     init_error();
   }
 });
 
-// node_modules/smol-toml/dist/struct.js
+// ../phone-a-friend/node_modules/smol-toml/dist/struct.js
 function parseKey(ctx, end = 61) {
   let startPtr;
   let state = 0;
@@ -1517,7 +1517,7 @@ function parseArray(ctx) {
   TomlError.x("unfinished array", ctx, startPtr);
 }
 var init_struct = __esm({
-  "node_modules/smol-toml/dist/struct.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/struct.js"() {
     "use strict";
     init_primitive();
     init_extract();
@@ -1526,7 +1526,7 @@ var init_struct = __esm({
   }
 });
 
-// node_modules/smol-toml/dist/parse.js
+// ../phone-a-friend/node_modules/smol-toml/dist/parse.js
 function peekTable(ctx, key, table, meta, type) {
   let t = table;
   let m = meta;
@@ -1669,7 +1669,7 @@ function parse(toml, options = {}) {
   return res;
 }
 var init_parse = __esm({
-  "node_modules/smol-toml/dist/parse.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/parse.js"() {
     "use strict";
     init_struct();
     init_extract();
@@ -1678,7 +1678,7 @@ var init_parse = __esm({
   }
 });
 
-// node_modules/smol-toml/dist/stringify.js
+// ../phone-a-friend/node_modules/smol-toml/dist/stringify.js
 function extendedTypeOf(obj) {
   let type = typeof obj;
   if (type === "object") {
@@ -1863,16 +1863,16 @@ function stringify(obj, { maxDepth = 1e3, numbersAsFloat = false, strictTemporal
 }
 var BARE_KEY, HAS_WELLFORMED;
 var init_stringify = __esm({
-  "node_modules/smol-toml/dist/stringify.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/stringify.js"() {
     "use strict";
     BARE_KEY = /^[a-z0-9-_]+$/i;
     HAS_WELLFORMED = !!"".isWellFormed;
   }
 });
 
-// node_modules/smol-toml/dist/index.js
+// ../phone-a-friend/node_modules/smol-toml/dist/index.js
 var init_dist = __esm({
-  "node_modules/smol-toml/dist/index.js"() {
+  "../phone-a-friend/node_modules/smol-toml/dist/index.js"() {
     "use strict";
     init_parse();
     init_stringify();
@@ -2827,7 +2827,12 @@ function piAnswer(transcript, ctx = {}) {
     throw new PiBackendError(`pi reported an error: ${describePiFailure(failure)}`);
   }
   const stopReason = finalAssistant.stopReason;
-  if (stopReason !== "stop" && stopReason !== "length") {
+  if (stopReason === "length") {
+    throw new PiBackendError(
+      `pi's model stopped at its output token limit (stopReason: "length"), so the answer is incomplete and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.`
+    );
+  }
+  if (stopReason !== "stop") {
     const shown = typeof stopReason === "string" ? `"${stopReason}"` : "no stop reason";
     throw new PiBackendError(`pi ended with ${shown} instead of a final answer.`);
   }
@@ -3425,7 +3430,7 @@ var init_pi = __esm({
   }
 });
 
-// node_modules/chalk/source/utilities.js
+// ../phone-a-friend/node_modules/chalk/source/utilities.js
 function stringReplaceAll(string, substring, postfix) {
   let index = string.indexOf(substring);
   if (index === -1) {
@@ -3455,12 +3460,12 @@ function stringEncaseCRLFWithFirstIndex(string, prefix, postfix, index) {
   return returnValue;
 }
 var init_utilities = __esm({
-  "node_modules/chalk/source/utilities.js"() {
+  "../phone-a-friend/node_modules/chalk/source/utilities.js"() {
     "use strict";
   }
 });
 
-// node_modules/chalk/source/vendor/ansi-styles/index.js
+// ../phone-a-friend/node_modules/chalk/source/vendor/ansi-styles/index.js
 function assembleStyles() {
   const codes = /* @__PURE__ */ new Map();
   for (const [groupName, group] of Object.entries(styles)) {
@@ -3581,7 +3586,7 @@ function assembleStyles() {
 }
 var ANSI_BACKGROUND_OFFSET, ANSI_UNDERLINE_OFFSET, wrapAnsi16, wrapAnsi256, wrapAnsi16m, wrapUnderlineAnsi, styles, modifierNames, foregroundColorNames, backgroundColorNames, underlineColorNames, colorNames, ansiStyles, ansi_styles_default;
 var init_ansi_styles = __esm({
-  "node_modules/chalk/source/vendor/ansi-styles/index.js"() {
+  "../phone-a-friend/node_modules/chalk/source/vendor/ansi-styles/index.js"() {
     "use strict";
     ANSI_BACKGROUND_OFFSET = 10;
     ANSI_UNDERLINE_OFFSET = 20;
@@ -3688,7 +3693,7 @@ var init_ansi_styles = __esm({
   }
 });
 
-// node_modules/chalk/source/vendor/supports-color/index.js
+// ../phone-a-friend/node_modules/chalk/source/vendor/supports-color/index.js
 import process3 from "process";
 import os from "os";
 import tty from "tty";
@@ -3819,7 +3824,7 @@ function createSupportsColor(stream, options = {}) {
 }
 var env, flagForceColor, supportsColor, supports_color_default;
 var init_supports_color = __esm({
-  "node_modules/chalk/source/vendor/supports-color/index.js"() {
+  "../phone-a-friend/node_modules/chalk/source/vendor/supports-color/index.js"() {
     "use strict";
     ({ env } = process3);
     if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false") || hasFlag("color=never")) {
@@ -3835,13 +3840,13 @@ var init_supports_color = __esm({
   }
 });
 
-// node_modules/chalk/source/index.js
+// ../phone-a-friend/node_modules/chalk/source/index.js
 function createChalk(options) {
   return chalkFactory(options);
 }
 var stdoutColor, stderrColor, GENERATOR, STYLER, IS_EMPTY, LEVEL, styles2, assertValidLevel, levelDescriptor, applyOptions, chalkFactory, createModelConverters, usedModels, proto, createStyler, createBuilder, applyStyle, chalk, chalkStderr, source_default;
 var init_source = __esm({
-  "node_modules/chalk/source/index.js"() {
+  "../phone-a-friend/node_modules/chalk/source/index.js"() {
     "use strict";
     init_utilities();
     init_ansi_styles();
@@ -4013,10 +4018,10 @@ var init_source = __esm({
   }
 });
 
-// node_modules/signal-exit/dist/mjs/signals.js
+// ../phone-a-friend/node_modules/signal-exit/dist/mjs/signals.js
 var signals;
 var init_signals = __esm({
-  "node_modules/signal-exit/dist/mjs/signals.js"() {
+  "../phone-a-friend/node_modules/signal-exit/dist/mjs/signals.js"() {
     "use strict";
     signals = [];
     signals.push("SIGHUP", "SIGINT", "SIGTERM");
@@ -4043,10 +4048,10 @@ var init_signals = __esm({
   }
 });
 
-// node_modules/signal-exit/dist/mjs/index.js
+// ../phone-a-friend/node_modules/signal-exit/dist/mjs/index.js
 var processOk, kExitEmitter, global2, ObjectDefineProperty, Emitter, SignalExitBase, signalExitWrap, SignalExitFallback, SignalExit, process4, onExit, load, unload;
 var init_mjs = __esm({
-  "node_modules/signal-exit/dist/mjs/index.js"() {
+  "../phone-a-friend/node_modules/signal-exit/dist/mjs/index.js"() {
     "use strict";
     init_signals();
     processOk = (process22) => !!process22 && typeof process22 === "object" && typeof process22.removeListener === "function" && typeof process22.emit === "function" && typeof process22.reallyExit === "function" && typeof process22.listeners === "function" && typeof process22.kill === "function" && typeof process22.pid === "number" && typeof process22.on === "function";
@@ -4283,7 +4288,7 @@ var init_mjs = __esm({
   }
 });
 
-// node_modules/ansi-regex/index.js
+// ../phone-a-friend/node_modules/ansi-regex/index.js
 function ansiRegex({ onlyFirst = false } = {}) {
   const ST = "(?:\\u0007|\\u001B\\u005C|\\u009C)";
   const osc = `(?:\\u001B\\][\\s\\S]*?${ST})`;
@@ -4292,12 +4297,12 @@ function ansiRegex({ onlyFirst = false } = {}) {
   return new RegExp(pattern, onlyFirst ? void 0 : "g");
 }
 var init_ansi_regex = __esm({
-  "node_modules/ansi-regex/index.js"() {
+  "../phone-a-friend/node_modules/ansi-regex/index.js"() {
     "use strict";
   }
 });
 
-// node_modules/strip-ansi/index.js
+// ../phone-a-friend/node_modules/strip-ansi/index.js
 function stripAnsi(string) {
   if (typeof string !== "string") {
     throw new TypeError(`Expected a \`string\`, got \`${typeof string}\``);
@@ -4306,17 +4311,17 @@ function stripAnsi(string) {
 }
 var regex;
 var init_strip_ansi = __esm({
-  "node_modules/strip-ansi/index.js"() {
+  "../phone-a-friend/node_modules/strip-ansi/index.js"() {
     "use strict";
     init_ansi_regex();
     regex = ansiRegex();
   }
 });
 
-// node_modules/get-east-asian-width/lookup-data.js
+// ../phone-a-friend/node_modules/get-east-asian-width/lookup-data.js
 var ambiguousRanges, fullwidthRanges, halfwidthRanges, narrowRanges, wideRanges;
 var init_lookup_data = __esm({
-  "node_modules/get-east-asian-width/lookup-data.js"() {
+  "../phone-a-friend/node_modules/get-east-asian-width/lookup-data.js"() {
     "use strict";
     ambiguousRanges = [161, 161, 164, 164, 167, 168, 170, 170, 173, 174, 176, 180, 182, 186, 188, 191, 198, 198, 208, 208, 215, 216, 222, 225, 230, 230, 232, 234, 236, 237, 240, 240, 242, 243, 247, 250, 252, 252, 254, 254, 257, 257, 273, 273, 275, 275, 283, 283, 294, 295, 299, 299, 305, 307, 312, 312, 319, 322, 324, 324, 328, 331, 333, 333, 338, 339, 358, 359, 363, 363, 462, 462, 464, 464, 466, 466, 468, 468, 470, 470, 472, 472, 474, 474, 476, 476, 593, 593, 609, 609, 708, 708, 711, 711, 713, 715, 717, 717, 720, 720, 728, 731, 733, 733, 735, 735, 768, 879, 913, 929, 931, 937, 945, 961, 963, 969, 1025, 1025, 1040, 1103, 1105, 1105, 8208, 8208, 8211, 8214, 8216, 8217, 8220, 8221, 8224, 8226, 8228, 8231, 8240, 8240, 8242, 8243, 8245, 8245, 8251, 8251, 8254, 8254, 8308, 8308, 8319, 8319, 8321, 8324, 8364, 8364, 8451, 8451, 8453, 8453, 8457, 8457, 8467, 8467, 8470, 8470, 8481, 8482, 8486, 8486, 8491, 8491, 8531, 8532, 8539, 8542, 8544, 8555, 8560, 8569, 8585, 8585, 8592, 8601, 8632, 8633, 8658, 8658, 8660, 8660, 8679, 8679, 8704, 8704, 8706, 8707, 8711, 8712, 8715, 8715, 8719, 8719, 8721, 8721, 8725, 8725, 8730, 8730, 8733, 8736, 8739, 8739, 8741, 8741, 8743, 8748, 8750, 8750, 8756, 8759, 8764, 8765, 8776, 8776, 8780, 8780, 8786, 8786, 8800, 8801, 8804, 8807, 8810, 8811, 8814, 8815, 8834, 8835, 8838, 8839, 8853, 8853, 8857, 8857, 8869, 8869, 8895, 8895, 8978, 8978, 9312, 9449, 9451, 9547, 9552, 9587, 9600, 9615, 9618, 9621, 9632, 9633, 9635, 9641, 9650, 9651, 9654, 9655, 9660, 9661, 9664, 9665, 9670, 9672, 9675, 9675, 9678, 9681, 9698, 9701, 9711, 9711, 9733, 9734, 9737, 9737, 9742, 9743, 9756, 9756, 9758, 9758, 9792, 9792, 9794, 9794, 9824, 9825, 9827, 9829, 9831, 9834, 9836, 9837, 9839, 9839, 9886, 9887, 9919, 9919, 9926, 9933, 9935, 9939, 9941, 9953, 9955, 9955, 9960, 9961, 9963, 9969, 9972, 9972, 9974, 9977, 9979, 9980, 9982, 9983, 10045, 10045, 10102, 10111, 11094, 11097, 12872, 12879, 57344, 63743, 65024, 65039, 65533, 65533, 127232, 127242, 127248, 127277, 127280, 127337, 127344, 127373, 127375, 127376, 127387, 127404, 917760, 917999, 983040, 1048573, 1048576, 1114109];
     fullwidthRanges = [12288, 12288, 65281, 65376, 65504, 65510];
@@ -4326,10 +4331,10 @@ var init_lookup_data = __esm({
   }
 });
 
-// node_modules/get-east-asian-width/utilities.js
+// ../phone-a-friend/node_modules/get-east-asian-width/utilities.js
 var isInRange;
 var init_utilities2 = __esm({
-  "node_modules/get-east-asian-width/utilities.js"() {
+  "../phone-a-friend/node_modules/get-east-asian-width/utilities.js"() {
     "use strict";
     isInRange = (ranges, codePoint) => {
       let low = 0;
@@ -4350,7 +4355,7 @@ var init_utilities2 = __esm({
   }
 });
 
-// node_modules/get-east-asian-width/lookup.js
+// ../phone-a-friend/node_modules/get-east-asian-width/lookup.js
 function findWideFastPathRange(ranges) {
   let fastPathStart = ranges[0];
   let fastPathEnd = ranges[1];
@@ -4369,7 +4374,7 @@ function findWideFastPathRange(ranges) {
 }
 var minimumAmbiguousCodePoint, maximumAmbiguousCodePoint, minimumFullWidthCodePoint, maximumFullWidthCodePoint, minimumHalfWidthCodePoint, maximumHalfWidthCodePoint, minimumNarrowCodePoint, maximumNarrowCodePoint, minimumWideCodePoint, maximumWideCodePoint, commonCjkCodePoint, wideFastPathStart, wideFastPathEnd, isAmbiguous, isFullWidth, isWide;
 var init_lookup = __esm({
-  "node_modules/get-east-asian-width/lookup.js"() {
+  "../phone-a-friend/node_modules/get-east-asian-width/lookup.js"() {
     "use strict";
     init_lookup_data();
     init_utilities2();
@@ -4409,7 +4414,7 @@ var init_lookup = __esm({
   }
 });
 
-// node_modules/get-east-asian-width/index.js
+// ../phone-a-friend/node_modules/get-east-asian-width/index.js
 function validate(codePoint) {
   if (!Number.isSafeInteger(codePoint)) {
     throw new TypeError(`Expected a code point, got \`${typeof codePoint}\`.`);
@@ -4423,14 +4428,14 @@ function eastAsianWidth(codePoint, { ambiguousAsWide = false } = {}) {
   return 1;
 }
 var init_get_east_asian_width = __esm({
-  "node_modules/get-east-asian-width/index.js"() {
+  "../phone-a-friend/node_modules/get-east-asian-width/index.js"() {
     "use strict";
     init_lookup();
     init_lookup();
   }
 });
 
-// node_modules/string-width/index.js
+// ../phone-a-friend/node_modules/string-width/index.js
 function isDoubleWidthNonRgiEmojiSequence(segment) {
   if (segment.length > 50) {
     return false;
@@ -4548,7 +4553,7 @@ function stringWidth(input, options = {}) {
 }
 var segmenter, visibleCharacterRegex, spacingMarkRegex, rgiEmojiRegex, unqualifiedKeycapRegex, extendedPictographicRegex;
 var init_string_width = __esm({
-  "node_modules/string-width/index.js"() {
+  "../phone-a-friend/node_modules/string-width/index.js"() {
     "use strict";
     init_strip_ansi();
     init_get_east_asian_width();
@@ -7008,7 +7013,7 @@ var init_installer = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/key.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/key.js
 function isKeybinding(value) {
   return keybindingLookup.has(value);
 }
@@ -7020,7 +7025,7 @@ function getDefaultKeybindings() {
 }
 var keybindings, keybindingLookup, isUpKey, isDownKey, isSpaceKey, isBackspaceKey, isTabKey, isNumberKey, isEnterKey;
 var init_key = __esm({
-  "node_modules/@inquirer/core/dist/lib/key.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/key.js"() {
     "use strict";
     keybindings = ["emacs", "vim"];
     keybindingLookup = new Set(keybindings);
@@ -7044,10 +7049,10 @@ var init_key = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/errors.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/errors.js
 var AbortPromptError, CancelPromptError, ExitPromptError, HookError, ValidationError;
 var init_errors = __esm({
-  "node_modules/@inquirer/core/dist/lib/errors.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/errors.js"() {
     "use strict";
     AbortPromptError = class extends Error {
       name = "AbortPromptError";
@@ -7073,7 +7078,7 @@ var init_errors = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/hook-engine.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/hook-engine.js
 import { AsyncLocalStorage, AsyncResource } from "async_hooks";
 function createStore(rl) {
   const store = {
@@ -7169,7 +7174,7 @@ function handleChange() {
 }
 var nativeQueueMicrotask, hookStorage, effectScheduler;
 var init_hook_engine = __esm({
-  "node_modules/@inquirer/core/dist/lib/hook-engine.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/hook-engine.js"() {
     "use strict";
     init_errors();
     nativeQueueMicrotask = globalThis.queueMicrotask;
@@ -7209,7 +7214,7 @@ var init_hook_engine = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-state.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-state.js
 import { AsyncResource as AsyncResource2 } from "async_hooks";
 function isFactory(value) {
   return typeof value === "function";
@@ -7236,13 +7241,13 @@ function useState(defaultValue2) {
   });
 }
 var init_use_state = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-state.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-state.js"() {
     "use strict";
     init_hook_engine();
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-effect.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-effect.js
 function useEffect(cb, depArray) {
   withPointer((pointer) => {
     const oldDeps = pointer.get();
@@ -7254,13 +7259,13 @@ function useEffect(cb, depArray) {
   });
 }
 var init_use_effect = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-effect.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-effect.js"() {
     "use strict";
     init_hook_engine();
   }
 });
 
-// node_modules/@inquirer/figures/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/figures/dist/index.js
 import process10 from "process";
 function isUnicodeSupported2() {
   if (!process10.platform.startsWith("win")) {
@@ -7274,7 +7279,7 @@ function isUnicodeSupported2() {
 }
 var common, specialMainSymbols, specialFallbackSymbols, mainSymbols, fallbackSymbols, shouldUseMain, figures, dist_default, replacements;
 var init_dist2 = __esm({
-  "node_modules/@inquirer/figures/dist/index.js"() {
+  "../phone-a-friend/node_modules/@inquirer/figures/dist/index.js"() {
     "use strict";
     common = {
       circleQuestionMark: "(?)",
@@ -7559,7 +7564,7 @@ var init_dist2 = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/theme.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/theme.js
 import { styleText } from "util";
 function getDefaultTheme() {
   return {
@@ -7569,7 +7574,7 @@ function getDefaultTheme() {
 }
 var defaultTheme;
 var init_theme = __esm({
-  "node_modules/@inquirer/core/dist/lib/theme.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/theme.js"() {
     "use strict";
     init_dist2();
     init_key();
@@ -7597,7 +7602,7 @@ var init_theme = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/make-theme.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/make-theme.js
 function isPlainObject(value) {
   if (typeof value !== "object" || value === null)
     return false;
@@ -7627,13 +7632,13 @@ function makeTheme(...themes) {
   return deepMerge2(...themesToMerge);
 }
 var init_make_theme = __esm({
-  "node_modules/@inquirer/core/dist/lib/make-theme.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/make-theme.js"() {
     "use strict";
     init_theme();
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-prefix.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-prefix.js
 function usePrefix({ status = "idle", theme: theme2 }) {
   const [showLoader, setShowLoader] = useState(false);
   const [tick, setTick] = useState(0);
@@ -7664,7 +7669,7 @@ function usePrefix({ status = "idle", theme: theme2 }) {
   return typeof prefix === "string" ? prefix : prefix[iconName] ?? prefix["idle"];
 }
 var init_use_prefix = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-prefix.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-prefix.js"() {
     "use strict";
     init_use_state();
     init_use_effect();
@@ -7672,7 +7677,7 @@ var init_use_prefix = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-memo.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-memo.js
 function useMemo(fn, dependencies) {
   return withPointer((pointer) => {
     const prev = pointer.get();
@@ -7685,24 +7690,24 @@ function useMemo(fn, dependencies) {
   });
 }
 var init_use_memo = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-memo.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-memo.js"() {
     "use strict";
     init_hook_engine();
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-ref.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-ref.js
 function useRef(val) {
   return useState({ current: val })[0];
 }
 var init_use_ref = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-ref.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-ref.js"() {
     "use strict";
     init_use_state();
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/use-keypress.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-keypress.js
 function useKeypress(userHandler) {
   const signal = useRef(userHandler);
   signal.current = userHandler;
@@ -7732,7 +7737,7 @@ function useKeypress(userHandler) {
   }, []);
 }
 var init_use_keypress = __esm({
-  "node_modules/@inquirer/core/dist/lib/use-keypress.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/use-keypress.js"() {
     "use strict";
     init_use_ref();
     init_use_state();
@@ -7741,133 +7746,53 @@ var init_use_keypress = __esm({
   }
 });
 
-// node_modules/mute-stream/lib/index.js
-var require_lib = __commonJS({
-  "node_modules/mute-stream/lib/index.js"(exports, module) {
+// ../phone-a-friend/node_modules/cli-width/index.js
+var require_cli_width = __commonJS({
+  "../phone-a-friend/node_modules/cli-width/index.js"(exports, module) {
     "use strict";
-    var Stream2 = __require("stream");
-    var MuteStream2 = class extends Stream2 {
-      #isTTY = null;
-      constructor(opts = {}) {
-        super(opts);
-        this.writable = this.readable = true;
-        this.muted = false;
-        this.on("pipe", this._onpipe);
-        this.replace = opts.replace;
-        this._prompt = opts.prompt || null;
-        this._hadControl = false;
+    module.exports = cliWidth2;
+    function normalizeOpts(options) {
+      const defaultOpts = {
+        defaultWidth: 0,
+        output: process.stdout,
+        tty: __require("tty")
+      };
+      if (!options) {
+        return defaultOpts;
       }
-      #destSrc(key, def) {
-        if (this._dest) {
-          return this._dest[key];
+      Object.keys(defaultOpts).forEach(function(key) {
+        if (!options[key]) {
+          options[key] = defaultOpts[key];
         }
-        if (this._src) {
-          return this._src[key];
-        }
-        return def;
+      });
+      return options;
+    }
+    function cliWidth2(options) {
+      const opts = normalizeOpts(options);
+      if (opts.output.getWindowSize) {
+        return opts.output.getWindowSize()[0] || opts.defaultWidth;
       }
-      #proxy(method, ...args) {
-        if (typeof this._dest?.[method] === "function") {
-          this._dest[method](...args);
-        }
-        if (typeof this._src?.[method] === "function") {
-          this._src[method](...args);
-        }
+      if (opts.tty.getWindowSize) {
+        return opts.tty.getWindowSize()[1] || opts.defaultWidth;
       }
-      get isTTY() {
-        if (this.#isTTY !== null) {
-          return this.#isTTY;
-        }
-        return this.#destSrc("isTTY", false);
+      if (opts.output.columns) {
+        return opts.output.columns;
       }
-      // basically just get replace the getter/setter with a regular value
-      set isTTY(val) {
-        this.#isTTY = val;
-      }
-      get rows() {
-        return this.#destSrc("rows");
-      }
-      get columns() {
-        return this.#destSrc("columns");
-      }
-      mute() {
-        this.muted = true;
-      }
-      unmute() {
-        this.muted = false;
-      }
-      _onpipe(src) {
-        this._src = src;
-      }
-      pipe(dest, options) {
-        this._dest = dest;
-        return super.pipe(dest, options);
-      }
-      pause() {
-        if (this._src) {
-          return this._src.pause();
+      if (process.env.CLI_WIDTH) {
+        const width = parseInt(process.env.CLI_WIDTH, 10);
+        if (!isNaN(width) && width !== 0) {
+          return width;
         }
       }
-      resume() {
-        if (this._src) {
-          return this._src.resume();
-        }
-      }
-      write(c) {
-        if (this.muted) {
-          if (!this.replace) {
-            return true;
-          }
-          if (c.match(/^\u001b/)) {
-            if (c.indexOf(this._prompt) === 0) {
-              c = c.slice(this._prompt.length);
-              c = c.replace(/./g, this.replace);
-              c = this._prompt + c;
-            }
-            this._hadControl = true;
-            return this.emit("data", c);
-          } else {
-            if (this._prompt && this._hadControl && c.indexOf(this._prompt) === 0) {
-              this._hadControl = false;
-              this.emit("data", this._prompt);
-              c = c.slice(this._prompt.length);
-            }
-            c = c.toString().replace(/./g, this.replace);
-          }
-        }
-        this.emit("data", c);
-      }
-      end(c) {
-        if (this.muted) {
-          if (c && this.replace) {
-            c = c.toString().replace(/./g, this.replace);
-          } else {
-            c = null;
-          }
-        }
-        if (c) {
-          this.emit("data", c);
-        }
-        this.emit("end");
-      }
-      destroy(...args) {
-        return this.#proxy("destroy", ...args);
-      }
-      destroySoon(...args) {
-        return this.#proxy("destroySoon", ...args);
-      }
-      close(...args) {
-        return this.#proxy("close", ...args);
-      }
-    };
-    module.exports = MuteStream2;
+      return opts.defaultWidth;
+    }
   }
 });
 
-// node_modules/fast-string-truncated-width/dist/utils.js
+// ../phone-a-friend/node_modules/fast-string-truncated-width/dist/utils.js
 var getCodePointsLength, isFullWidth2, isWideNotCJKTNotEmoji;
 var init_utils = __esm({
-  "node_modules/fast-string-truncated-width/dist/utils.js"() {
+  "../phone-a-friend/node_modules/fast-string-truncated-width/dist/utils.js"() {
     "use strict";
     getCodePointsLength = /* @__PURE__ */ (() => {
       const SURROGATE_PAIR_RE = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
@@ -7889,10 +7814,10 @@ var init_utils = __esm({
   }
 });
 
-// node_modules/fast-string-truncated-width/dist/index.js
+// ../phone-a-friend/node_modules/fast-string-truncated-width/dist/index.js
 var ANSI_RE, CONTROL_RE, CJKT_WIDE_RE, TAB_RE, EMOJI_RE, LATIN_RE, MODIFIER_RE, NO_TRUNCATION, getStringTruncatedWidth, dist_default2;
 var init_dist3 = __esm({
-  "node_modules/fast-string-truncated-width/dist/index.js"() {
+  "../phone-a-friend/node_modules/fast-string-truncated-width/dist/index.js"() {
     "use strict";
     init_utils();
     ANSI_RE = /[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]|\u001b\]8;[^;]*;.*?(?:\u0007|\u001b\u005c)/y;
@@ -7994,10 +7919,10 @@ var init_dist3 = __esm({
   }
 });
 
-// node_modules/fast-string-width/dist/index.js
+// ../phone-a-friend/node_modules/fast-string-width/dist/index.js
 var NO_TRUNCATION2, fastStringWidth, dist_default3;
 var init_dist4 = __esm({
-  "node_modules/fast-string-width/dist/index.js"() {
+  "../phone-a-friend/node_modules/fast-string-width/dist/index.js"() {
     "use strict";
     init_dist3();
     NO_TRUNCATION2 = {
@@ -8012,56 +7937,13 @@ var init_dist4 = __esm({
   }
 });
 
-// node_modules/cli-width/index.js
-var require_cli_width = __commonJS({
-  "node_modules/cli-width/index.js"(exports, module) {
-    "use strict";
-    module.exports = cliWidth2;
-    function normalizeOpts(options) {
-      const defaultOpts = {
-        defaultWidth: 0,
-        output: process.stdout,
-        tty: __require("tty")
-      };
-      if (!options) {
-        return defaultOpts;
-      }
-      Object.keys(defaultOpts).forEach(function(key) {
-        if (!options[key]) {
-          options[key] = defaultOpts[key];
-        }
-      });
-      return options;
-    }
-    function cliWidth2(options) {
-      const opts = normalizeOpts(options);
-      if (opts.output.getWindowSize) {
-        return opts.output.getWindowSize()[0] || opts.defaultWidth;
-      }
-      if (opts.tty.getWindowSize) {
-        return opts.tty.getWindowSize()[1] || opts.defaultWidth;
-      }
-      if (opts.output.columns) {
-        return opts.output.columns;
-      }
-      if (process.env.CLI_WIDTH) {
-        const width = parseInt(process.env.CLI_WIDTH, 10);
-        if (!isNaN(width) && width !== 0) {
-          return width;
-        }
-      }
-      return opts.defaultWidth;
-    }
-  }
-});
-
-// node_modules/fast-wrap-ansi/lib/main.js
+// ../phone-a-friend/node_modules/fast-wrap-ansi/lib/main.js
 function wrapAnsi(string, columns, options) {
   return String(string).normalize().split(CRLF_OR_LF).map((line) => exec(line, columns, options)).join("\n");
 }
 var ESC, CSI, END_CODE, ANSI_ESCAPE_BELL, ANSI_CSI, ANSI_OSC, ANSI_SGR_TERMINATOR, ANSI_ESCAPE_LINK, GROUP_REGEX, ESC_REGEX, getClosingCode, wrapAnsiCode, wrapAnsiHyperlink, hasSegmenter, segmenter3, NON_ASCII_REGEX, wrapWord, NON_PRINTABLE_ASCII_REGEX, stringVisibleTrimSpacesRight, exec, CRLF_OR_LF;
 var init_main = __esm({
-  "node_modules/fast-wrap-ansi/lib/main.js"() {
+  "../phone-a-friend/node_modules/fast-wrap-ansi/lib/main.js"() {
     "use strict";
     init_dist4();
     ESC = "\x1B";
@@ -8306,7 +8188,7 @@ var init_main = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/utils.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/utils.js
 function breakLines(content, width) {
   return wrapContent(content, width).text;
 }
@@ -8324,7 +8206,7 @@ function readlineWidth() {
 }
 var import_cli_width;
 var init_utils2 = __esm({
-  "node_modules/@inquirer/core/dist/lib/utils.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/utils.js"() {
     "use strict";
     import_cli_width = __toESM(require_cli_width(), 1);
     init_main();
@@ -8332,10 +8214,261 @@ var init_utils2 = __esm({
   }
 });
 
-// node_modules/@inquirer/ansi/dist/index.js
-var ESC2, cursorLeft, cursorHide, cursorShow, cursorUp, cursorDown, cursorTo, eraseLine, eraseLines;
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/pagination/use-pagination.js
+function usePointerPosition({ active, renderedItems, pageSize, loop }) {
+  const state = useRef({
+    lastPointer: active,
+    lastActive: void 0
+  });
+  const { lastPointer, lastActive } = state.current;
+  const middle = Math.floor(pageSize / 2);
+  const renderedLength = renderedItems.reduce((acc, item) => acc + item.length, 0);
+  const defaultPointerPosition = renderedItems.slice(0, active).reduce((acc, item) => acc + item.length, 0);
+  let pointer = defaultPointerPosition;
+  if (renderedLength > pageSize) {
+    if (loop) {
+      pointer = lastPointer;
+      if (
+        // First render, skip this logic.
+        lastActive != null && // Only move the pointer down when the user moves down.
+        lastActive < active && // Check user didn't move up across page boundary.
+        active - lastActive < pageSize
+      ) {
+        pointer = Math.min(
+          // Furthest allowed position for the pointer is the middle of the list
+          middle,
+          Math.abs(active - lastActive) === 1 ? Math.min(
+            // Move the pointer at most the height of the last active item.
+            lastPointer + (renderedItems[lastActive]?.length ?? 0),
+            // If the user moved by one item, move the pointer to the natural position of the active item as
+            // long as it doesn't move the cursor up.
+            Math.max(defaultPointerPosition, lastPointer)
+          ) : (
+            // Otherwise, move the pointer down by the difference between the active and last active item.
+            lastPointer + active - lastActive
+          )
+        );
+      }
+    } else {
+      const spaceUnderActive = renderedItems.slice(active).reduce((acc, item) => acc + item.length, 0);
+      pointer = spaceUnderActive < pageSize - middle ? (
+        // If the active item is near the end of the list, progressively move the cursor towards the end.
+        pageSize - spaceUnderActive
+      ) : (
+        // Otherwise, progressively move the pointer to the middle of the list.
+        Math.min(defaultPointerPosition, middle)
+      );
+    }
+  }
+  state.current.lastPointer = pointer;
+  state.current.lastActive = active;
+  return pointer;
+}
+function usePagination({ items, active, renderItem, pageSize, loop = true }) {
+  const width = readlineWidth();
+  const bound = (num) => (num % items.length + items.length) % items.length;
+  const renderedItems = items.map((item, index) => {
+    if (item == null)
+      return [];
+    return breakLines(renderItem({ item, index, isActive: index === active }), width).split("\n");
+  });
+  const renderedLength = renderedItems.reduce((acc, item) => acc + item.length, 0);
+  const renderItemAtIndex = (index) => renderedItems[index] ?? [];
+  const pointer = usePointerPosition({ active, renderedItems, pageSize, loop });
+  const activeItem = renderItemAtIndex(active).slice(0, pageSize);
+  const activeItemPosition = pointer + activeItem.length <= pageSize ? pointer : pageSize - activeItem.length;
+  const pageBuffer = Array.from({ length: pageSize });
+  pageBuffer.splice(activeItemPosition, activeItem.length, ...activeItem);
+  const itemVisited = /* @__PURE__ */ new Set([active]);
+  let bufferPointer = activeItemPosition + activeItem.length;
+  let itemPointer = bound(active + 1);
+  while (bufferPointer < pageSize && !itemVisited.has(itemPointer) && (loop && renderedLength > pageSize ? itemPointer !== active : itemPointer > active)) {
+    const lines = renderItemAtIndex(itemPointer);
+    const linesToAdd = lines.slice(0, pageSize - bufferPointer);
+    pageBuffer.splice(bufferPointer, linesToAdd.length, ...linesToAdd);
+    itemVisited.add(itemPointer);
+    bufferPointer += linesToAdd.length;
+    itemPointer = bound(itemPointer + 1);
+  }
+  bufferPointer = activeItemPosition - 1;
+  itemPointer = bound(active - 1);
+  while (bufferPointer >= 0 && !itemVisited.has(itemPointer) && (loop && renderedLength > pageSize ? itemPointer !== active : itemPointer < active)) {
+    const lines = renderItemAtIndex(itemPointer);
+    const linesToAdd = lines.slice(Math.max(0, lines.length - bufferPointer - 1));
+    pageBuffer.splice(bufferPointer - linesToAdd.length + 1, linesToAdd.length, ...linesToAdd);
+    itemVisited.add(itemPointer);
+    bufferPointer -= linesToAdd.length;
+    itemPointer = bound(itemPointer - 1);
+  }
+  return pageBuffer.filter((line) => typeof line === "string").join("\n");
+}
+var init_use_pagination = __esm({
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/pagination/use-pagination.js"() {
+    "use strict";
+    init_use_ref();
+    init_utils2();
+  }
+});
+
+// ../phone-a-friend/node_modules/@inquirer/type/dist/inquirer.js
+var init_inquirer = __esm({
+  "../phone-a-friend/node_modules/@inquirer/type/dist/inquirer.js"() {
+    "use strict";
+  }
+});
+
+// ../phone-a-friend/node_modules/@inquirer/type/dist/utils.js
+function withResolver() {
+  let resolve5;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve5 = res;
+    reject = rej;
+  });
+  return { promise, resolve: resolve5, reject };
+}
+var init_utils3 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/type/dist/utils.js"() {
+    "use strict";
+  }
+});
+
+// ../phone-a-friend/node_modules/@inquirer/type/dist/index.js
 var init_dist5 = __esm({
-  "node_modules/@inquirer/ansi/dist/index.js"() {
+  "../phone-a-friend/node_modules/@inquirer/type/dist/index.js"() {
+    "use strict";
+    init_inquirer();
+    init_utils3();
+  }
+});
+
+// ../phone-a-friend/node_modules/mute-stream/lib/index.js
+var require_lib = __commonJS({
+  "../phone-a-friend/node_modules/mute-stream/lib/index.js"(exports, module) {
+    "use strict";
+    var Stream2 = __require("stream");
+    var MuteStream2 = class extends Stream2 {
+      #isTTY = null;
+      constructor(opts = {}) {
+        super(opts);
+        this.writable = this.readable = true;
+        this.muted = false;
+        this.on("pipe", this._onpipe);
+        this.replace = opts.replace;
+        this._prompt = opts.prompt || null;
+        this._hadControl = false;
+      }
+      #destSrc(key, def) {
+        if (this._dest) {
+          return this._dest[key];
+        }
+        if (this._src) {
+          return this._src[key];
+        }
+        return def;
+      }
+      #proxy(method, ...args) {
+        if (typeof this._dest?.[method] === "function") {
+          this._dest[method](...args);
+        }
+        if (typeof this._src?.[method] === "function") {
+          this._src[method](...args);
+        }
+      }
+      get isTTY() {
+        if (this.#isTTY !== null) {
+          return this.#isTTY;
+        }
+        return this.#destSrc("isTTY", false);
+      }
+      // basically just get replace the getter/setter with a regular value
+      set isTTY(val) {
+        this.#isTTY = val;
+      }
+      get rows() {
+        return this.#destSrc("rows");
+      }
+      get columns() {
+        return this.#destSrc("columns");
+      }
+      mute() {
+        this.muted = true;
+      }
+      unmute() {
+        this.muted = false;
+      }
+      _onpipe(src) {
+        this._src = src;
+      }
+      pipe(dest, options) {
+        this._dest = dest;
+        return super.pipe(dest, options);
+      }
+      pause() {
+        if (this._src) {
+          return this._src.pause();
+        }
+      }
+      resume() {
+        if (this._src) {
+          return this._src.resume();
+        }
+      }
+      write(c) {
+        if (this.muted) {
+          if (!this.replace) {
+            return true;
+          }
+          if (c.match(/^\u001b/)) {
+            if (c.indexOf(this._prompt) === 0) {
+              c = c.slice(this._prompt.length);
+              c = c.replace(/./g, this.replace);
+              c = this._prompt + c;
+            }
+            this._hadControl = true;
+            return this.emit("data", c);
+          } else {
+            if (this._prompt && this._hadControl && c.indexOf(this._prompt) === 0) {
+              this._hadControl = false;
+              this.emit("data", this._prompt);
+              c = c.slice(this._prompt.length);
+            }
+            c = c.toString().replace(/./g, this.replace);
+          }
+        }
+        this.emit("data", c);
+      }
+      end(c) {
+        if (this.muted) {
+          if (c && this.replace) {
+            c = c.toString().replace(/./g, this.replace);
+          } else {
+            c = null;
+          }
+        }
+        if (c) {
+          this.emit("data", c);
+        }
+        this.emit("end");
+      }
+      destroy(...args) {
+        return this.#proxy("destroy", ...args);
+      }
+      destroySoon(...args) {
+        return this.#proxy("destroySoon", ...args);
+      }
+      close(...args) {
+        return this.#proxy("close", ...args);
+      }
+    };
+    module.exports = MuteStream2;
+  }
+});
+
+// ../phone-a-friend/node_modules/@inquirer/ansi/dist/index.js
+var ESC2, cursorLeft, cursorHide, cursorShow, cursorUp, cursorDown, cursorTo, eraseLine, eraseLines;
+var init_dist6 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/ansi/dist/index.js"() {
     "use strict";
     ESC2 = "\x1B[";
     cursorLeft = ESC2 + "G";
@@ -8354,15 +8487,15 @@ var init_dist5 = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/screen-manager.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/screen-manager.js
 import { stripVTControlCharacters as stripVTControlCharacters4 } from "util";
 var height, lastLine, ScreenManager;
 var init_screen_manager = __esm({
-  "node_modules/@inquirer/core/dist/lib/screen-manager.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/screen-manager.js"() {
     "use strict";
     init_dist4();
     init_utils2();
-    init_dist5();
+    init_dist6();
     height = (content) => content.split("\n").length;
     lastLine = (content) => content.split("\n").pop() ?? "";
     ScreenManager = class {
@@ -8428,7 +8561,7 @@ var init_screen_manager = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/create-prompt.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/create-prompt.js
 import * as readline2 from "readline";
 import { AsyncResource as AsyncResource3 } from "async_hooks";
 import path2 from "path";
@@ -8470,7 +8603,7 @@ function createPrompt(view) {
     });
     output.mute();
     const screen = new ScreenManager(rl);
-    const { promise, resolve: resolve5, reject } = Promise.withResolvers();
+    const { promise, resolve: resolve5, reject } = withResolver();
     return withHooks(rl, (cycle) => {
       const clearEffects = AsyncResource3.bind(() => effectScheduler.clearAll());
       const settlePrompt = (settle) => {
@@ -8551,8 +8684,9 @@ function createPrompt(view) {
 }
 var import_mute_stream, nativeSetImmediate, nativeClearImmediate;
 var init_create_prompt = __esm({
-  "node_modules/@inquirer/core/dist/lib/create-prompt.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/create-prompt.js"() {
     "use strict";
+    init_dist5();
     import_mute_stream = __toESM(require_lib(), 1);
     init_mjs();
     init_screen_manager();
@@ -8563,11 +8697,11 @@ var init_create_prompt = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/Separator.js
+// ../phone-a-friend/node_modules/@inquirer/core/dist/lib/Separator.js
 import { styleText as styleText2 } from "util";
 var Separator;
 var init_Separator = __esm({
-  "node_modules/@inquirer/core/dist/lib/Separator.js"() {
+  "../phone-a-friend/node_modules/@inquirer/core/dist/lib/Separator.js"() {
     "use strict";
     init_dist2();
     Separator = class {
@@ -8585,9 +8719,9 @@ var init_Separator = __esm({
   }
 });
 
-// node_modules/@inquirer/core/dist/index.js
-var init_dist6 = __esm({
-  "node_modules/@inquirer/core/dist/index.js"() {
+// ../phone-a-friend/node_modules/@inquirer/core/dist/index.js
+var init_dist7 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/core/dist/index.js"() {
     "use strict";
     init_key();
     init_errors();
@@ -8598,372 +8732,69 @@ var init_dist6 = __esm({
     init_use_ref();
     init_use_keypress();
     init_make_theme();
+    init_use_pagination();
     init_create_prompt();
     init_Separator();
   }
 });
 
-// node_modules/@inquirer/core/dist/lib/list/use-pagination.js
-function sumLinesUpTo(getItemLines, start, end, limit) {
-  let total = 0;
-  for (let i = start; i < end && total < limit; i++) {
-    total += getItemLines(i).length;
-  }
-  return total;
+// ../phone-a-friend/node_modules/@inquirer/checkbox/dist/index.js
+import { styleText as styleText3 } from "util";
+function isSelectable(item) {
+  return !Separator.isSeparator(item) && !item.disabled;
 }
-function usePointerPosition({ active, itemCount, getItemLines, exceedsPageSize, pageSize, loop }) {
-  const state = useRef({
-    lastPointer: void 0,
-    lastActive: void 0
-  });
-  if (itemCount === 0) {
-    state.current.lastPointer = void 0;
-    state.current.lastActive = void 0;
-    return 0;
-  }
-  const { lastActive } = state.current;
-  const lastPointer = state.current.lastPointer ?? active;
-  const middle = Math.floor(pageSize / 2);
-  let pointer;
-  if (!exceedsPageSize) {
-    pointer = sumLinesUpTo(getItemLines, 0, active, pageSize + 1);
-  } else if (loop) {
-    pointer = lastPointer;
-    if (
-      // First render, skip this logic.
-      lastActive != null && // Only move the pointer down when the user moves down.
-      lastActive < active && // Check user didn't move up across page boundary.
-      active - lastActive < pageSize
-    ) {
-      pointer = Math.min(
-        // Furthest allowed position for the pointer is the middle of the list
-        middle,
-        Math.abs(active - lastActive) === 1 ? Math.min(
-          // Move the pointer at most the height of the last active item.
-          lastPointer + getItemLines(lastActive).length,
-          // If the user moved by one item, move the pointer to the natural position of the active item as
-          // long as it doesn't move the cursor up.
-          Math.max(sumLinesUpTo(getItemLines, 0, active, middle), lastPointer)
-        ) : (
-          // Otherwise, move the pointer down by the difference between the active and last active item.
-          lastPointer + active - lastActive
-        )
-      );
-    }
-  } else {
-    const spaceUnderActive = sumLinesUpTo(getItemLines, active, itemCount, pageSize - middle);
-    pointer = spaceUnderActive < pageSize - middle ? (
-      // If the active item is near the end of the list, progressively move the cursor towards the end.
-      pageSize - spaceUnderActive
-    ) : (
-      // Otherwise, progressively move the pointer to the middle of the list.
-      Math.min(sumLinesUpTo(getItemLines, 0, active, middle), middle)
-    );
-  }
-  state.current.lastPointer = pointer;
-  state.current.lastActive = active;
-  return pointer;
+function isNavigable(item) {
+  return !Separator.isSeparator(item);
 }
-function usePagination({ items, active, renderItem, pageSize, loop = true }) {
-  const width = readlineWidth();
-  const isEmpty = items.length === 0;
-  const bound = (num) => (num % items.length + items.length) % items.length;
-  const lineCache = /* @__PURE__ */ new Map();
-  const renderItemAtIndex = (index) => {
-    const cached = lineCache.get(index);
-    if (cached !== void 0)
-      return cached;
-    const item = items[index];
-    const lines = item == null ? [] : breakLines(renderItem({ item, index, isActive: index === active }), width).split("\n");
-    lineCache.set(index, lines);
-    return lines;
+function isChecked(item) {
+  return !Separator.isSeparator(item) && item.checked;
+}
+function toggle(item) {
+  return isSelectable(item) ? { ...item, checked: !item.checked } : item;
+}
+function check(checked) {
+  return function(item) {
+    return isSelectable(item) ? { ...item, checked } : item;
   };
-  const exceedsPageSize = !isEmpty && sumLinesUpTo(renderItemAtIndex, 0, items.length, pageSize + 1) > pageSize;
-  const pointer = usePointerPosition({
-    active: active < 0 ? 0 : active,
-    itemCount: items.length,
-    getItemLines: renderItemAtIndex,
-    exceedsPageSize,
-    pageSize,
-    loop
-  });
-  if (isEmpty) {
-    return "";
-  }
-  const activeItem = renderItemAtIndex(active).slice(0, pageSize);
-  const activeItemPosition = pointer + activeItem.length <= pageSize ? pointer : pageSize - activeItem.length;
-  const pageBuffer = Array.from({ length: pageSize });
-  pageBuffer.splice(activeItemPosition, activeItem.length, ...activeItem);
-  const itemVisited = /* @__PURE__ */ new Set([active]);
-  let bufferPointer = activeItemPosition + activeItem.length;
-  let itemPointer = bound(active + 1);
-  while (bufferPointer < pageSize && !itemVisited.has(itemPointer) && (loop && exceedsPageSize ? itemPointer !== active : itemPointer > active)) {
-    const lines = renderItemAtIndex(itemPointer);
-    const linesToAdd = lines.slice(0, pageSize - bufferPointer);
-    pageBuffer.splice(bufferPointer, linesToAdd.length, ...linesToAdd);
-    itemVisited.add(itemPointer);
-    bufferPointer += linesToAdd.length;
-    itemPointer = bound(itemPointer + 1);
-  }
-  bufferPointer = activeItemPosition - 1;
-  itemPointer = bound(active - 1);
-  while (bufferPointer >= 0 && !itemVisited.has(itemPointer) && (loop && exceedsPageSize ? itemPointer !== active : itemPointer < active)) {
-    const lines = renderItemAtIndex(itemPointer);
-    const linesToAdd = lines.slice(Math.max(0, lines.length - bufferPointer - 1));
-    pageBuffer.splice(bufferPointer - linesToAdd.length + 1, linesToAdd.length, ...linesToAdd);
-    itemVisited.add(itemPointer);
-    bufferPointer -= linesToAdd.length;
-    itemPointer = bound(itemPointer - 1);
-  }
-  return pageBuffer.filter((line) => typeof line === "string").join("\n");
 }
-var init_use_pagination = __esm({
-  "node_modules/@inquirer/core/dist/lib/list/use-pagination.js"() {
-    "use strict";
-    init_use_ref();
-    init_utils2();
-  }
-});
-
-// node_modules/@inquirer/core/dist/lib/list/use-list-prompt.js
-function isChoiceObject(choice) {
-  return typeof choice === "object" && choice !== null && "value" in choice;
-}
-function toBaseData(input) {
-  if (!isChoiceObject(input)) {
-    const name2 = String(input);
-    return {
-      data: {
-        value: input,
+function normalizeChoices(choices) {
+  return choices.map((choice) => {
+    if (Separator.isSeparator(choice))
+      return choice;
+    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
+      const name2 = String(choice);
+      return {
+        value: choice,
         name: name2,
         short: name2,
-        disabled: false
-      },
-      raw: void 0
+        checkedName: name2,
+        disabled: false,
+        checked: false
+      };
+    }
+    const name = choice.name ?? String(choice.value);
+    const normalizedChoice = {
+      value: choice.value,
+      name,
+      short: choice.short ?? name,
+      checkedName: choice.checkedName ?? name,
+      disabled: choice.disabled ?? false,
+      checked: choice.checked ?? false
     };
-  }
-  const name = input.name ?? String(input.value);
-  const data = {
-    value: input.value,
-    name,
-    short: input.short ?? name,
-    disabled: input.disabled ?? false
-  };
-  if (input.description) {
-    data.description = input.description;
-  }
-  return { data, raw: input };
-}
-function getChoiceKey(item) {
-  const value = Reflect.get(item, choiceKey);
-  return typeof value === "symbol" ? value : void 0;
-}
-function stepFrom(ctx, id, direction) {
-  const { items, indexByKey, proxyByKey, loop } = ctx;
-  const current = indexByKey.get(id) ?? -1;
-  const fallback = proxyByKey.get(id);
-  const { length } = items;
-  if (length === 0 || current === -1)
-    return fallback;
-  const isNavigable = (item) => item != null && !Separator.isSeparator(item) && item.isSelectable();
-  if (loop) {
-    let next = ((current + direction) % length + length) % length;
-    for (let i = 0; i < length; i++) {
-      const candidate = items[next];
-      if (isNavigable(candidate))
-        return candidate;
-      next = ((next + direction) % length + length) % length;
+    if (choice.description) {
+      normalizedChoice.description = choice.description;
     }
-    return fallback;
-  }
-  for (let next = current + direction; next >= 0 && next < length; next += direction) {
-    const candidate = items[next];
-    if (isNavigable(candidate))
-      return candidate;
-  }
-  return fallback;
-}
-function createChoiceProxy(id, target, ctxRef) {
-  const liveTarget = () => ctxRef.current.targetByKey.get(id) ?? target;
-  const isSelectable = () => !liveTarget().disabled;
-  const next = () => stepFrom(ctxRef.current, id, 1);
-  const prev = () => stepFrom(ctxRef.current, id, -1);
-  const setActive = () => {
-    ctxRef.current.setActiveByKey(id);
-  };
-  const update = (patch) => {
-    ctxRef.current.updateByKey(id, patch);
-  };
-  const toData = () => ({ ...liveTarget() });
-  return new Proxy(target, {
-    get(_t, prop, receiver) {
-      if (prop === choiceKey)
-        return id;
-      if (prop === "isSelectable")
-        return isSelectable;
-      if (prop === "next")
-        return next;
-      if (prop === "prev")
-        return prev;
-      if (prop === "setActive")
-        return setActive;
-      if (prop === "update")
-        return update;
-      if (prop === "toData")
-        return toData;
-      return Reflect.get(liveTarget(), prop, receiver);
-    },
-    ownKeys() {
-      return Reflect.ownKeys(liveTarget());
-    },
-    getOwnPropertyDescriptor(_t, prop) {
-      return Reflect.getOwnPropertyDescriptor(liveTarget(), prop);
-    },
-    set() {
-      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
-    },
-    defineProperty() {
-      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
-    },
-    deleteProperty() {
-      throw new TypeError("Choices are read-only; use choice.update(patch) to modify a choice.");
-    }
+    return normalizedChoice;
   });
 }
-function useListPrompt(options) {
-  const { choices: rawChoices, pageSize = 7, loop = true, extend, renderItem } = options;
-  const [, setRevision] = useState(0);
-  const ctxRef = useRef({
-    items: [],
-    indexByKey: /* @__PURE__ */ new Map(),
-    targetByKey: /* @__PURE__ */ new Map(),
-    proxyByKey: /* @__PURE__ */ new Map(),
-    loop,
-    setActiveByKey: () => {
-    },
-    updateByKey: () => {
-    }
-  });
-  const buildStore = (input) => {
-    const items2 = [];
-    const choices2 = [];
-    const choiceIndexByItemIndex2 = [];
-    const indexByKey2 = /* @__PURE__ */ new Map();
-    const targetByKey2 = /* @__PURE__ */ new Map();
-    const proxyByKey2 = /* @__PURE__ */ new Map();
-    for (let i = 0; i < input.length; i++) {
-      const rawItem = input[i];
-      if (Separator.isSeparator(rawItem)) {
-        items2.push(rawItem);
-        choiceIndexByItemIndex2.push(-1);
-      } else {
-        const { data: base, raw } = toBaseData(rawItem);
-        const choiceIndex = choices2.length;
-        const data = extend ? { ...base, ...extend(base, raw, choiceIndex) } : base;
-        const id = /* @__PURE__ */ Symbol("choice");
-        const proxy = createChoiceProxy(id, data, ctxRef);
-        items2.push(proxy);
-        choiceIndexByItemIndex2.push(choiceIndex);
-        choices2.push(proxy);
-        indexByKey2.set(id, i);
-        targetByKey2.set(id, data);
-        proxyByKey2.set(id, proxy);
-      }
-    }
-    return {
-      source: input,
-      items: items2,
-      choices: choices2,
-      choiceIndexByItemIndex: choiceIndexByItemIndex2,
-      indexByKey: indexByKey2,
-      targetByKey: targetByKey2,
-      proxyByKey: proxyByKey2
-    };
-  };
-  const storeRef = useRef();
-  const activeKeyRef = useRef();
-  const sourceChanged = !storeRef.current || storeRef.current.source !== rawChoices;
-  if (sourceChanged) {
-    storeRef.current = buildStore(rawChoices);
-  }
-  const { items, choices, choiceIndexByItemIndex, indexByKey, targetByKey, proxyByKey } = storeRef.current;
-  const isSelectable = (item) => item.isSelectable();
-  ctxRef.current = {
-    items,
-    indexByKey,
-    targetByKey,
-    proxyByKey,
-    loop,
-    setActiveByKey: (key) => {
-      if (activeKeyRef.current !== key) {
-        activeKeyRef.current = key;
-        setRevision((r) => r + 1);
-      }
-    },
-    updateByKey: (key, patch) => {
-      const currentData = targetByKey.get(key);
-      if (!currentData)
-        return;
-      targetByKey.set(key, { ...currentData, ...patch });
-      setRevision((r) => r + 1);
-    }
-  };
-  if (sourceChanged) {
-    const picked = options.initialActive?.(choices);
-    const initial = picked ?? choices.find(isSelectable);
-    activeKeyRef.current = initial ? getChoiceKey(initial) : void 0;
-  }
-  const activeKey = activeKeyRef.current;
-  const active = (activeKey ? proxyByKey.get(activeKey) : void 0) ?? choices.find(isSelectable);
-  const resolvedActiveKey = active ? getChoiceKey(active) : void 0;
-  const activeIndex = resolvedActiveKey === void 0 ? -1 : indexByKey.get(resolvedActiveKey) ?? -1;
-  const page = usePagination({
-    items,
-    active: activeIndex,
-    pageSize,
-    loop,
-    renderItem({ item, index, isActive }) {
-      return renderItem({
-        item,
-        index,
-        choiceIndex: choiceIndexByItemIndex[index] ?? -1,
-        isActive
-      });
-    }
-  });
-  return { choices, active, page };
-}
-var choiceKey;
-var init_use_list_prompt = __esm({
-  "node_modules/@inquirer/core/dist/lib/list/use-list-prompt.js"() {
-    "use strict";
-    init_Separator();
-    init_use_ref();
-    init_use_state();
-    init_use_pagination();
-    choiceKey = /* @__PURE__ */ Symbol("inquirer.choiceKey");
-  }
-});
-
-// node_modules/@inquirer/core/dist/lib/list/index.js
-var init_list = __esm({
-  "node_modules/@inquirer/core/dist/lib/list/index.js"() {
-    "use strict";
-    init_use_list_prompt();
-  }
-});
-
-// node_modules/@inquirer/checkbox/dist/index.js
-import { styleText as styleText3 } from "util";
 var checkboxTheme, dist_default4;
-var init_dist7 = __esm({
-  "node_modules/@inquirer/checkbox/dist/index.js"() {
+var init_dist8 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/checkbox/dist/index.js"() {
     "use strict";
+    init_dist7();
     init_dist6();
-    init_list();
-    init_dist5();
     init_dist2();
-    init_dist6();
+    init_dist7();
     checkboxTheme = {
       icon: {
         checked: styleText3("green", dist_default.circleFilled),
@@ -8986,51 +8817,24 @@ var init_dist7 = __esm({
       const { keybindings: keybindings2 } = theme2;
       const [status, setStatus] = useState("idle");
       const prefix = usePrefix({ status, theme: theme2 });
-      const { choices, active, page } = useListPrompt({
-        choices: config.choices,
-        pageSize,
-        loop,
-        extend: (choice, raw) => ({
-          checkedName: raw?.checkedName ?? choice.name,
-          checked: raw?.checked ?? false
-        }),
-        renderItem({ item, isActive }) {
-          if (Separator.isSeparator(item)) {
-            return ` ${item.separator}`;
-          }
-          const cursor = isActive ? theme2.icon.cursor : " ";
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            const checkbox2 = item.checked ? theme2.icon.disabledChecked : theme2.icon.disabledUnchecked;
-            return theme2.style.disabled(`${cursor}${checkbox2} ${item.name} ${disabledLabel}`);
-          }
-          const checkbox = item.checked ? theme2.icon.checked : theme2.icon.unchecked;
-          const name = item.checked ? item.checkedName : item.name;
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          return color(`${cursor}${checkbox} ${name}`);
+      const [items, setItems] = useState(normalizeChoices(config.choices));
+      const bounds = useMemo(() => {
+        const first = items.findIndex(isNavigable);
+        const last = items.findLastIndex(isNavigable);
+        if (first === -1) {
+          throw new ValidationError("[checkbox prompt] No selectable choices. All choices are disabled.");
         }
-      });
-      const toggle = (item) => {
-        if (item.isSelectable()) {
-          item.update({ checked: !item.checked });
-        }
-      };
-      const check2 = (checked) => (item) => {
-        if (item.isSelectable()) {
-          item.update({ checked });
-        }
-      };
-      if (!active) {
-        throw new ValidationError("[checkbox prompt] No selectable choices. All choices are disabled.");
-      }
+        return { first, last };
+      }, [items]);
+      const [active, setActive] = useState(bounds.first);
       const [errorMsg, setError] = useState();
       useKeypress(async (key) => {
         if (status !== "idle")
           return;
         if (isEnterKey(key)) {
           setStatus("loading");
-          const selection = choices.map((choice) => choice.toData()).filter((choice) => choice.checked);
-          const isValid = await validate2(selection);
+          const selection = items.filter(isChecked);
+          const isValid = await validate2([...selection]);
           setStatus("idle");
           if (required && !selection.length) {
             setError("At least one choice must be selected");
@@ -9044,43 +8848,81 @@ var init_dist7 = __esm({
           if (errorMsg) {
             setError(void 0);
           }
-          if (isUpKey(key, keybindings2)) {
-            active.prev().setActive();
-          } else {
-            active.next().setActive();
+          if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
+            const offset = isUpKey(key, keybindings2) ? -1 : 1;
+            let next = active;
+            do {
+              next = (next + offset + items.length) % items.length;
+            } while (!isNavigable(items[next]));
+            setActive(next);
           }
         } else if (isSpaceKey(key)) {
-          if (!active.isSelectable()) {
-            setError(theme2.i18n.disabledError);
-          } else {
-            setError(void 0);
-            toggle(active);
-          }
-        } else if (key.name === shortcuts.all) {
-          const selectAll = choices.some((choice) => choice.isSelectable() && !choice.checked);
-          setError(void 0);
-          choices.forEach(check2(selectAll));
-        } else if (key.name === shortcuts.invert) {
-          setError(void 0);
-          choices.forEach(toggle);
-        } else if (isNumberKey(key)) {
-          const selectedItem = choices[Number(key.name) - 1];
-          if (selectedItem) {
-            if (!selectedItem.isSelectable()) {
+          const activeItem = items[active];
+          if (activeItem && !Separator.isSeparator(activeItem)) {
+            if (activeItem.disabled) {
               setError(theme2.i18n.disabledError);
             } else {
               setError(void 0);
-              selectedItem.setActive();
-              toggle(selectedItem);
+              setItems(items.map((choice, i) => i === active ? toggle(choice) : choice));
+            }
+          }
+        } else if (key.name === shortcuts.all) {
+          const selectAll = items.some((choice) => isSelectable(choice) && !choice.checked);
+          setError(void 0);
+          setItems(items.map(check(selectAll)));
+        } else if (key.name === shortcuts.invert) {
+          setError(void 0);
+          setItems(items.map(toggle));
+        } else if (isNumberKey(key)) {
+          const selectedIndex = Number(key.name) - 1;
+          let selectableIndex = -1;
+          const position = items.findIndex((item) => {
+            if (Separator.isSeparator(item))
+              return false;
+            selectableIndex++;
+            return selectableIndex === selectedIndex;
+          });
+          const selectedItem = items[position];
+          if (selectedItem && !Separator.isSeparator(selectedItem)) {
+            if (selectedItem.disabled) {
+              setError(theme2.i18n.disabledError);
+            } else {
+              setError(void 0);
+              setActive(position);
+              setItems(items.map((choice, i) => i === position ? toggle(choice) : choice));
             }
           }
         }
       });
       const message = theme2.style.message(config.message, status);
+      let description;
+      const page = usePagination({
+        items,
+        active,
+        renderItem({ item, isActive }) {
+          if (Separator.isSeparator(item)) {
+            return ` ${item.separator}`;
+          }
+          const cursor = isActive ? theme2.icon.cursor : " ";
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            const checkbox2 = item.checked ? theme2.icon.disabledChecked : theme2.icon.disabledUnchecked;
+            return theme2.style.disabled(`${cursor}${checkbox2} ${item.name} ${disabledLabel}`);
+          }
+          if (isActive) {
+            description = item.description;
+          }
+          const checkbox = item.checked ? theme2.icon.checked : theme2.icon.unchecked;
+          const name = item.checked ? item.checkedName : item.name;
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          return color(`${cursor}${checkbox} ${name}`);
+        },
+        pageSize,
+        loop
+      });
       if (status === "done") {
-        const allChoices = choices.map((choice) => choice.toData());
-        const selection = allChoices.filter((choice) => choice.checked);
-        const answer = theme2.style.answer(theme2.style.renderSelectedChoices(selection, allChoices));
+        const selection = items.filter(isChecked);
+        const answer = theme2.style.answer(theme2.style.renderSelectedChoices(selection, items));
         return [prefix, message, answer].filter(Boolean).join(" ");
       }
       const keys = [
@@ -9097,7 +8939,7 @@ var init_dist7 = __esm({
         [prefix, message].filter(Boolean).join(" "),
         page,
         " ",
-        active.description ? theme2.style.description(active.description) : "",
+        description ? theme2.style.description(description) : "",
         errorMsg ? theme2.style.error(errorMsg) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
@@ -9106,9 +8948,9 @@ var init_dist7 = __esm({
   }
 });
 
-// node_modules/chardet/lib/fs/node.js
+// ../phone-a-friend/node_modules/chardet/lib/fs/node.js
 var require_node = __commonJS({
-  "node_modules/chardet/lib/fs/node.js"(exports, module) {
+  "../phone-a-friend/node_modules/chardet/lib/fs/node.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var fsModule;
@@ -9122,9 +8964,9 @@ var require_node = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/match.js
+// ../phone-a-friend/node_modules/chardet/lib/match.js
 var require_match = __commonJS({
-  "node_modules/chardet/lib/match.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/match.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = (ctx, rec, confidence) => ({
@@ -9135,9 +8977,9 @@ var require_match = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/ascii.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/ascii.js
 var require_ascii = __commonJS({
-  "node_modules/chardet/lib/encoding/ascii.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/ascii.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -9163,9 +9005,9 @@ var require_ascii = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/utf8.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/utf8.js
 var require_utf8 = __commonJS({
-  "node_modules/chardet/lib/encoding/utf8.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/utf8.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -9234,9 +9076,9 @@ var require_utf8 = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/unicode.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/unicode.js
 var require_unicode = __commonJS({
-  "node_modules/chardet/lib/encoding/unicode.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/unicode.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -9333,9 +9175,9 @@ var require_unicode = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/mbcs.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/mbcs.js
 var require_mbcs = __commonJS({
-  "node_modules/chardet/lib/encoding/mbcs.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/mbcs.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -10078,9 +9920,9 @@ var require_mbcs = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/sbcs.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/sbcs.js
 var require_sbcs = __commonJS({
-  "node_modules/chardet/lib/encoding/sbcs.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/sbcs.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -14866,9 +14708,9 @@ var require_sbcs = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/encoding/iso2022.js
+// ../phone-a-friend/node_modules/chardet/lib/encoding/iso2022.js
 var require_iso2022 = __commonJS({
-  "node_modules/chardet/lib/encoding/iso2022.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/encoding/iso2022.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -14985,9 +14827,9 @@ var require_iso2022 = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/utils.js
+// ../phone-a-friend/node_modules/chardet/lib/utils.js
 var require_utils = __commonJS({
-  "node_modules/chardet/lib/utils.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/utils.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.isByteArray = void 0;
@@ -15000,9 +14842,9 @@ var require_utils = __commonJS({
   }
 });
 
-// node_modules/chardet/lib/index.js
+// ../phone-a-friend/node_modules/chardet/lib/index.js
 var require_lib2 = __commonJS({
-  "node_modules/chardet/lib/index.js"(exports) {
+  "../phone-a-friend/node_modules/chardet/lib/index.js"(exports) {
     "use strict";
     var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -15180,9 +15022,9 @@ var require_lib2 = __commonJS({
   }
 });
 
-// node_modules/safer-buffer/safer.js
+// ../phone-a-friend/node_modules/safer-buffer/safer.js
 var require_safer = __commonJS({
-  "node_modules/safer-buffer/safer.js"(exports, module) {
+  "../phone-a-friend/node_modules/safer-buffer/safer.js"(exports, module) {
     "use strict";
     var buffer = __require("buffer");
     var Buffer2 = buffer.Buffer;
@@ -15248,9 +15090,9 @@ var require_safer = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/bom-handling.js
+// ../phone-a-friend/node_modules/iconv-lite/lib/bom-handling.js
 var require_bom_handling = __commonJS({
-  "node_modules/iconv-lite/lib/bom-handling.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/lib/bom-handling.js"(exports) {
     "use strict";
     var BOMChar = "\uFEFF";
     exports.PrependBOM = PrependBOMWrapper;
@@ -15294,9 +15136,9 @@ var require_bom_handling = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/helpers/merge-exports.js
+// ../phone-a-friend/node_modules/iconv-lite/lib/helpers/merge-exports.js
 var require_merge_exports = __commonJS({
-  "node_modules/iconv-lite/lib/helpers/merge-exports.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/lib/helpers/merge-exports.js"(exports, module) {
     "use strict";
     var hasOwn = typeof Object.hasOwn === "undefined" ? Function.call.bind(Object.prototype.hasOwnProperty) : Object.hasOwn;
     function mergeModules(target, module2) {
@@ -15310,9 +15152,9 @@ var require_merge_exports = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/internal.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/internal.js
 var require_internal = __commonJS({
-  "node_modules/iconv-lite/encodings/internal.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/internal.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     module.exports = {
@@ -15491,9 +15333,9 @@ var require_internal = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf32.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/utf32.js
 var require_utf32 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf32.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/utf32.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._utf32 = Utf32Codec;
@@ -15726,9 +15568,9 @@ var require_utf32 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf16.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/utf16.js
 var require_utf16 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf16.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/utf16.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports.utf16be = Utf16BECodec;
@@ -15869,9 +15711,9 @@ var require_utf16 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/utf7.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/utf7.js
 var require_utf7 = __commonJS({
-  "node_modules/iconv-lite/encodings/utf7.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/utf7.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports.utf7 = Utf7Codec;
@@ -16087,9 +15929,9 @@ var require_utf7 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-codec.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-codec.js
 var require_sbcs_codec = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-codec.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-codec.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._sbcs = SBCSCodec;
@@ -16149,9 +15991,9 @@ var require_sbcs_codec = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-data.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-data.js
 var require_sbcs_data = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-data.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-data.js"(exports, module) {
     "use strict";
     module.exports = {
       // Not supported by iconv, not sure why.
@@ -16304,9 +16146,9 @@ var require_sbcs_data = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/sbcs-data-generated.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-data-generated.js
 var require_sbcs_data_generated = __commonJS({
-  "node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports, module) {
     "use strict";
     module.exports = {
       "437": "cp437",
@@ -16759,9 +16601,9 @@ var require_sbcs_data_generated = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/dbcs-codec.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/dbcs-codec.js
 var require_dbcs_codec = __commonJS({
-  "node_modules/iconv-lite/encodings/dbcs-codec.js"(exports) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/dbcs-codec.js"(exports) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports._dbcs = DBCSCodec;
@@ -17219,9 +17061,9 @@ var require_dbcs_codec = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/shiftjis.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/shiftjis.json
 var require_shiftjis = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports, module) {
     module.exports = [
       ["0", "\0", 128],
       ["a1", "\uFF61", 62],
@@ -17350,9 +17192,9 @@ var require_shiftjis = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/eucjp.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/eucjp.json
 var require_eucjp = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/eucjp.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/eucjp.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["8ea1", "\uFF61", 62],
@@ -17538,9 +17380,9 @@ var require_eucjp = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp936.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp936.json
 var require_cp936 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp936.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp936.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127, "\u20AC"],
       ["8140", "\u4E02\u4E04\u4E05\u4E06\u4E0F\u4E12\u4E17\u4E1F\u4E20\u4E21\u4E23\u4E26\u4E29\u4E2E\u4E2F\u4E31\u4E33\u4E35\u4E37\u4E3C\u4E40\u4E41\u4E42\u4E44\u4E46\u4E4A\u4E51\u4E55\u4E57\u4E5A\u4E5B\u4E62\u4E63\u4E64\u4E65\u4E67\u4E68\u4E6A", 5, "\u4E72\u4E74", 9, "\u4E7F", 6, "\u4E87\u4E8A"],
@@ -17808,9 +17650,9 @@ var require_cp936 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/gbk-added.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/gbk-added.json
 var require_gbk_added = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports, module) {
     module.exports = [
       ["a140", "\uE4C6", 62],
       ["a180", "\uE505", 32],
@@ -17870,16 +17712,16 @@ var require_gbk_added = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
 var require_gb18030_ranges = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports, module) {
     module.exports = { uChars: [128, 165, 169, 178, 184, 216, 226, 235, 238, 244, 248, 251, 253, 258, 276, 284, 300, 325, 329, 334, 364, 463, 465, 467, 469, 471, 473, 475, 477, 506, 594, 610, 712, 716, 730, 930, 938, 962, 970, 1026, 1104, 1106, 8209, 8215, 8218, 8222, 8231, 8241, 8244, 8246, 8252, 8365, 8452, 8454, 8458, 8471, 8482, 8556, 8570, 8596, 8602, 8713, 8720, 8722, 8726, 8731, 8737, 8740, 8742, 8748, 8751, 8760, 8766, 8777, 8781, 8787, 8802, 8808, 8816, 8854, 8858, 8870, 8896, 8979, 9322, 9372, 9548, 9588, 9616, 9622, 9634, 9652, 9662, 9672, 9676, 9680, 9702, 9735, 9738, 9793, 9795, 11906, 11909, 11913, 11917, 11928, 11944, 11947, 11951, 11956, 11960, 11964, 11979, 12284, 12292, 12312, 12319, 12330, 12351, 12436, 12447, 12535, 12543, 12586, 12842, 12850, 12964, 13200, 13215, 13218, 13253, 13263, 13267, 13270, 13384, 13428, 13727, 13839, 13851, 14617, 14703, 14801, 14816, 14964, 15183, 15471, 15585, 16471, 16736, 17208, 17325, 17330, 17374, 17623, 17997, 18018, 18212, 18218, 18301, 18318, 18760, 18811, 18814, 18820, 18823, 18844, 18848, 18872, 19576, 19620, 19738, 19887, 40870, 59244, 59336, 59367, 59413, 59417, 59423, 59431, 59437, 59443, 59452, 59460, 59478, 59493, 63789, 63866, 63894, 63976, 63986, 64016, 64018, 64021, 64025, 64034, 64037, 64042, 65074, 65093, 65107, 65112, 65127, 65132, 65375, 65510, 65536], gbChars: [0, 36, 38, 45, 50, 81, 89, 95, 96, 100, 103, 104, 105, 109, 126, 133, 148, 172, 175, 179, 208, 306, 307, 308, 309, 310, 311, 312, 313, 341, 428, 443, 544, 545, 558, 741, 742, 749, 750, 805, 819, 820, 7922, 7924, 7925, 7927, 7934, 7943, 7944, 7945, 7950, 8062, 8148, 8149, 8152, 8164, 8174, 8236, 8240, 8262, 8264, 8374, 8380, 8381, 8384, 8388, 8390, 8392, 8393, 8394, 8396, 8401, 8406, 8416, 8419, 8424, 8437, 8439, 8445, 8482, 8485, 8496, 8521, 8603, 8936, 8946, 9046, 9050, 9063, 9066, 9076, 9092, 9100, 9108, 9111, 9113, 9131, 9162, 9164, 9218, 9219, 11329, 11331, 11334, 11336, 11346, 11361, 11363, 11366, 11370, 11372, 11375, 11389, 11682, 11686, 11687, 11692, 11694, 11714, 11716, 11723, 11725, 11730, 11736, 11982, 11989, 12102, 12336, 12348, 12350, 12384, 12393, 12395, 12397, 12510, 12553, 12851, 12962, 12973, 13738, 13823, 13919, 13933, 14080, 14298, 14585, 14698, 15583, 15847, 16318, 16434, 16438, 16481, 16729, 17102, 17122, 17315, 17320, 17402, 17418, 17859, 17909, 17911, 17915, 17916, 17936, 17939, 17961, 18664, 18703, 18814, 18962, 19043, 33469, 33470, 33471, 33484, 33485, 33490, 33497, 33501, 33505, 33513, 33520, 33536, 33550, 37845, 37921, 37948, 38029, 38038, 38064, 38065, 38066, 38069, 38075, 38076, 38078, 39108, 39109, 39113, 39114, 39115, 39116, 39265, 39394, 189e3] };
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp949.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp949.json
 var require_cp949 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp949.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp949.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["8141", "\uAC02\uAC03\uAC05\uAC06\uAC0B", 4, "\uAC18\uAC1E\uAC1F\uAC21\uAC22\uAC23\uAC25", 6, "\uAC2E\uAC32\uAC33\uAC34"],
@@ -18156,9 +17998,9 @@ var require_cp949 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/cp950.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp950.json
 var require_cp950 = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/cp950.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/cp950.json"(exports, module) {
     module.exports = [
       ["0", "\0", 127],
       ["a140", "\u3000\uFF0C\u3001\u3002\uFF0E\u2027\uFF1B\uFF1A\uFF1F\uFF01\uFE30\u2026\u2025\uFE50\uFE51\uFE52\xB7\uFE54\uFE55\uFE56\uFE57\uFF5C\u2013\uFE31\u2014\uFE33\u2574\uFE34\uFE4F\uFF08\uFF09\uFE35\uFE36\uFF5B\uFF5D\uFE37\uFE38\u3014\u3015\uFE39\uFE3A\u3010\u3011\uFE3B\uFE3C\u300A\u300B\uFE3D\uFE3E\u3008\u3009\uFE3F\uFE40\u300C\u300D\uFE41\uFE42\u300E\u300F\uFE43\uFE44\uFE59\uFE5A"],
@@ -18339,9 +18181,9 @@ var require_cp950 = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/tables/big5-added.json
+// ../phone-a-friend/node_modules/iconv-lite/encodings/tables/big5-added.json
 var require_big5_added = __commonJS({
-  "node_modules/iconv-lite/encodings/tables/big5-added.json"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/tables/big5-added.json"(exports, module) {
     module.exports = [
       ["8740", "\u43F0\u4C32\u4603\u45A6\u4578\u{27267}\u4D77\u45B3\u{27CB1}\u4CE2\u{27CC5}\u3B95\u4736\u4744\u4C47\u4C40\u{242BF}\u{23617}\u{27352}\u{26E8B}\u{270D2}\u4C57\u{2A351}\u474F\u45DA\u4C85\u{27C6C}\u4D07\u4AA4\u46A1\u{26B23}\u7225\u{25A54}\u{21A63}\u{23E06}\u{23F61}\u664D\u56FB"],
       ["8767", "\u7D95\u591D\u{28BB9}\u3DF4\u9734\u{27BEF}\u5BDB\u{21D5E}\u5AA4\u3625\u{29EB0}\u5AD1\u5BB7\u5CFC\u676E\u8593\u{29945}\u7461\u749D\u3875\u{21D53}\u{2369E}\u{26021}\u3EEC"],
@@ -18467,9 +18309,9 @@ var require_big5_added = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/dbcs-data.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/dbcs-data.js
 var require_dbcs_data = __commonJS({
-  "node_modules/iconv-lite/encodings/dbcs-data.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/dbcs-data.js"(exports, module) {
     "use strict";
     module.exports = {
       // == Japanese/ShiftJIS ====================================================
@@ -18714,9 +18556,9 @@ var require_dbcs_data = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/encodings/index.js
+// ../phone-a-friend/node_modules/iconv-lite/encodings/index.js
 var require_encodings = __commonJS({
-  "node_modules/iconv-lite/encodings/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/encodings/index.js"(exports, module) {
     "use strict";
     var mergeModules = require_merge_exports();
     var modules = [
@@ -18739,9 +18581,9 @@ var require_encodings = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/streams.js
+// ../phone-a-friend/node_modules/iconv-lite/lib/streams.js
 var require_streams = __commonJS({
-  "node_modules/iconv-lite/lib/streams.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/lib/streams.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     module.exports = function(streamModule) {
@@ -18836,9 +18678,9 @@ var require_streams = __commonJS({
   }
 });
 
-// node_modules/iconv-lite/lib/index.js
+// ../phone-a-friend/node_modules/iconv-lite/lib/index.js
 var require_lib3 = __commonJS({
-  "node_modules/iconv-lite/lib/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/iconv-lite/lib/index.js"(exports, module) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     var bomHandling = require_bom_handling();
@@ -18968,10 +18810,10 @@ var require_lib3 = __commonJS({
   }
 });
 
-// node_modules/@inquirer/external-editor/dist/errors.js
+// ../phone-a-friend/node_modules/@inquirer/external-editor/dist/errors.js
 var CreateFileError, LaunchEditorError, ReadFileError, RemoveFileError;
 var init_errors2 = __esm({
-  "node_modules/@inquirer/external-editor/dist/errors.js"() {
+  "../phone-a-friend/node_modules/@inquirer/external-editor/dist/errors.js"() {
     "use strict";
     CreateFileError = class extends Error {
       name = "CreateFileError";
@@ -19008,7 +18850,7 @@ var init_errors2 = __esm({
   }
 });
 
-// node_modules/@inquirer/external-editor/dist/parse-editor-command.js
+// ../phone-a-friend/node_modules/@inquirer/external-editor/dist/parse-editor-command.js
 function parseEditorCommand(editor) {
   let bin;
   let rest;
@@ -19034,12 +18876,12 @@ function parseEditorCommand(editor) {
   return { bin, args: rest ? rest.split(/\s+/) : [] };
 }
 var init_parse_editor_command = __esm({
-  "node_modules/@inquirer/external-editor/dist/parse-editor-command.js"() {
+  "../phone-a-friend/node_modules/@inquirer/external-editor/dist/parse-editor-command.js"() {
     "use strict";
   }
 });
 
-// node_modules/@inquirer/external-editor/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/external-editor/dist/index.js
 import { spawn as spawn5, spawnSync } from "child_process";
 import { mkdtempSync as mkdtempSync3, readFileSync as readFileSync10, rmSync as rmSync4, writeFileSync as writeFileSync7 } from "fs";
 import path3 from "path";
@@ -19051,8 +18893,8 @@ function sanitizeAffix(affix) {
   return affix.replaceAll(/[^a-zA-Z0-9_.-]/g, "_");
 }
 var import_chardet, import_iconv_lite, editAsync, ExternalEditor;
-var init_dist8 = __esm({
-  "node_modules/@inquirer/external-editor/dist/index.js"() {
+var init_dist9 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/external-editor/dist/index.js"() {
     "use strict";
     import_chardet = __toESM(require_lib2(), 1);
     import_iconv_lite = __toESM(require_lib3(), 1);
@@ -19177,13 +19019,13 @@ var init_dist8 = __esm({
   }
 });
 
-// node_modules/@inquirer/editor/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/editor/dist/index.js
 var editorTheme, dist_default5;
-var init_dist9 = __esm({
-  "node_modules/@inquirer/editor/dist/index.js"() {
+var init_dist10 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/editor/dist/index.js"() {
     "use strict";
-    init_dist8();
-    init_dist6();
+    init_dist9();
+    init_dist7();
     editorTheme = {
       validationFailureMode: "keep",
       style: {
@@ -19259,16 +19101,16 @@ var init_dist9 = __esm({
   }
 });
 
-// node_modules/@inquirer/confirm/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/confirm/dist/index.js
 import { styleText as styleText4 } from "util";
 function keywordInitial(keyword) {
   return segmenter4.segment(keyword).containing(0)?.segment.toLowerCase() ?? "";
 }
 var segmenter4, confirmTheme, dist_default6;
-var init_dist10 = __esm({
-  "node_modules/@inquirer/confirm/dist/index.js"() {
+var init_dist11 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/confirm/dist/index.js"() {
     "use strict";
-    init_dist6();
+    init_dist7();
     segmenter4 = new Intl.Segmenter();
     confirmTheme = {
       keywords: {
@@ -19363,12 +19205,12 @@ var init_dist10 = __esm({
   }
 });
 
-// node_modules/@inquirer/input/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/input/dist/index.js
 var inputTheme, dist_default7;
-var init_dist11 = __esm({
-  "node_modules/@inquirer/input/dist/index.js"() {
+var init_dist12 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/input/dist/index.js"() {
     "use strict";
-    init_dist6();
+    init_dist7();
     inputTheme = {
       validationFailureMode: "keep"
     };
@@ -19458,7 +19300,7 @@ var init_dist11 = __esm({
   }
 });
 
-// node_modules/@inquirer/number/dist/is-step-of.js
+// ../phone-a-friend/node_modules/@inquirer/number/dist/is-step-of.js
 function toDecimal(value) {
   const [coefficient = "", exponent = "0"] = value.toString().toLowerCase().split("e");
   const [integer = "", fraction = ""] = coefficient.split(".");
@@ -19482,12 +19324,12 @@ function isStepOf(value, step, min) {
   return (valueInteger - minInteger) % stepInteger === 0n;
 }
 var init_is_step_of = __esm({
-  "node_modules/@inquirer/number/dist/is-step-of.js"() {
+  "../phone-a-friend/node_modules/@inquirer/number/dist/is-step-of.js"() {
     "use strict";
   }
 });
 
-// node_modules/@inquirer/number/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/number/dist/index.js
 function validateNumber(value, { min, max, step }) {
   if (value == null || !Number.isFinite(value)) {
     return false;
@@ -19499,10 +19341,10 @@ function validateNumber(value, { min, max, step }) {
   return true;
 }
 var PLAIN_DECIMAL, dist_default8;
-var init_dist12 = __esm({
-  "node_modules/@inquirer/number/dist/index.js"() {
+var init_dist13 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/number/dist/index.js"() {
     "use strict";
-    init_dist6();
+    init_dist7();
     init_is_step_of();
     PLAIN_DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
     dist_default8 = createPrompt((config, done) => {
@@ -19575,9 +19417,9 @@ var init_dist12 = __esm({
   }
 });
 
-// node_modules/@inquirer/expand/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/expand/dist/index.js
 import { styleText as styleText5 } from "util";
-function normalizeChoices(choices) {
+function normalizeChoices2(choices) {
   return choices.map((choice) => {
     if (Separator.isSeparator(choice)) {
       return choice;
@@ -19593,10 +19435,10 @@ function normalizeChoices(choices) {
   });
 }
 var helpChoice, expand, dist_default9;
-var init_dist13 = __esm({
-  "node_modules/@inquirer/expand/dist/index.js"() {
+var init_dist14 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/expand/dist/index.js"() {
     "use strict";
-    init_dist6();
+    init_dist7();
     helpChoice = {
       key: "h",
       name: "Help, list all options",
@@ -19604,7 +19446,7 @@ var init_dist13 = __esm({
     };
     expand = createPrompt((config, done) => {
       const { default: defaultKey = "h" } = config;
-      const choices = useMemo(() => normalizeChoices(config.choices), [config.choices]);
+      const choices = useMemo(() => normalizeChoices2(config.choices), [config.choices]);
       const [status, setStatus] = useState("idle");
       const [value, setValue] = useState("");
       const [expanded, setExpanded] = useState(config.expanded ?? false);
@@ -19682,15 +19524,12 @@ var init_dist13 = __esm({
   }
 });
 
-// node_modules/@inquirer/rawlist/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/rawlist/dist/index.js
 import { styleText as styleText6 } from "util";
-function isNavigableChoice(choice) {
+function isSelectableChoice(choice) {
   return choice != null && !Separator.isSeparator(choice);
 }
-function isSelectableChoice(choice) {
-  return isNavigableChoice(choice) && !choice.disabled;
-}
-function normalizeChoices2(choices) {
+function normalizeChoices3(choices) {
   let index = 0;
   return choices.map((choice) => {
     if (Separator.isSeparator(choice))
@@ -19702,8 +19541,7 @@ function normalizeChoices2(choices) {
         value: choice,
         name: name2,
         short: name2,
-        key: String(index),
-        disabled: false
+        key: String(index)
       };
     }
     const name = choice.name ?? String(choice.value);
@@ -19711,8 +19549,7 @@ function normalizeChoices2(choices) {
       value: choice.value,
       name,
       short: choice.short ?? name,
-      key: choice.key ?? String(index),
-      disabled: choice.disabled ?? false
+      key: choice.key ?? String(index)
     };
     if (choice.description) {
       normalizedChoice.description = choice.description;
@@ -19722,31 +19559,29 @@ function normalizeChoices2(choices) {
 }
 function getSelectedChoice(input, choices) {
   let selectedChoice;
-  const navigableChoices = choices.filter(isNavigableChoice);
+  const selectableChoices = choices.filter(isSelectableChoice);
   const trimmedInput = input.trim();
-  selectedChoice = navigableChoices.find((choice) => choice.key === input || choice.key === trimmedInput);
+  selectedChoice = selectableChoices.find((choice) => choice.key === input || choice.key === trimmedInput);
   if (!selectedChoice && numberRegex.test(trimmedInput)) {
     const answer = Number.parseInt(trimmedInput, 10) - 1;
-    selectedChoice = navigableChoices[answer];
+    selectedChoice = selectableChoices[answer];
   }
   return selectedChoice ? [selectedChoice, choices.indexOf(selectedChoice)] : [void 0, void 0];
 }
 var numberRegex, rawlistTheme, dist_default10;
-var init_dist14 = __esm({
-  "node_modules/@inquirer/rawlist/dist/index.js"() {
+var init_dist15 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/rawlist/dist/index.js"() {
     "use strict";
-    init_dist6();
+    init_dist7();
     numberRegex = /^\d+$/;
     rawlistTheme = {
       style: {
-        disabled: (text) => styleText6("dim", text),
         description: (text) => styleText6("cyan", text)
-      },
-      i18n: { disabledError: "This option is disabled and cannot be selected." }
+      }
     };
     dist_default10 = createPrompt((config, done) => {
       const { loop = true } = config;
-      const choices = useMemo(() => normalizeChoices2(config.choices), [config.choices]);
+      const choices = useMemo(() => normalizeChoices3(config.choices), [config.choices]);
       const [status, setStatus] = useState("idle");
       const [value, setValue] = useState(() => {
         const defaultChoice = config.default === void 0 ? void 0 : choices.find((choice) => isSelectableChoice(choice) && choice.value === config.default);
@@ -19757,8 +19592,8 @@ var init_dist14 = __esm({
       const { keybindings: keybindings2 } = theme2;
       const prefix = usePrefix({ status, theme: theme2 });
       const bounds = useMemo(() => {
-        const first = choices.findIndex(isNavigableChoice);
-        const last = choices.findLastIndex(isNavigableChoice);
+        const first = choices.findIndex(isSelectableChoice);
+        const last = choices.findLastIndex(isSelectableChoice);
         if (first === -1) {
           throw new ValidationError("[rawlist prompt] No selectable choices. All choices are disabled.");
         }
@@ -19767,15 +19602,10 @@ var init_dist14 = __esm({
       useKeypress((key, rl) => {
         if (isEnterKey(key)) {
           const [selectedChoice2] = getSelectedChoice(value, choices);
-          if (selectedChoice2 != null) {
-            if (selectedChoice2.disabled) {
-              setValue("");
-              setError(theme2.i18n.disabledError);
-            } else {
-              setValue(selectedChoice2.short);
-              setStatus("done");
-              done(selectedChoice2.value);
-            }
+          if (isSelectableChoice(selectedChoice2)) {
+            setValue(selectedChoice2.short);
+            setStatus("done");
+            done(selectedChoice2.value);
           } else if (value === "") {
             setError("Please input a value");
           } else {
@@ -19787,7 +19617,7 @@ var init_dist14 = __esm({
           rl.clearLine(0);
           const [selectedChoice2, active] = getSelectedChoice(value, choices);
           if (!selectedChoice2) {
-            const firstChoice = isDownKey(key, keybindings2) ? choices.find(isNavigableChoice) : choices.findLast(isNavigableChoice);
+            const firstChoice = isDownKey(key, keybindings2) ? choices.find(isSelectableChoice) : choices.findLast(isSelectableChoice);
             setValue(firstChoice.key);
             rl.write(firstChoice.key);
           } else if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
@@ -19797,7 +19627,7 @@ var init_dist14 = __esm({
             do {
               next = (next + offset + choices.length) % choices.length;
               nextChoice = choices[next];
-            } while (!isNavigableChoice(nextChoice));
+            } while (!isSelectableChoice(nextChoice));
             setValue(nextChoice.key);
             rl.write(nextChoice.key);
           } else if (lineHadInput) {
@@ -19818,10 +19648,6 @@ var init_dist14 = __esm({
           return ` ${choice.separator}`;
         }
         const line = `  ${choice.key}) ${choice.name}`;
-        if (choice.disabled) {
-          const disabledLabel = typeof choice.disabled === "string" ? choice.disabled : "(disabled)";
-          return theme2.style.disabled(`${line} ${disabledLabel}`);
-        }
         if (selectedChoice && choice.key === selectedChoice.key) {
           return theme2.style.highlight(line);
         }
@@ -19843,13 +19669,13 @@ var init_dist14 = __esm({
   }
 });
 
-// node_modules/@inquirer/password/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/password/dist/index.js
 var passwordTheme, dist_default11;
-var init_dist15 = __esm({
-  "node_modules/@inquirer/password/dist/index.js"() {
+var init_dist16 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/password/dist/index.js"() {
     "use strict";
+    init_dist7();
     init_dist6();
-    init_dist5();
     passwordTheme = {
       style: {
         maskedText: "[input is masked]"
@@ -19914,14 +19740,42 @@ var init_dist15 = __esm({
   }
 });
 
-// node_modules/@inquirer/search/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/search/dist/index.js
 import { styleText as styleText7 } from "util";
+function isSelectable2(item) {
+  return !Separator.isSeparator(item) && !item.disabled;
+}
+function normalizeChoices4(choices) {
+  return choices.map((choice) => {
+    if (Separator.isSeparator(choice))
+      return choice;
+    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
+      const name2 = String(choice);
+      return {
+        value: choice,
+        name: name2,
+        short: name2,
+        disabled: false
+      };
+    }
+    const name = choice.name ?? String(choice.value);
+    const normalizedChoice = {
+      value: choice.value,
+      name,
+      short: choice.short ?? name,
+      disabled: choice.disabled ?? false
+    };
+    if (choice.description) {
+      normalizedChoice.description = choice.description;
+    }
+    return normalizedChoice;
+  });
+}
 var searchTheme, dist_default12;
-var init_dist16 = __esm({
-  "node_modules/@inquirer/search/dist/index.js"() {
+var init_dist17 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/search/dist/index.js"() {
     "use strict";
-    init_dist6();
-    init_list();
+    init_dist7();
     init_dist2();
     searchTheme = {
       icon: { cursor: dist_default.pointer },
@@ -19938,36 +19792,17 @@ var init_dist16 = __esm({
       const [searchTerm, setSearchTerm] = useState(config.initialValue ?? "");
       const [searchResults, setSearchResults] = useState([]);
       const [searchError, setSearchError] = useState();
-      const hasFetched = useRef(false);
       const defaultApplied = useRef(false);
       const prefix = usePrefix({
         status: status === "validating" ? "loading" : status,
         theme: theme2
       });
-      const { active, page } = useListPrompt({
-        choices: searchResults,
-        pageSize,
-        loop: false,
-        initialActive: (list) => {
-          if (hasFetched.current && !defaultApplied.current && "default" in config) {
-            defaultApplied.current = true;
-            return list.find((item) => item.isSelectable() && item.value === config.default);
-          }
-          return void 0;
-        },
-        renderItem({ item, isActive }) {
-          if (Separator.isSeparator(item)) {
-            return ` ${item.separator}`;
-          }
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            return theme2.style.disabled(`${item.name} ${disabledLabel}`);
-          }
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          const cursor = isActive ? theme2.icon.cursor : ` `;
-          return color(`${cursor} ${item.name}`);
-        }
-      });
+      const bounds = useMemo(() => {
+        const first = searchResults.findIndex(isSelectable2);
+        const last = searchResults.findLastIndex(isSelectable2);
+        return { first, last };
+      }, [searchResults]);
+      const [active = bounds.first, setActive] = useState();
       useEffect((rl) => {
         if (config.initialValue) {
           rl.write(config.initialValue);
@@ -19983,15 +19818,23 @@ var init_dist16 = __esm({
               signal: controller.signal
             });
             if (!controller.signal.aborted) {
-              hasFetched.current = true;
+              const normalized = normalizeChoices4(results);
+              let initialActive;
+              if (!defaultApplied.current && "default" in config) {
+                const defaultIndex = normalized.findIndex((item) => isSelectable2(item) && item.value === config.default);
+                initialActive = defaultIndex === -1 ? void 0 : defaultIndex;
+                defaultApplied.current = true;
+              }
+              setActive(initialActive);
               setSearchError(void 0);
-              setSearchResults([...results]);
+              setSearchResults(normalized);
               setStatus("idle");
             }
           } catch (error3) {
             if (!controller.signal.aborted) {
               const message2 = error3 instanceof Error && error3.message ? error3.message : "Search failed";
               setSearchError(message2);
+              setActive(void 0);
               setSearchResults([]);
               setStatus("idle");
             }
@@ -20002,6 +19845,7 @@ var init_dist16 = __esm({
           controller.abort();
         };
       }, [searchTerm]);
+      const selectedChoice = searchResults[active];
       useKeypress(async (key, rl) => {
         if (status === "validating") {
           rl.clearLine(0);
@@ -20009,35 +19853,38 @@ var init_dist16 = __esm({
           return;
         }
         if (isEnterKey(key)) {
-          if (active && status === "idle") {
+          if (selectedChoice && status === "idle") {
             setStatus("validating");
-            const isValid = await validate2(active.value);
+            const isValid = await validate2(selectedChoice.value);
             setStatus("idle");
             if (isValid === true) {
               setStatus("done");
-              done(active.value);
-            } else if (active.name === searchTerm) {
+              done(selectedChoice.value);
+            } else if (selectedChoice.name === searchTerm) {
               rl.write(searchTerm);
               setSearchError(isValid || "You must provide a valid value");
             } else {
               rl.clearLine(0);
-              rl.write(active.name);
-              setSearchTerm(active.name);
+              rl.write(selectedChoice.name);
+              setSearchTerm(selectedChoice.name);
             }
           } else {
             rl.write(searchTerm);
           }
-        } else if (isTabKey(key) && active) {
+        } else if (isTabKey(key) && selectedChoice) {
           rl.clearLine(0);
-          rl.write(active.name);
-          setSearchTerm(active.name);
+          rl.write(selectedChoice.name);
+          setSearchTerm(selectedChoice.name);
         } else if (status !== "loading" && (isUpKey(key) || isDownKey(key))) {
           rl.clearLine(0);
           rl.write(searchTerm);
-          if (isUpKey(key)) {
-            active?.prev().setActive();
-          } else {
-            active?.next().setActive();
+          if (isUpKey(key) && active !== bounds.first || isDownKey(key) && active !== bounds.last) {
+            const offset = isUpKey(key) ? -1 : 1;
+            let next = active;
+            do {
+              next = (next + offset + searchResults.length) % searchResults.length;
+            } while (!isSelectable2(searchResults[next]));
+            setActive(next);
           }
         } else {
           setSearchTerm(rl.line);
@@ -20048,6 +19895,24 @@ var init_dist16 = __esm({
         ["\u2191\u2193", "navigate"],
         ["\u23CE", "select"]
       ]);
+      const page = usePagination({
+        items: searchResults,
+        active,
+        renderItem({ item, isActive }) {
+          if (Separator.isSeparator(item)) {
+            return ` ${item.separator}`;
+          }
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            return theme2.style.disabled(`${item.name} ${disabledLabel}`);
+          }
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          const cursor = isActive ? theme2.icon.cursor : ` `;
+          return color(`${cursor} ${item.name}`);
+        },
+        pageSize,
+        loop: false
+      });
       let error2;
       if (searchError) {
         error2 = theme2.style.error(searchError);
@@ -20055,16 +19920,17 @@ var init_dist16 = __esm({
         error2 = theme2.style.error("No results found");
       }
       let searchStr;
-      if (status === "done" && active) {
-        return [prefix, message, theme2.style.answer(active.short)].filter(Boolean).join(" ").trimEnd();
+      if (status === "done" && selectedChoice) {
+        return [prefix, message, theme2.style.answer(selectedChoice.short)].filter(Boolean).join(" ").trimEnd();
       } else {
         searchStr = theme2.style.searchTerm(searchTerm);
       }
+      const description = selectedChoice?.description;
       const header = [prefix, message, searchStr].filter(Boolean).join(" ").trimEnd();
       const body = [
         error2 ?? page,
         " ",
-        active?.description ? theme2.style.description(active.description) : "",
+        description ? theme2.style.description(description) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
       return [header, body];
@@ -20072,15 +19938,46 @@ var init_dist16 = __esm({
   }
 });
 
-// node_modules/@inquirer/select/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/select/dist/index.js
 import { styleText as styleText8 } from "util";
+function isSelectable3(item) {
+  return !Separator.isSeparator(item) && !item.disabled;
+}
+function isNavigable2(item) {
+  return !Separator.isSeparator(item);
+}
+function normalizeChoices5(choices) {
+  return choices.map((choice) => {
+    if (Separator.isSeparator(choice))
+      return choice;
+    if (typeof choice !== "object" || choice === null || !("value" in choice)) {
+      const name2 = String(choice);
+      return {
+        value: choice,
+        name: name2,
+        short: name2,
+        disabled: false
+      };
+    }
+    const name = choice.name ?? String(choice.value);
+    const normalizedChoice = {
+      value: choice.value,
+      name,
+      short: choice.short ?? name,
+      disabled: choice.disabled ?? false
+    };
+    if (choice.description) {
+      normalizedChoice.description = choice.description;
+    }
+    return normalizedChoice;
+  });
+}
 var numberLineRegex, selectTheme, dist_default13;
-var init_dist17 = __esm({
-  "node_modules/@inquirer/select/dist/index.js"() {
+var init_dist18 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/select/dist/index.js"() {
     "use strict";
+    init_dist7();
     init_dist6();
-    init_list();
-    init_dist5();
     init_dist2();
     numberLineRegex = /^\d+$/;
     selectTheme = {
@@ -20100,28 +19997,24 @@ var init_dist17 = __esm({
       const prefix = usePrefix({ status, theme: theme2 });
       const searchTimeoutRef = useRef();
       const searchEnabled = !keybindings2.includes("vim");
-      const { choices, active, page } = useListPrompt({
-        choices: config.choices,
-        pageSize,
-        loop,
-        initialActive: (list) => "default" in config ? list.find((item) => item.isSelectable() && item.value === config.default) : void 0,
-        renderItem({ item, choiceIndex, isActive }) {
-          if (Separator.isSeparator(item)) {
-            return ` ${item.separator}`;
-          }
-          const cursor = isActive ? theme2.icon.cursor : " ";
-          const indexLabel = theme2.indexMode === "number" ? `${choiceIndex + 1}. ` : "";
-          if (item.disabled) {
-            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
-            const disabledCursor = isActive ? theme2.icon.cursor : "-";
-            return theme2.style.disabled(`${disabledCursor} ${indexLabel}${item.name} ${disabledLabel}`);
-          }
-          const color = isActive ? theme2.style.highlight : (x) => x;
-          return color(`${cursor} ${indexLabel}${item.name}`);
+      const items = useMemo(() => normalizeChoices5(config.choices), [config.choices]);
+      const bounds = useMemo(() => {
+        const first = items.findIndex(isNavigable2);
+        const last = items.findLastIndex(isNavigable2);
+        if (first === -1) {
+          throw new ValidationError("[select prompt] No selectable choices. All choices are disabled.");
         }
-      });
-      if (!active) {
-        throw new ValidationError("[select prompt] No selectable choices. All choices are disabled.");
+        return { first, last };
+      }, [items]);
+      const defaultItemIndex = useMemo(() => {
+        if (!("default" in config))
+          return -1;
+        return items.findIndex((item) => isSelectable3(item) && item.value === config.default);
+      }, [config.default, items]);
+      const [active, setActive] = useState(defaultItemIndex === -1 ? bounds.first : defaultItemIndex);
+      const selectedChoice = items[active];
+      if (selectedChoice == null || Separator.isSeparator(selectedChoice)) {
+        throw new Error("Active index does not point to a choice");
       }
       const [errorMsg, setError] = useState();
       useKeypress((key, rl) => {
@@ -20130,23 +20023,34 @@ var init_dist17 = __esm({
           setError(void 0);
         }
         if (isEnterKey(key)) {
-          if (!active.isSelectable()) {
+          if (selectedChoice.disabled) {
             setError(theme2.i18n.disabledError);
           } else {
             setStatus("done");
-            done(active.value);
+            done(selectedChoice.value);
           }
         } else if (isUpKey(key, keybindings2) || isDownKey(key, keybindings2)) {
           rl.clearLine(0);
-          if (isUpKey(key, keybindings2)) {
-            active.prev().setActive();
-          } else {
-            active.next().setActive();
+          if (loop || isUpKey(key, keybindings2) && active !== bounds.first || isDownKey(key, keybindings2) && active !== bounds.last) {
+            const offset = isUpKey(key, keybindings2) ? -1 : 1;
+            let next = active;
+            do {
+              next = (next + offset + items.length) % items.length;
+            } while (!isNavigable2(items[next]));
+            setActive(next);
           }
         } else if (isNumberKey(key) && numberLineRegex.test(rl.line)) {
-          const item = choices[Number(rl.line) - 1];
-          if (item?.isSelectable()) {
-            item.setActive();
+          const selectedIndex = Number(rl.line) - 1;
+          let selectableIndex = -1;
+          const position = items.findIndex((item2) => {
+            if (Separator.isSeparator(item2))
+              return false;
+            selectableIndex++;
+            return selectableIndex === selectedIndex;
+          });
+          const item = items[position];
+          if (item != null && isSelectable3(item)) {
+            setActive(position);
           }
           searchTimeoutRef.current = setTimeout(() => {
             rl.clearLine(0);
@@ -20155,8 +20059,14 @@ var init_dist17 = __esm({
           rl.clearLine(0);
         } else if (searchEnabled && rl.line !== "") {
           const searchTerm = rl.line.toLowerCase();
-          const match = choices.find((choice) => choice.isSelectable() && choice.name.toLowerCase().startsWith(searchTerm));
-          match?.setActive();
+          const matchIndex = items.findIndex((item) => {
+            if (Separator.isSeparator(item) || !isSelectable3(item))
+              return false;
+            return item.name.toLowerCase().startsWith(searchTerm);
+          });
+          if (matchIndex !== -1) {
+            setActive(matchIndex);
+          }
           searchTimeoutRef.current = setTimeout(() => {
             rl.clearLine(0);
           }, 700);
@@ -20172,14 +20082,37 @@ var init_dist17 = __esm({
         ["\u2191\u2193", "navigate"],
         ["\u23CE", "select"]
       ]);
+      let separatorCount = 0;
+      const page = usePagination({
+        items,
+        active,
+        renderItem({ item, isActive, index }) {
+          if (Separator.isSeparator(item)) {
+            separatorCount++;
+            return ` ${item.separator}`;
+          }
+          const cursor = isActive ? theme2.icon.cursor : " ";
+          const indexLabel = theme2.indexMode === "number" ? `${index + 1 - separatorCount}. ` : "";
+          if (item.disabled) {
+            const disabledLabel = typeof item.disabled === "string" ? item.disabled : "(disabled)";
+            const disabledCursor = isActive ? theme2.icon.cursor : "-";
+            return theme2.style.disabled(`${disabledCursor} ${indexLabel}${item.name} ${disabledLabel}`);
+          }
+          const color = isActive ? theme2.style.highlight : (x) => x;
+          return color(`${cursor} ${indexLabel}${item.name}`);
+        },
+        pageSize,
+        loop
+      });
       if (status === "done") {
-        return [prefix, message, theme2.style.answer(active.short)].filter(Boolean).join(" ");
+        return [prefix, message, theme2.style.answer(selectedChoice.short)].filter(Boolean).join(" ");
       }
+      const { description } = selectedChoice;
       const lines = [
         [prefix, message].filter(Boolean).join(" "),
         page,
         " ",
-        active.description ? theme2.style.description(active.description) : "",
+        description ? theme2.style.description(description) : "",
         errorMsg ? theme2.style.error(errorMsg) : "",
         helpLine
       ].filter(Boolean).join("\n").trimEnd();
@@ -20188,7 +20121,7 @@ var init_dist17 = __esm({
   }
 });
 
-// node_modules/@inquirer/prompts/dist/index.js
+// ../phone-a-friend/node_modules/@inquirer/prompts/dist/index.js
 var dist_exports = {};
 __export(dist_exports, {
   Separator: () => Separator,
@@ -20203,11 +20136,10 @@ __export(dist_exports, {
   search: () => dist_default12,
   select: () => dist_default13
 });
-var init_dist18 = __esm({
-  "node_modules/@inquirer/prompts/dist/index.js"() {
+var init_dist19 = __esm({
+  "../phone-a-friend/node_modules/@inquirer/prompts/dist/index.js"() {
     "use strict";
-    init_dist7();
-    init_dist9();
+    init_dist8();
     init_dist10();
     init_dist11();
     init_dist12();
@@ -20216,6 +20148,7 @@ var init_dist18 = __esm({
     init_dist15();
     init_dist16();
     init_dist17();
+    init_dist18();
   }
 });
 
@@ -20421,9 +20354,9 @@ var init_detection = __esm({
   }
 });
 
-// node_modules/react/cjs/react.production.js
+// ../phone-a-friend/node_modules/react/cjs/react.production.js
 var require_react_production = __commonJS({
-  "node_modules/react/cjs/react.production.js"(exports) {
+  "../phone-a-friend/node_modules/react/cjs/react.production.js"(exports) {
     "use strict";
     var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element");
     var REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal");
@@ -20873,9 +20806,9 @@ var require_react_production = __commonJS({
   }
 });
 
-// node_modules/react/cjs/react.development.js
+// ../phone-a-friend/node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS({
-  "node_modules/react/cjs/react.development.js"(exports, module) {
+  "../phone-a-friend/node_modules/react/cjs/react.development.js"(exports, module) {
     "use strict";
     "production" !== process.env.NODE_ENV && (function() {
       function defineDeprecationWarning(methodName, info2) {
@@ -21870,9 +21803,9 @@ var require_react_development = __commonJS({
   }
 });
 
-// node_modules/react/index.js
+// ../phone-a-friend/node_modules/react/index.js
 var require_react = __commonJS({
-  "node_modules/react/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/react/index.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_production();
@@ -21882,7 +21815,7 @@ var require_react = __commonJS({
   }
 });
 
-// node_modules/es-toolkit/dist/function/debounce.mjs
+// ../phone-a-friend/node_modules/es-toolkit/dist/function/debounce.mjs
 function debounce(func, debounceMs, { signal, edges } = {}) {
   let pendingThis = void 0;
   let pendingArgs = null;
@@ -21936,12 +21869,12 @@ function debounce(func, debounceMs, { signal, edges } = {}) {
   return debounced;
 }
 var init_debounce = __esm({
-  "node_modules/es-toolkit/dist/function/debounce.mjs"() {
+  "../phone-a-friend/node_modules/es-toolkit/dist/function/debounce.mjs"() {
     "use strict";
   }
 });
 
-// node_modules/es-toolkit/dist/compat/function/debounce.mjs
+// ../phone-a-friend/node_modules/es-toolkit/dist/compat/function/debounce.mjs
 function debounce2(func, debounceMs = 0, options = {}) {
   if (typeof options !== "object") options = {};
   const { leading = false, trailing = true, maxWait } = options;
@@ -21977,13 +21910,13 @@ function debounce2(func, debounceMs = 0, options = {}) {
   return debounced;
 }
 var init_debounce2 = __esm({
-  "node_modules/es-toolkit/dist/compat/function/debounce.mjs"() {
+  "../phone-a-friend/node_modules/es-toolkit/dist/compat/function/debounce.mjs"() {
     "use strict";
     init_debounce();
   }
 });
 
-// node_modules/es-toolkit/dist/compat/function/throttle.mjs
+// ../phone-a-friend/node_modules/es-toolkit/dist/compat/function/throttle.mjs
 function throttle(func, throttleMs = 0, options = {}) {
   const { leading = true, trailing = true } = options;
   return debounce2(func, throttleMs, {
@@ -21993,24 +21926,24 @@ function throttle(func, throttleMs = 0, options = {}) {
   });
 }
 var init_throttle = __esm({
-  "node_modules/es-toolkit/dist/compat/function/throttle.mjs"() {
+  "../phone-a-friend/node_modules/es-toolkit/dist/compat/function/throttle.mjs"() {
     "use strict";
     init_debounce2();
   }
 });
 
-// node_modules/es-toolkit/dist/compat/index.mjs
+// ../phone-a-friend/node_modules/es-toolkit/dist/compat/index.mjs
 var init_compat = __esm({
-  "node_modules/es-toolkit/dist/compat/index.mjs"() {
+  "../phone-a-friend/node_modules/es-toolkit/dist/compat/index.mjs"() {
     "use strict";
     init_throttle();
   }
 });
 
-// node_modules/environment/index.js
+// ../phone-a-friend/node_modules/environment/index.js
 var isBrowser, isNode, isBun, isDeno, isElectron, isJsDom, isWebWorker, isDedicatedWorker, isSharedWorker, isServiceWorker, platform, isMacOs, isWindows, isLinux, isIos, isAndroid;
 var init_environment = __esm({
-  "node_modules/environment/index.js"() {
+  "../phone-a-friend/node_modules/environment/index.js"() {
     "use strict";
     isBrowser = globalThis.window?.document !== void 0;
     isNode = globalThis.process?.versions?.node !== void 0;
@@ -22031,7 +21964,7 @@ var init_environment = __esm({
   }
 });
 
-// node_modules/ansi-escapes/base.js
+// ../phone-a-friend/node_modules/ansi-escapes/base.js
 var base_exports = {};
 __export(base_exports, {
   ConEmu: () => ConEmu,
@@ -22076,7 +22009,7 @@ import process11 from "process";
 import os3 from "os";
 var ESC3, OSC, BEL, SEP, isTerminalApp, isWindows2, isTmux, cwdFunction, wrapOsc, cursorTo2, cursorMove, cursorUp2, cursorDown2, cursorForward, cursorBackward, cursorLeft2, cursorSavePosition, cursorRestorePosition, cursorGetPosition, cursorNextLine, cursorPrevLine, cursorHide2, cursorShow2, eraseLines2, eraseEndLine, eraseStartLine, eraseLine2, eraseDown, eraseUp, eraseScreen, scrollUp, scrollDown, clearScreen, clearViewport, isOldWindows, clearTerminal, enterAlternativeScreen, exitAlternativeScreen, beginSynchronizedOutput, endSynchronizedOutput, synchronizedOutput, beep, link, image, iTerm, ConEmu, setCwd;
 var init_base = __esm({
-  "node_modules/ansi-escapes/base.js"() {
+  "../phone-a-friend/node_modules/ansi-escapes/base.js"() {
     "use strict";
     init_environment();
     ESC3 = "\x1B[";
@@ -22220,28 +22153,28 @@ var init_base = __esm({
   }
 });
 
-// node_modules/ansi-escapes/index.js
+// ../phone-a-friend/node_modules/ansi-escapes/index.js
 var init_ansi_escapes = __esm({
-  "node_modules/ansi-escapes/index.js"() {
+  "../phone-a-friend/node_modules/ansi-escapes/index.js"() {
     "use strict";
     init_base();
     init_base();
   }
 });
 
-// node_modules/is-in-ci/index.js
+// ../phone-a-friend/node_modules/is-in-ci/index.js
 import { env as env2 } from "process";
-var check, isInCi, is_in_ci_default;
+var check2, isInCi, is_in_ci_default;
 var init_is_in_ci = __esm({
-  "node_modules/is-in-ci/index.js"() {
+  "../phone-a-friend/node_modules/is-in-ci/index.js"() {
     "use strict";
-    check = (key) => key in env2 && env2[key] !== "0" && env2[key] !== "false";
-    isInCi = check("CI") || check("CONTINUOUS_INTEGRATION");
+    check2 = (key) => key in env2 && env2[key] !== "0" && env2[key] !== "false";
+    isInCi = check2("CI") || check2("CONTINUOUS_INTEGRATION");
     is_in_ci_default = isInCi;
   }
 });
 
-// node_modules/auto-bind/index.js
+// ../phone-a-friend/node_modules/auto-bind/index.js
 function autoBind(self2, { include, exclude } = {}) {
   const filter = (key) => {
     const match = (pattern) => typeof pattern === "string" ? key === pattern : pattern.test(key);
@@ -22266,7 +22199,7 @@ function autoBind(self2, { include, exclude } = {}) {
 }
 var getAllProperties;
 var init_auto_bind = __esm({
-  "node_modules/auto-bind/index.js"() {
+  "../phone-a-friend/node_modules/auto-bind/index.js"() {
     "use strict";
     getAllProperties = (object) => {
       const properties = /* @__PURE__ */ new Set();
@@ -22280,9 +22213,9 @@ var init_auto_bind = __esm({
   }
 });
 
-// node_modules/ink/node_modules/signal-exit/signals.js
+// ../phone-a-friend/node_modules/ink/node_modules/signal-exit/signals.js
 var require_signals = __commonJS({
-  "node_modules/ink/node_modules/signal-exit/signals.js"(exports, module) {
+  "../phone-a-friend/node_modules/ink/node_modules/signal-exit/signals.js"(exports, module) {
     "use strict";
     module.exports = [
       "SIGABRT",
@@ -22318,9 +22251,9 @@ var require_signals = __commonJS({
   }
 });
 
-// node_modules/ink/node_modules/signal-exit/index.js
+// ../phone-a-friend/node_modules/ink/node_modules/signal-exit/index.js
 var require_signal_exit = __commonJS({
-  "node_modules/ink/node_modules/signal-exit/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/ink/node_modules/signal-exit/index.js"(exports, module) {
     "use strict";
     var process22 = global.process;
     var processOk2 = function(process23) {
@@ -22478,11 +22411,11 @@ var require_signal_exit = __commonJS({
   }
 });
 
-// node_modules/patch-console/dist/index.js
+// ../phone-a-friend/node_modules/patch-console/dist/index.js
 import { PassThrough } from "stream";
 var consoleMethods, originalMethods, patchConsole, dist_default14;
-var init_dist19 = __esm({
-  "node_modules/patch-console/dist/index.js"() {
+var init_dist20 = __esm({
+  "../phone-a-friend/node_modules/patch-console/dist/index.js"() {
     "use strict";
     consoleMethods = [
       "assert",
@@ -22530,9 +22463,9 @@ var init_dist19 = __esm({
   }
 });
 
-// node_modules/react-reconciler/cjs/react-reconciler-constants.production.js
+// ../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler-constants.production.js
 var require_react_reconciler_constants_production = __commonJS({
-  "node_modules/react-reconciler/cjs/react-reconciler-constants.production.js"(exports) {
+  "../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler-constants.production.js"(exports) {
     "use strict";
     exports.ConcurrentRoot = 1;
     exports.ContinuousEventPriority = 8;
@@ -22544,17 +22477,17 @@ var require_react_reconciler_constants_production = __commonJS({
   }
 });
 
-// node_modules/react-reconciler/cjs/react-reconciler-constants.development.js
+// ../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler-constants.development.js
 var require_react_reconciler_constants_development = __commonJS({
-  "node_modules/react-reconciler/cjs/react-reconciler-constants.development.js"(exports) {
+  "../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler-constants.development.js"(exports) {
     "use strict";
     "production" !== process.env.NODE_ENV && (exports.ConcurrentRoot = 1, exports.ContinuousEventPriority = 8, exports.DefaultEventPriority = 32, exports.DiscreteEventPriority = 2, exports.IdleEventPriority = 268435456, exports.LegacyRoot = 0, exports.NoEventPriority = 0);
   }
 });
 
-// node_modules/react-reconciler/constants.js
+// ../phone-a-friend/node_modules/react-reconciler/constants.js
 var require_constants = __commonJS({
-  "node_modules/react-reconciler/constants.js"(exports, module) {
+  "../phone-a-friend/node_modules/react-reconciler/constants.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_reconciler_constants_production();
@@ -22564,10 +22497,10 @@ var require_constants = __commonJS({
   }
 });
 
-// node_modules/yoga-layout/dist/binaries/yoga-wasm-base64-esm.js
+// ../phone-a-friend/node_modules/yoga-layout/dist/binaries/yoga-wasm-base64-esm.js
 var loadYoga, yoga_wasm_base64_esm_default;
 var init_yoga_wasm_base64_esm = __esm({
-  "node_modules/yoga-layout/dist/binaries/yoga-wasm-base64-esm.js"() {
+  "../phone-a-friend/node_modules/yoga-layout/dist/binaries/yoga-wasm-base64-esm.js"() {
     "use strict";
     loadYoga = (() => {
       var _scriptDir = import.meta.url;
@@ -23801,10 +23734,10 @@ var init_yoga_wasm_base64_esm = __esm({
   }
 });
 
-// node_modules/yoga-layout/dist/src/generated/YGEnums.js
+// ../phone-a-friend/node_modules/yoga-layout/dist/src/generated/YGEnums.js
 var Align, BoxSizing, Dimension, Direction, Display, Edge, Errata, ExperimentalFeature, FlexDirection, Gutter, Justify, LogLevel, MeasureMode, NodeType, Overflow, PositionType, Unit, Wrap, constants2, YGEnums_default;
 var init_YGEnums = __esm({
-  "node_modules/yoga-layout/dist/src/generated/YGEnums.js"() {
+  "../phone-a-friend/node_modules/yoga-layout/dist/src/generated/YGEnums.js"() {
     "use strict";
     Align = /* @__PURE__ */ (function(Align2) {
       Align2[Align2["Auto"] = 0] = "Auto";
@@ -24010,7 +23943,7 @@ var init_YGEnums = __esm({
   }
 });
 
-// node_modules/yoga-layout/dist/src/wrapAssembly.js
+// ../phone-a-friend/node_modules/yoga-layout/dist/src/wrapAssembly.js
 function wrapAssembly(lib) {
   function patch(prototype, name, fn) {
     const original = prototype[name];
@@ -24111,17 +24044,17 @@ function wrapAssembly(lib) {
   };
 }
 var init_wrapAssembly = __esm({
-  "node_modules/yoga-layout/dist/src/wrapAssembly.js"() {
+  "../phone-a-friend/node_modules/yoga-layout/dist/src/wrapAssembly.js"() {
     "use strict";
     init_YGEnums();
     init_YGEnums();
   }
 });
 
-// node_modules/yoga-layout/dist/src/index.js
+// ../phone-a-friend/node_modules/yoga-layout/dist/src/index.js
 var Yoga, src_default;
 var init_src = __esm({
-  async "node_modules/yoga-layout/dist/src/index.js"() {
+  async "../phone-a-friend/node_modules/yoga-layout/dist/src/index.js"() {
     "use strict";
     init_yoga_wasm_base64_esm();
     init_wrapAssembly();
@@ -24131,7 +24064,7 @@ var init_src = __esm({
   }
 });
 
-// node_modules/ansi-styles/index.js
+// ../phone-a-friend/node_modules/ansi-styles/index.js
 function assembleStyles2() {
   const codes = /* @__PURE__ */ new Map();
   for (const [groupName, group] of Object.entries(styles3)) {
@@ -24248,7 +24181,7 @@ function assembleStyles2() {
 }
 var ANSI_BACKGROUND_OFFSET2, wrapAnsi162, wrapAnsi2562, wrapAnsi16m2, styles3, modifierNames2, foregroundColorNames2, backgroundColorNames2, colorNames2, ansiStyles2, ansi_styles_default2;
 var init_ansi_styles2 = __esm({
-  "node_modules/ansi-styles/index.js"() {
+  "../phone-a-friend/node_modules/ansi-styles/index.js"() {
     "use strict";
     ANSI_BACKGROUND_OFFSET2 = 10;
     wrapAnsi162 = (offset = 0) => (code) => `\x1B[${code + offset}m`;
@@ -24323,13 +24256,13 @@ var init_ansi_styles2 = __esm({
   }
 });
 
-// node_modules/wrap-ansi/index.js
+// ../phone-a-friend/node_modules/wrap-ansi/index.js
 function wrapAnsi2(string, columns, options) {
   return normalizeText(String(string)).replaceAll("\r\n", "\n").split("\n").map((line) => exec2(expandTabs(line), columns, options)).join("\n");
 }
 var ANSI_ESCAPE, ANSI_ESCAPE_BELL2, C1_CSI, ANSI_CSI2, ANSI_OSC2, ANSI_SGR_TERMINATOR2, ANSI_SGR_RESET, ANSI_SGR_RESET_FOREGROUND, ANSI_SGR_RESET_BACKGROUND, ANSI_SGR_RESET_UNDERLINE_COLOR, ANSI_SGR_FOREGROUND_EXTENDED, ANSI_SGR_BACKGROUND_EXTENDED, ANSI_SGR_UNDERLINE_COLOR_EXTENDED, ANSI_SGR_COLOR_MODE_RGB, ANSI_SGR_COLOR_MODE_256, ANSI_ESCAPE_LINK2, ESCAPES, ESCAPE_CHARACTERS, CSI_INTRODUCER, CSI_PARAMETERS, SGR_PARAMETERS, OSC_STRING_TERMINATOR, OSC_STRING_PAYLOAD, LINK_PARAMETERS, OSC_STRING, ANSI_ESCAPE_REGEX, ANSI_SGR_MODIFIER_CLOSE_CODES, segmenter5, getStringWidth, TAB_SIZE, ESCAPE_INTRODUCER_REGEX, ROW_BOUNDARY_REGEX, ASCII_PRINTABLE_REGEX, wrapAnsiCode2, wrapAnsiHyperlink2, matchAnsiEscape, forEachSegment, getWidth, getTokens, splitWords, getColonColorToken, getSgrTokens, removeActiveStyle, upsertActiveStyle, removeModifierStylesByClose, getColorStyle, applySgrResetCode, applySgrToken, applySgrParameters, applySgrResets, applyLeadingSgrResets, getClosingSgrSequence, getOpeningSgrSequence, wrapWord2, stringVisibleTrimSpacesRight2, expandTabs, restoreStylesAcrossRows, exec2, normalizeText;
 var init_wrap_ansi = __esm({
-  "node_modules/wrap-ansi/index.js"() {
+  "../phone-a-friend/node_modules/wrap-ansi/index.js"() {
     "use strict";
     init_string_width();
     init_ansi_styles2();
@@ -24819,7 +24752,7 @@ var init_wrap_ansi = __esm({
   }
 });
 
-// node_modules/terminal-size/index.js
+// ../phone-a-friend/node_modules/terminal-size/index.js
 import process12 from "process";
 import { execFileSync as execFileSync7 } from "child_process";
 import fs2 from "fs";
@@ -24849,7 +24782,7 @@ function terminalSize() {
 }
 var defaultColumns, defaultRows, exec3, create, createIfNotDefault, isForegroundProcess, devTty, tput, resize;
 var init_terminal_size = __esm({
-  "node_modules/terminal-size/index.js"() {
+  "../phone-a-friend/node_modules/terminal-size/index.js"() {
     "use strict";
     defaultColumns = 80;
     defaultRows = 24;
@@ -24931,10 +24864,10 @@ var init_terminal_size = __esm({
   }
 });
 
-// node_modules/ink/build/utils.js
+// ../phone-a-friend/node_modules/ink/build/utils.js
 var resolveDimension, getWindowSize;
-var init_utils3 = __esm({
-  "node_modules/ink/build/utils.js"() {
+var init_utils4 = __esm({
+  "../phone-a-friend/node_modules/ink/build/utils.js"() {
     "use strict";
     init_terminal_size();
     resolveDimension = (value, fallback, defaultValue2) => {
@@ -24958,9 +24891,9 @@ var init_utils3 = __esm({
   }
 });
 
-// node_modules/scheduler/cjs/scheduler.production.js
+// ../phone-a-friend/node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
-  "node_modules/scheduler/cjs/scheduler.production.js"(exports) {
+  "../phone-a-friend/node_modules/scheduler/cjs/scheduler.production.js"(exports) {
     "use strict";
     function push(heap, node) {
       var index = heap.length;
@@ -25231,9 +25164,9 @@ var require_scheduler_production = __commonJS({
   }
 });
 
-// node_modules/scheduler/cjs/scheduler.development.js
+// ../phone-a-friend/node_modules/scheduler/cjs/scheduler.development.js
 var require_scheduler_development = __commonJS({
-  "node_modules/scheduler/cjs/scheduler.development.js"(exports) {
+  "../phone-a-friend/node_modules/scheduler/cjs/scheduler.development.js"(exports) {
     "use strict";
     "production" !== process.env.NODE_ENV && (function() {
       function performWorkUntilDeadline() {
@@ -25490,9 +25423,9 @@ var require_scheduler_development = __commonJS({
   }
 });
 
-// node_modules/scheduler/index.js
+// ../phone-a-friend/node_modules/scheduler/index.js
 var require_scheduler = __commonJS({
-  "node_modules/scheduler/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/scheduler/index.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_scheduler_production();
@@ -25502,9 +25435,9 @@ var require_scheduler = __commonJS({
   }
 });
 
-// node_modules/react-reconciler/cjs/react-reconciler.production.js
+// ../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler.production.js
 var require_react_reconciler_production = __commonJS({
-  "node_modules/react-reconciler/cjs/react-reconciler.production.js"(exports, module) {
+  "../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler.production.js"(exports, module) {
     "use strict";
     module.exports = function($$$config) {
       function createFiber(tag, pendingProps, key, mode) {
@@ -32830,10 +32763,10 @@ var require_react_reconciler_production = __commonJS({
           var tag = node.tag;
           if ((0 === tag || 11 === tag || 15 === tag) && node.flags & 16384 && (tag = node.updateQueue, null !== tag && (tag = tag.stores, null !== tag)))
             for (var i = 0; i < tag.length; i++) {
-              var check2 = tag[i], getSnapshot = check2.getSnapshot;
-              check2 = check2.value;
+              var check3 = tag[i], getSnapshot = check3.getSnapshot;
+              check3 = check3.value;
               try {
-                if (!objectIs(getSnapshot(), check2)) return false;
+                if (!objectIs(getSnapshot(), check3)) return false;
               } catch (error2) {
                 return false;
               }
@@ -34575,9 +34508,9 @@ var require_react_reconciler_production = __commonJS({
   }
 });
 
-// node_modules/react-reconciler/cjs/react-reconciler.development.js
+// ../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler.development.js
 var require_react_reconciler_development = __commonJS({
-  "node_modules/react-reconciler/cjs/react-reconciler.development.js"(exports, module) {
+  "../phone-a-friend/node_modules/react-reconciler/cjs/react-reconciler.development.js"(exports, module) {
     "use strict";
     "production" !== process.env.NODE_ENV && (module.exports = function($$$config) {
       function findHook(fiber, id) {
@@ -45665,10 +45598,10 @@ var require_react_reconciler_development = __commonJS({
           var tag = node.tag;
           if ((0 === tag || 11 === tag || 15 === tag) && node.flags & 16384 && (tag = node.updateQueue, null !== tag && (tag = tag.stores, null !== tag)))
             for (var i = 0; i < tag.length; i++) {
-              var check2 = tag[i], getSnapshot = check2.getSnapshot;
-              check2 = check2.value;
+              var check3 = tag[i], getSnapshot = check3.getSnapshot;
+              check3 = check3.value;
               try {
-                if (!objectIs(getSnapshot(), check2)) return false;
+                if (!objectIs(getSnapshot(), check3)) return false;
               } catch (error2) {
                 return false;
               }
@@ -49399,9 +49332,9 @@ var require_react_reconciler_development = __commonJS({
   }
 });
 
-// node_modules/react-reconciler/index.js
+// ../phone-a-friend/node_modules/react-reconciler/index.js
 var require_react_reconciler = __commonJS({
-  "node_modules/react-reconciler/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/react-reconciler/index.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_reconciler_production();
@@ -49411,7 +49344,7 @@ var require_react_reconciler = __commonJS({
   }
 });
 
-// node_modules/widest-line/index.js
+// ../phone-a-friend/node_modules/widest-line/index.js
 function widestLine(string) {
   let lineWidth = 0;
   for (const line of string.split("\n")) {
@@ -49420,16 +49353,16 @@ function widestLine(string) {
   return lineWidth;
 }
 var init_widest_line = __esm({
-  "node_modules/widest-line/index.js"() {
+  "../phone-a-friend/node_modules/widest-line/index.js"() {
     "use strict";
     init_string_width();
   }
 });
 
-// node_modules/quick-lru/index.js
+// ../phone-a-friend/node_modules/quick-lru/index.js
 var QuickLRU;
 var init_quick_lru = __esm({
-  "node_modules/quick-lru/index.js"() {
+  "../phone-a-friend/node_modules/quick-lru/index.js"() {
     "use strict";
     QuickLRU = class extends Map {
       #size = 0;
@@ -49705,10 +49638,10 @@ var init_quick_lru = __esm({
   }
 });
 
-// node_modules/ink/build/measure-text.js
+// ../phone-a-friend/node_modules/ink/build/measure-text.js
 var cache, measureText, measure_text_default;
 var init_measure_text = __esm({
-  "node_modules/ink/build/measure-text.js"() {
+  "../phone-a-friend/node_modules/ink/build/measure-text.js"() {
     "use strict";
     init_widest_line();
     init_quick_lru();
@@ -49734,7 +49667,7 @@ var init_measure_text = __esm({
   }
 });
 
-// node_modules/is-fullwidth-code-point/index.js
+// ../phone-a-friend/node_modules/is-fullwidth-code-point/index.js
 function isFullwidthCodePoint(codePoint) {
   if (!Number.isInteger(codePoint)) {
     return false;
@@ -49742,13 +49675,13 @@ function isFullwidthCodePoint(codePoint) {
   return isFullWidth(codePoint) || isWide(codePoint);
 }
 var init_is_fullwidth_code_point = __esm({
-  "node_modules/is-fullwidth-code-point/index.js"() {
+  "../phone-a-friend/node_modules/is-fullwidth-code-point/index.js"() {
     "use strict";
     init_get_east_asian_width();
   }
 });
 
-// node_modules/slice-ansi/tokenize-ansi.js
+// ../phone-a-friend/node_modules/slice-ansi/tokenize-ansi.js
 function isSgrParameterCharacter(codePoint) {
   return codePoint >= CODE_POINT_0 && codePoint <= CODE_POINT_9 || codePoint === CODE_POINT_SEMICOLON || codePoint === CODE_POINT_COLON;
 }
@@ -50289,7 +50222,7 @@ function tokenizeAnsi(string, { endCharacter = Number.POSITIVE_INFINITY } = {}) 
 }
 var ESCAPE_CODE_POINT, C1_DCS_CODE_POINT, C1_SOS_CODE_POINT, C1_CSI_CODE_POINT, C1_ST_CODE_POINT, C1_OSC_CODE_POINT, C1_PM_CODE_POINT, C1_APC_CODE_POINT, ESCAPES2, ESCAPE, ANSI_BELL, ANSI_CSI3, ANSI_OSC3, ANSI_DCS, ANSI_SOS, ANSI_PM, ANSI_APC, ANSI_SGR_TERMINATOR3, ANSI_OSC_TERMINATOR, ANSI_STRING_TERMINATOR, C1_OSC, C1_STRING_TERMINATOR, ANSI_HYPERLINK_ESC_PREFIX, ANSI_HYPERLINK_C1_PREFIX, ANSI_HYPERLINK_ESC_CLOSE, ANSI_HYPERLINK_C1_CLOSE, CODE_POINT_0, CODE_POINT_9, CODE_POINT_SEMICOLON, CODE_POINT_COLON, CODE_POINT_CSI_PARAMETER_START, CODE_POINT_CSI_PARAMETER_END, CODE_POINT_CSI_INTERMEDIATE_START, CODE_POINT_CSI_INTERMEDIATE_END, CODE_POINT_CSI_FINAL_START, CODE_POINT_CSI_FINAL_END, REGIONAL_INDICATOR_SYMBOL_LETTER_A, REGIONAL_INDICATOR_SYMBOL_LETTER_Z, SGR_RESET_CODE, SGR_EXTENDED_FOREGROUND_CODE, SGR_DEFAULT_FOREGROUND_CODE, SGR_EXTENDED_BACKGROUND_CODE, SGR_DEFAULT_BACKGROUND_CODE, SGR_COLOR_TYPE_ANSI_256, SGR_COLOR_TYPE_TRUECOLOR, SGR_ANSI_256_FRAGMENT_LENGTH, SGR_TRUECOLOR_FRAGMENT_LENGTH, SGR_ANSI_256_LAST_PARAMETER_OFFSET, SGR_TRUECOLOR_LAST_PARAMETER_OFFSET, VARIATION_SELECTOR_16_CODE_POINT, COMBINING_ENCLOSING_KEYCAP_CODE_POINT, EMOJI_PRESENTATION_GRAPHEME_REGEX, GRAPHEME_SEGMENTER, endCodeNumbers;
 var init_tokenize_ansi = __esm({
-  "node_modules/slice-ansi/tokenize-ansi.js"() {
+  "../phone-a-friend/node_modules/slice-ansi/tokenize-ansi.js"() {
     "use strict";
     init_ansi_styles2();
     init_is_fullwidth_code_point();
@@ -50362,7 +50295,7 @@ var init_tokenize_ansi = __esm({
   }
 });
 
-// node_modules/slice-ansi/index.js
+// ../phone-a-friend/node_modules/slice-ansi/index.js
 function applySgrFragments(activeStyles, fragments) {
   for (const fragment of fragments) {
     switch (fragment.type) {
@@ -50587,7 +50520,7 @@ function sliceAnsi(string, start, end) {
 }
 var tokenHandlers;
 var init_slice_ansi = __esm({
-  "node_modules/slice-ansi/index.js"() {
+  "../phone-a-friend/node_modules/slice-ansi/index.js"() {
     "use strict";
     init_tokenize_ansi();
     tokenHandlers = {
@@ -50599,7 +50532,7 @@ var init_slice_ansi = __esm({
   }
 });
 
-// node_modules/cli-truncate/index.js
+// ../phone-a-friend/node_modules/cli-truncate/index.js
 function getIndexOfNearestSpace(string, wantedIndex, shouldSearchRight) {
   if (string.charAt(wantedIndex) === " ") {
     return wantedIndex;
@@ -50725,17 +50658,17 @@ function cliTruncate(text, columns, options = {}) {
   throw new Error(`Expected \`options.position\` to be either \`start\`, \`middle\` or \`end\`, got ${position}`);
 }
 var init_cli_truncate = __esm({
-  "node_modules/cli-truncate/index.js"() {
+  "../phone-a-friend/node_modules/cli-truncate/index.js"() {
     "use strict";
     init_slice_ansi();
     init_string_width();
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/consts.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/consts.js
 var BEL2, ESC4, BACKSLASH, CSI2, OSC2, C1_ST, CC_BEL, CC_ESC, CC_BACKSLASH, CC_CSI, CC_OSC, CC_C1_ST, CC_0, CC_9, CC_SEMI, CC_M, ESCAPES3, linkCodePrefix, linkCodePrefixCharCodes, linkEndCode, linkEndCodeST, linkEndCodeC1ST;
 var init_consts = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/consts.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/consts.js"() {
     "use strict";
     BEL2 = "\x07";
     ESC4 = "\x1B";
@@ -50762,7 +50695,7 @@ var init_consts = __esm({
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/ansiCodes.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/ansiCodes.js
 function getEndCode(code) {
   if (endCodesSet.has(code))
     return code;
@@ -50797,7 +50730,7 @@ function isIntensityCode(code) {
 }
 var endCodesSet, endCodesMap;
 var init_ansiCodes = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/ansiCodes.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/ansiCodes.js"() {
     "use strict";
     init_ansi_styles2();
     init_consts();
@@ -50813,7 +50746,7 @@ var init_ansiCodes = __esm({
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/reduce.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/reduce.js
 function reduceAnsiCodes(codes) {
   return reduceAnsiCodesIncremental([], codes);
 }
@@ -50838,14 +50771,14 @@ function reduceAnsiCodesIncremental(codes, newCodes) {
   return ret;
 }
 var init_reduce = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/reduce.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/reduce.js"() {
     "use strict";
     init_ansi_styles2();
     init_ansiCodes();
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/undo.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/undo.js
 function undoAnsiCodes2(codes) {
   return reduceAnsiCodes(codes).reverse().map((code) => ({
     ...code,
@@ -50853,13 +50786,13 @@ function undoAnsiCodes2(codes) {
   }));
 }
 var init_undo = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/undo.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/undo.js"() {
     "use strict";
     init_reduce();
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/diff.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/diff.js
 function diffAnsiCodes(from, to) {
   const endCodesInTo = new Set(to.map((code) => code.endCode));
   const startCodesInTo = new Set(to.map((code) => code.code));
@@ -50878,14 +50811,14 @@ function diffAnsiCodes(from, to) {
   ];
 }
 var init_diff = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/diff.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/diff.js"() {
     "use strict";
     init_ansiCodes();
     init_undo();
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/styledChars.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/styledChars.js
 function styledCharsFromTokens(tokens) {
   let codes = [];
   const ret = [];
@@ -50918,7 +50851,7 @@ function styledCharsToString(chars) {
   return ret;
 }
 var init_styledChars = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/styledChars.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/styledChars.js"() {
     "use strict";
     init_ansiCodes();
     init_diff();
@@ -50926,7 +50859,7 @@ var init_styledChars = __esm({
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/tokenize.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/tokenize.js
 function isFullwidthGrapheme(grapheme, baseCodePoint) {
   if (isFullwidthCodePoint(baseCodePoint))
     return true;
@@ -51075,7 +51008,7 @@ function tokenize(str, endChar = Number.POSITIVE_INFINITY) {
 }
 var segmenter6;
 var init_tokenize = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/tokenize.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/tokenize.js"() {
     "use strict";
     init_is_fullwidth_code_point();
     init_ansiCodes();
@@ -51084,9 +51017,9 @@ var init_tokenize = __esm({
   }
 });
 
-// node_modules/@alcalzone/ansi-tokenize/build/index.js
+// ../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/index.js
 var init_build = __esm({
-  "node_modules/@alcalzone/ansi-tokenize/build/index.js"() {
+  "../phone-a-friend/node_modules/@alcalzone/ansi-tokenize/build/index.js"() {
     "use strict";
     init_ansiCodes();
     init_diff();
@@ -51097,10 +51030,10 @@ var init_build = __esm({
   }
 });
 
-// node_modules/ink/build/wrap-text.js
+// ../phone-a-friend/node_modules/ink/build/wrap-text.js
 var wrapTextCache, wrapText, wrap_text_default;
 var init_wrap_text = __esm({
-  "node_modules/ink/build/wrap-text.js"() {
+  "../phone-a-friend/node_modules/ink/build/wrap-text.js"() {
     "use strict";
     init_wrap_ansi();
     init_cli_truncate();
@@ -51159,10 +51092,10 @@ var init_wrap_text = __esm({
   }
 });
 
-// node_modules/ink/build/ansi-tokenizer.js
+// ../phone-a-friend/node_modules/ink/build/ansi-tokenizer.js
 var bellCharacter, escapeCharacter, stringTerminatorCharacter, csiCharacter, oscCharacter, dcsCharacter, pmCharacter, apcCharacter, sosCharacter, isCsiParameterCharacter2, isCsiIntermediateCharacter2, isCsiFinalCharacter2, isEscapeIntermediateCharacter, isEscapeFinalCharacter, isC1ControlCharacter, readCsiSequence, findControlStringTerminatorIndex, readEscapeSequence, getControlStringFromEscapeIntroducer, getControlStringFromC1Introducer, hasAnsiControlCharacters, malformedFromIndex, tokenizeAnsi2;
 var init_ansi_tokenizer = __esm({
-  "node_modules/ink/build/ansi-tokenizer.js"() {
+  "../phone-a-friend/node_modules/ink/build/ansi-tokenizer.js"() {
     "use strict";
     bellCharacter = "\x07";
     escapeCharacter = "\x1B";
@@ -51473,10 +51406,10 @@ var init_ansi_tokenizer = __esm({
   }
 });
 
-// node_modules/ink/build/sanitize-ansi.js
+// ../phone-a-friend/node_modules/ink/build/sanitize-ansi.js
 var sgrParametersRegex, controlCharactersRegex, leadingMarksRegex, normalizeParameter, sanitizeAnsi, sanitize_ansi_default;
 var init_sanitize_ansi = __esm({
-  "node_modules/ink/build/sanitize-ansi.js"() {
+  "../phone-a-friend/node_modules/ink/build/sanitize-ansi.js"() {
     "use strict";
     init_ansi_tokenizer();
     sgrParametersRegex = /^[\d:;]*$/;
@@ -51542,10 +51475,10 @@ var init_sanitize_ansi = __esm({
   }
 });
 
-// node_modules/ink/build/squash-text-nodes.js
+// ../phone-a-friend/node_modules/ink/build/squash-text-nodes.js
 var squashTextNodes, squash_text_nodes_default;
 var init_squash_text_nodes = __esm({
-  "node_modules/ink/build/squash-text-nodes.js"() {
+  "../phone-a-friend/node_modules/ink/build/squash-text-nodes.js"() {
     "use strict";
     init_wrap_ansi();
     init_sanitize_ansi();
@@ -51580,10 +51513,10 @@ var init_squash_text_nodes = __esm({
   }
 });
 
-// node_modules/ink/build/dom.js
+// ../phone-a-friend/node_modules/ink/build/dom.js
 var createNode, appendChildNode, insertBeforeNode, removeChildNode, nullifyYogaNodes, freeYogaSubtree, setAttribute, setTransform, setStyle, createTextNode, measureTextNode, findClosestYogaNode, markNodeAsDirty, setNodeHidden, setTextNodeValue, emitLayoutListeners;
 var init_dom = __esm({
-  async "node_modules/ink/build/dom.js"() {
+  async "../phone-a-friend/node_modules/ink/build/dom.js"() {
     "use strict";
     await init_src();
     init_measure_text();
@@ -51736,10 +51669,10 @@ var init_dom = __esm({
   }
 });
 
-// node_modules/ink/build/styles.js
+// ../phone-a-friend/node_modules/ink/build/styles.js
 var positionEdges, applyPositionStyles, applyMarginStyles, applyPaddingStyles, flexWrapValues, flexDirectionValues, alignItemsValues, alignSelfValues, alignContentValues, justifyContentValues, applyFlexStyles, applyDimensionStyles, applyDisplayStyles, applyBorderStyles, applyGapStyles, styles4, styles_default;
 var init_styles = __esm({
-  async "node_modules/ink/build/styles.js"() {
+  async "../phone-a-friend/node_modules/ink/build/styles.js"() {
     "use strict";
     await init_src();
     positionEdges = [
@@ -52010,10 +51943,10 @@ var init_styles = __esm({
   }
 });
 
-// node_modules/ink/build/devtools-window-polyfill.js
+// ../phone-a-friend/node_modules/ink/build/devtools-window-polyfill.js
 var customGlobal;
 var init_devtools_window_polyfill = __esm({
-  "node_modules/ink/build/devtools-window-polyfill.js"() {
+  "../phone-a-friend/node_modules/ink/build/devtools-window-polyfill.js"() {
     "use strict";
     customGlobal = globalThis;
     customGlobal.window ||= globalThis;
@@ -52072,9 +52005,9 @@ var init_devtools_window_polyfill = __esm({
   }
 });
 
-// node_modules/react-devtools-core/dist/backend.js
+// ../phone-a-friend/node_modules/react-devtools-core/dist/backend.js
 var require_backend = __commonJS({
-  "node_modules/react-devtools-core/dist/backend.js"(exports, module) {
+  "../phone-a-friend/node_modules/react-devtools-core/dist/backend.js"(exports, module) {
     "use strict";
     (function webpackUniversalModuleDefinition(root, factory) {
       if (typeof exports === "object" && typeof module === "object")
@@ -68044,10 +67977,10 @@ var require_backend = __commonJS({
   }
 });
 
-// node_modules/ink/build/is-devtools-reachable.js
+// ../phone-a-friend/node_modules/ink/build/is-devtools-reachable.js
 var isDevToolsReachable, is_devtools_reachable_default;
 var init_is_devtools_reachable = __esm({
-  "node_modules/ink/build/is-devtools-reachable.js"() {
+  "../phone-a-friend/node_modules/ink/build/is-devtools-reachable.js"() {
     "use strict";
     isDevToolsReachable = async (url = "ws://localhost:8097", timeoutMs = 2e3) => new Promise((resolve5) => {
       const socket = new WebSocket(url);
@@ -68070,11 +68003,11 @@ var init_is_devtools_reachable = __esm({
   }
 });
 
-// node_modules/ink/build/devtools.js
+// ../phone-a-friend/node_modules/ink/build/devtools.js
 var devtools_exports = {};
 var import_react_devtools_core;
 var init_devtools = __esm({
-  async "node_modules/ink/build/devtools.js"() {
+  async "../phone-a-friend/node_modules/ink/build/devtools.js"() {
     "use strict";
     init_devtools_window_polyfill();
     import_react_devtools_core = __toESM(require_backend(), 1);
@@ -68088,7 +68021,7 @@ var init_devtools = __esm({
   }
 });
 
-// node_modules/ink/build/reconciler.js
+// ../phone-a-friend/node_modules/ink/build/reconciler.js
 import process13 from "process";
 async function loadPackageJson() {
   const fs4 = await import("fs");
@@ -68101,7 +68034,7 @@ async function loadPackageJson() {
 }
 var import_react_reconciler, import_constants, import_react, diff, findRootNode, clearStaticNodeIfContained, findStaticNode, currentUpdatePriority, packageInfo, hostConfig, reconciler_default;
 var init_reconciler = __esm({
-  async "node_modules/ink/build/reconciler.js"() {
+  async "../phone-a-friend/node_modules/ink/build/reconciler.js"() {
     "use strict";
     import_react_reconciler = __toESM(require_react_reconciler(), 1);
     import_constants = __toESM(require_constants(), 1);
@@ -68429,7 +68362,7 @@ var init_reconciler = __esm({
   }
 });
 
-// node_modules/indent-string/index.js
+// ../phone-a-friend/node_modules/indent-string/index.js
 function indentString(string, count = 1, options = {}) {
   const {
     indent = " ",
@@ -68462,15 +68395,15 @@ function indentString(string, count = 1, options = {}) {
   return string.replace(regex2, indent.repeat(count));
 }
 var init_indent_string = __esm({
-  "node_modules/indent-string/index.js"() {
+  "../phone-a-friend/node_modules/indent-string/index.js"() {
     "use strict";
   }
 });
 
-// node_modules/ink/build/get-max-width.js
+// ../phone-a-friend/node_modules/ink/build/get-max-width.js
 var getMaxWidth, get_max_width_default;
 var init_get_max_width = __esm({
-  async "node_modules/ink/build/get-max-width.js"() {
+  async "../phone-a-friend/node_modules/ink/build/get-max-width.js"() {
     "use strict";
     await init_src();
     getMaxWidth = (yogaNode) => yogaNode.getComputedWidth() - yogaNode.getComputedPadding(src_default.EDGE_LEFT) - yogaNode.getComputedPadding(src_default.EDGE_RIGHT) - yogaNode.getComputedBorder(src_default.EDGE_LEFT) - yogaNode.getComputedBorder(src_default.EDGE_RIGHT);
@@ -68478,10 +68411,10 @@ var init_get_max_width = __esm({
   }
 });
 
-// node_modules/cli-boxes/boxes.json
+// ../phone-a-friend/node_modules/cli-boxes/boxes.json
 var boxes_default;
 var init_boxes = __esm({
-  "node_modules/cli-boxes/boxes.json"() {
+  "../phone-a-friend/node_modules/cli-boxes/boxes.json"() {
     boxes_default = {
       single: {
         topLeft: "\u250C",
@@ -68567,20 +68500,20 @@ var init_boxes = __esm({
   }
 });
 
-// node_modules/cli-boxes/index.js
+// ../phone-a-friend/node_modules/cli-boxes/index.js
 var cli_boxes_default;
 var init_cli_boxes = __esm({
-  "node_modules/cli-boxes/index.js"() {
+  "../phone-a-friend/node_modules/cli-boxes/index.js"() {
     "use strict";
     init_boxes();
     cli_boxes_default = boxes_default;
   }
 });
 
-// node_modules/ink/build/colorize.js
+// ../phone-a-friend/node_modules/ink/build/colorize.js
 var rgbRegex, ansiRegex2, isNamedColor, colorize, colorize_default;
 var init_colorize = __esm({
-  "node_modules/ink/build/colorize.js"() {
+  "../phone-a-friend/node_modules/ink/build/colorize.js"() {
     "use strict";
     init_source();
     rgbRegex = /^rgb\(\s*(?<red>\d+)\s*,\s*(?<green>\d+)\s*,\s*(?<blue>\d+)\s*\)$/;
@@ -68625,10 +68558,10 @@ var init_colorize = __esm({
   }
 });
 
-// node_modules/ink/build/render-border.js
+// ../phone-a-friend/node_modules/ink/build/render-border.js
 var stylePiece, renderBorder, render_border_default;
 var init_render_border = __esm({
-  "node_modules/ink/build/render-border.js"() {
+  "../phone-a-friend/node_modules/ink/build/render-border.js"() {
     "use strict";
     init_cli_boxes();
     init_source();
@@ -68706,10 +68639,10 @@ var init_render_border = __esm({
   }
 });
 
-// node_modules/ink/build/render-background.js
+// ../phone-a-friend/node_modules/ink/build/render-background.js
 var renderBackground, render_background_default;
 var init_render_background = __esm({
-  "node_modules/ink/build/render-background.js"() {
+  "../phone-a-friend/node_modules/ink/build/render-background.js"() {
     "use strict";
     init_colorize();
     renderBackground = (x, y, node, output) => {
@@ -68737,10 +68670,10 @@ var init_render_background = __esm({
   }
 });
 
-// node_modules/ink/build/render-node-to-output.js
+// ../phone-a-friend/node_modules/ink/build/render-node-to-output.js
 var applyPaddingToText, normalizeContentOffset, renderNodeToScreenReaderOutput, renderNodeToOutput, render_node_to_output_default;
 var init_render_node_to_output = __esm({
-  async "node_modules/ink/build/render-node-to-output.js"() {
+  async "../phone-a-friend/node_modules/ink/build/render-node-to-output.js"() {
     "use strict";
     init_widest_line();
     init_indent_string();
@@ -68853,10 +68786,10 @@ var init_render_node_to_output = __esm({
   }
 });
 
-// node_modules/ink/build/output.js
+// ../phone-a-friend/node_modules/ink/build/output.js
 var blankCell, intersectBound, isClipEmpty, intersectClips, OutputCaches, Output;
 var init_output = __esm({
-  "node_modules/ink/build/output.js"() {
+  "../phone-a-friend/node_modules/ink/build/output.js"() {
     "use strict";
     init_string_width();
     init_build();
@@ -69100,10 +69033,10 @@ var init_output = __esm({
   }
 });
 
-// node_modules/ink/build/renderer.js
+// ../phone-a-friend/node_modules/ink/build/renderer.js
 var getVisibleStaticNode, renderer, renderer_default;
 var init_renderer = __esm({
-  async "node_modules/ink/build/renderer.js"() {
+  async "../phone-a-friend/node_modules/ink/build/renderer.js"() {
     "use strict";
     await init_src();
     await init_render_node_to_output();
@@ -69175,10 +69108,10 @@ var init_renderer = __esm({
   }
 });
 
-// node_modules/ink/build/cursor-helpers.js
+// ../phone-a-friend/node_modules/ink/build/cursor-helpers.js
 var showCursorEscape, hideCursorEscape, cursorPositionChanged, buildCursorSuffix, buildReturnToBottom, buildCursorOnlySequence, buildReturnToBottomPrefix, buildEraseFrame;
 var init_cursor_helpers = __esm({
-  "node_modules/ink/build/cursor-helpers.js"() {
+  "../phone-a-friend/node_modules/ink/build/cursor-helpers.js"() {
     "use strict";
     init_ansi_escapes();
     showCursorEscape = "\x1B[?25h";
@@ -69220,9 +69153,9 @@ var init_cursor_helpers = __esm({
   }
 });
 
-// node_modules/mimic-fn/index.js
+// ../phone-a-friend/node_modules/mimic-fn/index.js
 var require_mimic_fn = __commonJS({
-  "node_modules/mimic-fn/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/mimic-fn/index.js"(exports, module) {
     "use strict";
     var mimicFn = (to, from) => {
       for (const prop of Reflect.ownKeys(from)) {
@@ -69235,9 +69168,9 @@ var require_mimic_fn = __commonJS({
   }
 });
 
-// node_modules/ink/node_modules/onetime/index.js
+// ../phone-a-friend/node_modules/ink/node_modules/onetime/index.js
 var require_onetime = __commonJS({
-  "node_modules/ink/node_modules/onetime/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/ink/node_modules/onetime/index.js"(exports, module) {
     "use strict";
     var mimicFn = require_mimic_fn();
     var calledFunctions2 = /* @__PURE__ */ new WeakMap();
@@ -69273,11 +69206,11 @@ var require_onetime = __commonJS({
   }
 });
 
-// node_modules/ink/node_modules/restore-cursor/index.js
+// ../phone-a-friend/node_modules/ink/node_modules/restore-cursor/index.js
 import process14 from "process";
 var import_onetime2, import_signal_exit3, restoreCursor2, restore_cursor_default2;
 var init_restore_cursor = __esm({
-  "node_modules/ink/node_modules/restore-cursor/index.js"() {
+  "../phone-a-friend/node_modules/ink/node_modules/restore-cursor/index.js"() {
     "use strict";
     import_onetime2 = __toESM(require_onetime(), 1);
     import_signal_exit3 = __toESM(require_signal_exit(), 1);
@@ -69290,11 +69223,11 @@ var init_restore_cursor = __esm({
   }
 });
 
-// node_modules/ink/node_modules/cli-cursor/index.js
+// ../phone-a-friend/node_modules/ink/node_modules/cli-cursor/index.js
 import process15 from "process";
 var isHidden2, cliCursor2, cli_cursor_default2;
 var init_cli_cursor = __esm({
-  "node_modules/ink/node_modules/cli-cursor/index.js"() {
+  "../phone-a-friend/node_modules/ink/node_modules/cli-cursor/index.js"() {
     "use strict";
     init_restore_cursor();
     isHidden2 = false;
@@ -69328,7 +69261,7 @@ var init_cli_cursor = __esm({
   }
 });
 
-// node_modules/ink/build/line-update.js
+// ../phone-a-friend/node_modules/ink/build/line-update.js
 function lineUpdate(previous, next, columns) {
   const full = base_exports.cursorTo(0) + base_exports.eraseEndLine + next;
   if (columns === void 0 || Number.isNaN(columns) || columns < 1) {
@@ -69386,7 +69319,7 @@ function lineUpdate(previous, next, columns) {
 }
 var segmenter7, sgr, control, printableAscii2;
 var init_line_update = __esm({
-  "node_modules/ink/build/line-update.js"() {
+  "../phone-a-friend/node_modules/ink/build/line-update.js"() {
     "use strict";
     init_ansi_escapes();
     init_string_width();
@@ -69397,10 +69330,10 @@ var init_line_update = __esm({
   }
 });
 
-// node_modules/ink/build/log-update.js
+// ../phone-a-friend/node_modules/ink/build/log-update.js
 var visibleLineCount, createStandard, createIncremental, create2, logUpdate, log_update_default;
 var init_log_update = __esm({
-  "node_modules/ink/build/log-update.js"() {
+  "../phone-a-friend/node_modules/ink/build/log-update.js"() {
     "use strict";
     init_ansi_escapes();
     init_cli_cursor();
@@ -69643,13 +69576,13 @@ var init_log_update = __esm({
   }
 });
 
-// node_modules/ink/build/write-synchronized.js
+// ../phone-a-friend/node_modules/ink/build/write-synchronized.js
 function shouldSynchronize(stream, isInteractive2) {
   return "isTTY" in stream && stream.isTTY && (isInteractive2 ?? !is_in_ci_default);
 }
 var bsu, esu;
 var init_write_synchronized = __esm({
-  "node_modules/ink/build/write-synchronized.js"() {
+  "../phone-a-friend/node_modules/ink/build/write-synchronized.js"() {
     "use strict";
     init_is_in_ci();
     bsu = "\x1B[?2026h";
@@ -69657,20 +69590,20 @@ var init_write_synchronized = __esm({
   }
 });
 
-// node_modules/ink/build/instances.js
+// ../phone-a-friend/node_modules/ink/build/instances.js
 var instances, instances_default;
 var init_instances = __esm({
-  "node_modules/ink/build/instances.js"() {
+  "../phone-a-friend/node_modules/ink/build/instances.js"() {
     "use strict";
     instances = /* @__PURE__ */ new WeakMap();
     instances_default = instances;
   }
 });
 
-// node_modules/ink/build/input-parser.js
+// ../phone-a-friend/node_modules/ink/build/input-parser.js
 var escape, pasteStart, pasteEnd, isCsiParameterByte, isCsiIntermediateByte, isCsiFinalByte, parseCsiSequence, parseSs3Sequence, parseControlSequence, isCompleteControlSequence, parseEscapedCodePoint, parseEscapeSequence, splitControlBytes, parseKeypresses, createInputParser;
 var init_input_parser = __esm({
-  "node_modules/ink/build/input-parser.js"() {
+  "../phone-a-friend/node_modules/ink/build/input-parser.js"() {
     "use strict";
     escape = "\x1B";
     pasteStart = "\x1B[200~";
@@ -69855,7 +69788,7 @@ var init_input_parser = __esm({
   }
 });
 
-// node_modules/ink/build/kitty-keyboard.js
+// ../phone-a-friend/node_modules/ink/build/kitty-keyboard.js
 function resolveFlags(flags) {
   let result = 0;
   for (const flag of flags) {
@@ -69868,7 +69801,7 @@ function resolveFlags(flags) {
 }
 var kittyFlags, kittyModifiers;
 var init_kitty_keyboard = __esm({
-  "node_modules/ink/build/kitty-keyboard.js"() {
+  "../phone-a-friend/node_modules/ink/build/kitty-keyboard.js"() {
     "use strict";
     kittyFlags = {
       disambiguateEscapeCodes: 1,
@@ -69890,7 +69823,7 @@ var init_kitty_keyboard = __esm({
   }
 });
 
-// node_modules/ink/build/parse-keypress.js
+// ../phone-a-friend/node_modules/ink/build/parse-keypress.js
 function resolveEventType(value) {
   if (value === 3)
     return "release";
@@ -69911,7 +69844,7 @@ function parseKittyModifiers(modifiers) {
 }
 var textDecoder, metaKeyCodeRe, fnKeyRe, keyName, nonAlphanumericKeys, isShiftKey2, isCtrlKey, kittyKeyRe, kittySpecialKeyRe, kittySpecialLetterKeys, kittySpecialNumberKeys, kittyCodepointNames, isValidCodepoint, safeFromCodePoint, parseKittyKeypress, parseKittySpecialKey, parseKeypress, parse_keypress_default;
 var init_parse_keypress = __esm({
-  "node_modules/ink/build/parse-keypress.js"() {
+  "../phone-a-friend/node_modules/ink/build/parse-keypress.js"() {
     "use strict";
     init_kitty_keyboard();
     textDecoder = new TextDecoder();
@@ -70342,10 +70275,10 @@ var init_parse_keypress = __esm({
   }
 });
 
-// node_modules/ink/build/stream.js
+// ../phone-a-friend/node_modules/ink/build/stream.js
 var isTty, isRawModeStream, getRawModeStream;
 var init_stream = __esm({
-  "node_modules/ink/build/stream.js"() {
+  "../phone-a-friend/node_modules/ink/build/stream.js"() {
     "use strict";
     isTty = (stream) => "isTTY" in stream && stream.isTTY === true;
     isRawModeStream = (stdin) => isTty(stdin) && "setRawMode" in stdin && typeof stdin.setRawMode === "function";
@@ -70353,10 +70286,10 @@ var init_stream = __esm({
   }
 });
 
-// node_modules/ink/build/components/AppContext.js
+// ../phone-a-friend/node_modules/ink/build/components/AppContext.js
 var import_react2, noopSuspension, defaultValue, AppContext, AppContext_default;
 var init_AppContext = __esm({
-  "node_modules/ink/build/components/AppContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/AppContext.js"() {
     "use strict";
     import_react2 = __toESM(require_react(), 1);
     noopSuspension = {
@@ -70384,12 +70317,12 @@ var init_AppContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/StdinContext.js
+// ../phone-a-friend/node_modules/ink/build/components/StdinContext.js
 import { EventEmitter as EventEmitter2 } from "events";
 import process16 from "process";
 var import_react3, StdinContext, StdinContext_default;
 var init_StdinContext = __esm({
-  "node_modules/ink/build/components/StdinContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/StdinContext.js"() {
     "use strict";
     import_react3 = __toESM(require_react(), 1);
     StdinContext = (0, import_react3.createContext)({
@@ -70409,11 +70342,11 @@ var init_StdinContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/StdoutContext.js
+// ../phone-a-friend/node_modules/ink/build/components/StdoutContext.js
 import process17 from "process";
 var import_react4, StdoutContext, StdoutContext_default;
 var init_StdoutContext = __esm({
-  "node_modules/ink/build/components/StdoutContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/StdoutContext.js"() {
     "use strict";
     import_react4 = __toESM(require_react(), 1);
     StdoutContext = (0, import_react4.createContext)({
@@ -70426,11 +70359,11 @@ var init_StdoutContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/StderrContext.js
+// ../phone-a-friend/node_modules/ink/build/components/StderrContext.js
 import process18 from "process";
 var import_react5, StderrContext, StderrContext_default;
 var init_StderrContext = __esm({
-  "node_modules/ink/build/components/StderrContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/StderrContext.js"() {
     "use strict";
     import_react5 = __toESM(require_react(), 1);
     StderrContext = (0, import_react5.createContext)({
@@ -70443,10 +70376,10 @@ var init_StderrContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/FocusContext.js
+// ../phone-a-friend/node_modules/ink/build/components/FocusContext.js
 var import_react6, FocusContext, FocusContext_default;
 var init_FocusContext = __esm({
-  "node_modules/ink/build/components/FocusContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/FocusContext.js"() {
     "use strict";
     import_react6 = __toESM(require_react(), 1);
     FocusContext = (0, import_react6.createContext)({
@@ -70475,10 +70408,10 @@ var init_FocusContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/AnimationContext.js
+// ../phone-a-friend/node_modules/ink/build/components/AnimationContext.js
 var import_react7, AnimationContext, AnimationContext_default;
 var init_AnimationContext = __esm({
-  "node_modules/ink/build/components/AnimationContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/AnimationContext.js"() {
     "use strict";
     import_react7 = __toESM(require_react(), 1);
     AnimationContext = (0, import_react7.createContext)({
@@ -70496,10 +70429,10 @@ var init_AnimationContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/CursorContext.js
+// ../phone-a-friend/node_modules/ink/build/components/CursorContext.js
 var import_react8, CursorContext, CursorContext_default;
 var init_CursorContext = __esm({
-  "node_modules/ink/build/components/CursorContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/CursorContext.js"() {
     "use strict";
     import_react8 = __toESM(require_react(), 1);
     CursorContext = (0, import_react8.createContext)({
@@ -70511,9 +70444,9 @@ var init_CursorContext = __esm({
   }
 });
 
-// node_modules/escape-string-regexp/index.js
+// ../phone-a-friend/node_modules/escape-string-regexp/index.js
 var require_escape_string_regexp = __commonJS({
-  "node_modules/escape-string-regexp/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/escape-string-regexp/index.js"(exports, module) {
     "use strict";
     var matchOperatorsRegex = /[|\\{}()[\]^$+*?.-]/g;
     module.exports = (string) => {
@@ -70525,9 +70458,9 @@ var require_escape_string_regexp = __commonJS({
   }
 });
 
-// node_modules/stack-utils/index.js
+// ../phone-a-friend/node_modules/stack-utils/index.js
 var require_stack_utils = __commonJS({
-  "node_modules/stack-utils/index.js"(exports, module) {
+  "../phone-a-friend/node_modules/stack-utils/index.js"(exports, module) {
     "use strict";
     var escapeStringRegexp = require_escape_string_regexp();
     var cwd2 = typeof process === "object" && process && typeof process.cwd === "function" ? process.cwd() : ".";
@@ -70778,10 +70711,10 @@ var require_stack_utils = __commonJS({
   }
 });
 
-// node_modules/convert-to-spaces/dist/index.js
+// ../phone-a-friend/node_modules/convert-to-spaces/dist/index.js
 var convertToSpaces, dist_default15;
-var init_dist20 = __esm({
-  "node_modules/convert-to-spaces/dist/index.js"() {
+var init_dist21 = __esm({
+  "../phone-a-friend/node_modules/convert-to-spaces/dist/index.js"() {
     "use strict";
     convertToSpaces = (input, spaces = 2) => {
       return input.replace(/^\t+/gm, ($1) => " ".repeat($1.length * spaces));
@@ -70790,12 +70723,12 @@ var init_dist20 = __esm({
   }
 });
 
-// node_modules/code-excerpt/dist/index.js
+// ../phone-a-friend/node_modules/code-excerpt/dist/index.js
 var generateLineNumbers, codeExcerpt, dist_default16;
-var init_dist21 = __esm({
-  "node_modules/code-excerpt/dist/index.js"() {
+var init_dist22 = __esm({
+  "../phone-a-friend/node_modules/code-excerpt/dist/index.js"() {
     "use strict";
-    init_dist20();
+    init_dist21();
     generateLineNumbers = (line, around) => {
       const lineNumbers = [];
       const min = line - around;
@@ -70823,10 +70756,10 @@ var init_dist21 = __esm({
   }
 });
 
-// node_modules/ink/build/components/AccessibilityContext.js
+// ../phone-a-friend/node_modules/ink/build/components/AccessibilityContext.js
 var import_react9, AccessibilityContext;
 var init_AccessibilityContext = __esm({
-  "node_modules/ink/build/components/AccessibilityContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/AccessibilityContext.js"() {
     "use strict";
     import_react9 = __toESM(require_react(), 1);
     AccessibilityContext = (0, import_react9.createContext)({
@@ -70835,20 +70768,20 @@ var init_AccessibilityContext = __esm({
   }
 });
 
-// node_modules/ink/build/components/BackgroundContext.js
+// ../phone-a-friend/node_modules/ink/build/components/BackgroundContext.js
 var import_react10, BackgroundContext;
 var init_BackgroundContext = __esm({
-  "node_modules/ink/build/components/BackgroundContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/BackgroundContext.js"() {
     "use strict";
     import_react10 = __toESM(require_react(), 1);
     BackgroundContext = (0, import_react10.createContext)(void 0);
   }
 });
 
-// node_modules/ink/build/components/Box.js
+// ../phone-a-friend/node_modules/ink/build/components/Box.js
 var import_react11, Box, Box_default;
 var init_Box = __esm({
-  "node_modules/ink/build/components/Box.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Box.js"() {
     "use strict";
     import_react11 = __toESM(require_react(), 1);
     init_AccessibilityContext();
@@ -70883,7 +70816,7 @@ var init_Box = __esm({
   }
 });
 
-// node_modules/ink/build/components/Text.js
+// ../phone-a-friend/node_modules/ink/build/components/Text.js
 function Text({ color, backgroundColor, dimColor = false, bold: bold2 = false, italic: italic2 = false, underline: underline2 = false, strikethrough: strikethrough2 = false, inverse: inverse2 = false, wrap = "wrap", children, "aria-label": ariaLabel, "aria-hidden": ariaHidden = false }) {
   const { isScreenReaderEnabled } = (0, import_react12.use)(AccessibilityContext);
   const inheritedBackgroundColor = (0, import_react12.use)(BackgroundContext);
@@ -70928,7 +70861,7 @@ function Text({ color, backgroundColor, dimColor = false, bold: bold2 = false, i
 }
 var import_react12;
 var init_Text = __esm({
-  "node_modules/ink/build/components/Text.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Text.js"() {
     "use strict";
     import_react12 = __toESM(require_react(), 1);
     init_source();
@@ -70938,7 +70871,7 @@ var init_Text = __esm({
   }
 });
 
-// node_modules/ink/build/components/ErrorOverview.js
+// ../phone-a-friend/node_modules/ink/build/components/ErrorOverview.js
 import * as fs3 from "fs";
 import { relative } from "path";
 import { cwd } from "process";
@@ -71052,11 +70985,11 @@ function ErrorOverview({ error: error2 }) {
 }
 var import_react13, import_stack_utils, cleanupPath, stackUtils;
 var init_ErrorOverview = __esm({
-  "node_modules/ink/build/components/ErrorOverview.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/ErrorOverview.js"() {
     "use strict";
     import_react13 = __toESM(require_react(), 1);
     import_stack_utils = __toESM(require_stack_utils(), 1);
-    init_dist21();
+    init_dist22();
     init_Box();
     init_Text();
     cleanupPath = (path4) => path4?.startsWith("file://") ? relative(cwd(), fileURLToPath3(path4)) : path4;
@@ -71067,11 +71000,11 @@ var init_ErrorOverview = __esm({
   }
 });
 
-// node_modules/ink/build/components/ErrorBoundary.js
+// ../phone-a-friend/node_modules/ink/build/components/ErrorBoundary.js
 import { types } from "util";
 var import_react14, ErrorBoundary;
 var init_ErrorBoundary = __esm({
-  "node_modules/ink/build/components/ErrorBoundary.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/ErrorBoundary.js"() {
     "use strict";
     import_react14 = __toESM(require_react(), 1);
     init_ErrorOverview();
@@ -71096,7 +71029,7 @@ var init_ErrorBoundary = __esm({
   }
 });
 
-// node_modules/ink/build/components/App.js
+// ../phone-a-friend/node_modules/ink/build/components/App.js
 import { EventEmitter as EventEmitter3 } from "events";
 import process19 from "process";
 function App({ children, stdin, stdout, stderr, writeToStdout, writeToStderr, exitOnCtrlC, onExit: onExit2, onWaitUntilRenderFlush, onSuspendTerminal, onKittyQueryResponse, onRegisterInputControl, setCursorPosition, interactive, renderThrottleMs }) {
@@ -71567,7 +71500,7 @@ function App({ children, stdin, stdout, stderr, writeToStdout, writeToStderr, ex
 }
 var import_react15, uniqueFocusables, App_default;
 var init_App = __esm({
-  "node_modules/ink/build/components/App.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/App.js"() {
     "use strict";
     import_react15 = __toESM(require_react(), 1);
     init_cli_cursor();
@@ -71597,10 +71530,10 @@ var init_App = __esm({
   }
 });
 
-// node_modules/ink/build/components/RootNodeContext.js
+// ../phone-a-friend/node_modules/ink/build/components/RootNodeContext.js
 var import_react16, RootNodeContext, RootNodeContext_default;
 var init_RootNodeContext = __esm({
-  "node_modules/ink/build/components/RootNodeContext.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/RootNodeContext.js"() {
     "use strict";
     import_react16 = __toESM(require_react(), 1);
     RootNodeContext = (0, import_react16.createContext)(void 0);
@@ -71608,11 +71541,11 @@ var init_RootNodeContext = __esm({
   }
 });
 
-// node_modules/ink/build/ink.js
+// ../phone-a-friend/node_modules/ink/build/ink.js
 import process20 from "process";
 var import_react17, import_signal_exit4, import_constants2, noop, yieldImmediate, isWindowsConsole, homeAndEraseDown, shouldClearTerminalForFrame, isErrorInput, getWritableStreamState, settleThrottle, Ink;
 var init_ink = __esm({
-  async "node_modules/ink/build/ink.js"() {
+  async "../phone-a-friend/node_modules/ink/build/ink.js"() {
     "use strict";
     import_react17 = __toESM(require_react(), 1);
     init_compat();
@@ -71620,11 +71553,11 @@ var init_ink = __esm({
     init_is_in_ci();
     init_auto_bind();
     import_signal_exit4 = __toESM(require_signal_exit(), 1);
-    init_dist19();
+    init_dist20();
     import_constants2 = __toESM(require_constants(), 1);
     await init_src();
     init_wrap_ansi();
-    init_utils3();
+    init_utils4();
     await init_reconciler();
     await init_renderer();
     await init_dom();
@@ -72428,12 +72361,12 @@ var init_ink = __esm({
   }
 });
 
-// node_modules/ink/build/render.js
+// ../phone-a-friend/node_modules/ink/build/render.js
 import { Stream } from "stream";
 import process21 from "process";
 var render, render_default, getOptions, getInstance;
 var init_render = __esm({
-  async "node_modules/ink/build/render.js"() {
+  async "../phone-a-friend/node_modules/ink/build/render.js"() {
     "use strict";
     await init_ink();
     init_instances();
@@ -72490,11 +72423,11 @@ var init_render = __esm({
   }
 });
 
-// node_modules/ink/build/render-to-string.js
+// ../phone-a-friend/node_modules/ink/build/render-to-string.js
 import { types as types2 } from "util";
 var import_react18, import_constants3;
 var init_render_to_string = __esm({
-  async "node_modules/ink/build/render-to-string.js"() {
+  async "../phone-a-friend/node_modules/ink/build/render-to-string.js"() {
     "use strict";
     import_react18 = __toESM(require_react(), 1);
     await init_src();
@@ -72506,49 +72439,49 @@ var init_render_to_string = __esm({
   }
 });
 
-// node_modules/ink/build/components/Static.js
+// ../phone-a-friend/node_modules/ink/build/components/Static.js
 var import_react19;
 var init_Static = __esm({
-  "node_modules/ink/build/components/Static.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Static.js"() {
     "use strict";
     import_react19 = __toESM(require_react(), 1);
     init_BackgroundContext();
   }
 });
 
-// node_modules/ink/build/components/Transform.js
+// ../phone-a-friend/node_modules/ink/build/components/Transform.js
 var import_react20;
 var init_Transform = __esm({
-  "node_modules/ink/build/components/Transform.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Transform.js"() {
     "use strict";
     import_react20 = __toESM(require_react(), 1);
     init_AccessibilityContext();
   }
 });
 
-// node_modules/ink/build/components/Newline.js
+// ../phone-a-friend/node_modules/ink/build/components/Newline.js
 var import_react21;
 var init_Newline = __esm({
-  "node_modules/ink/build/components/Newline.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Newline.js"() {
     "use strict";
     import_react21 = __toESM(require_react(), 1);
   }
 });
 
-// node_modules/ink/build/components/Spacer.js
+// ../phone-a-friend/node_modules/ink/build/components/Spacer.js
 var import_react22;
 var init_Spacer = __esm({
-  "node_modules/ink/build/components/Spacer.js"() {
+  "../phone-a-friend/node_modules/ink/build/components/Spacer.js"() {
     "use strict";
     import_react22 = __toESM(require_react(), 1);
     init_Box();
   }
 });
 
-// node_modules/ink/build/hooks/use-stdin.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-stdin.js
 var import_react23, useStdinContext;
 var init_use_stdin = __esm({
-  "node_modules/ink/build/hooks/use-stdin.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-stdin.js"() {
     "use strict";
     import_react23 = __toESM(require_react(), 1);
     init_StdinContext();
@@ -72556,10 +72489,10 @@ var init_use_stdin = __esm({
   }
 });
 
-// node_modules/ink/build/hooks/use-input.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-input.js
 var import_react24, useInput, use_input_default;
 var init_use_input = __esm({
-  async "node_modules/ink/build/hooks/use-input.js"() {
+  async "../phone-a-friend/node_modules/ink/build/hooks/use-input.js"() {
     "use strict";
     import_react24 = __toESM(require_react(), 1);
     init_parse_keypress();
@@ -72640,10 +72573,10 @@ var init_use_input = __esm({
   }
 });
 
-// node_modules/ink/build/hooks/use-paste.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-paste.js
 var import_react25;
 var init_use_paste = __esm({
-  async "node_modules/ink/build/hooks/use-paste.js"() {
+  async "../phone-a-friend/node_modules/ink/build/hooks/use-paste.js"() {
     "use strict";
     import_react25 = __toESM(require_react(), 1);
     await init_reconciler();
@@ -72651,43 +72584,43 @@ var init_use_paste = __esm({
   }
 });
 
-// node_modules/ink/build/hooks/use-app.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-app.js
 function useApp() {
   return (0, import_react26.use)(AppContext_default);
 }
 var import_react26;
 var init_use_app = __esm({
-  "node_modules/ink/build/hooks/use-app.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-app.js"() {
     "use strict";
     import_react26 = __toESM(require_react(), 1);
     init_AppContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-stdout.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-stdout.js
 var import_react27;
 var init_use_stdout = __esm({
-  "node_modules/ink/build/hooks/use-stdout.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-stdout.js"() {
     "use strict";
     import_react27 = __toESM(require_react(), 1);
     init_StdoutContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-stderr.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-stderr.js
 var import_react28;
 var init_use_stderr = __esm({
-  "node_modules/ink/build/hooks/use-stderr.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-stderr.js"() {
     "use strict";
     import_react28 = __toESM(require_react(), 1);
     init_StderrContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-focus.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-focus.js
 var import_react29;
 var init_use_focus = __esm({
-  "node_modules/ink/build/hooks/use-focus.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-focus.js"() {
     "use strict";
     import_react29 = __toESM(require_react(), 1);
     init_FocusContext();
@@ -72695,69 +72628,69 @@ var init_use_focus = __esm({
   }
 });
 
-// node_modules/ink/build/hooks/use-focus-manager.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-focus-manager.js
 var import_react30;
 var init_use_focus_manager = __esm({
-  "node_modules/ink/build/hooks/use-focus-manager.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-focus-manager.js"() {
     "use strict";
     import_react30 = __toESM(require_react(), 1);
     init_FocusContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-is-screen-reader-enabled.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-is-screen-reader-enabled.js
 var import_react31;
 var init_use_is_screen_reader_enabled = __esm({
-  "node_modules/ink/build/hooks/use-is-screen-reader-enabled.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-is-screen-reader-enabled.js"() {
     "use strict";
     import_react31 = __toESM(require_react(), 1);
     init_AccessibilityContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-cursor.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-cursor.js
 var import_react32;
 var init_use_cursor = __esm({
-  "node_modules/ink/build/hooks/use-cursor.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-cursor.js"() {
     "use strict";
     import_react32 = __toESM(require_react(), 1);
     init_CursorContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-animation.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-animation.js
 var import_react33;
 var init_use_animation = __esm({
-  "node_modules/ink/build/hooks/use-animation.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-animation.js"() {
     "use strict";
     import_react33 = __toESM(require_react(), 1);
     init_AnimationContext();
   }
 });
 
-// node_modules/ink/build/hooks/use-window-size.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-window-size.js
 var import_react34;
 var init_use_window_size = __esm({
-  "node_modules/ink/build/hooks/use-window-size.js"() {
+  "../phone-a-friend/node_modules/ink/build/hooks/use-window-size.js"() {
     "use strict";
     import_react34 = __toESM(require_react(), 1);
-    init_utils3();
+    init_utils4();
     init_use_stdout();
   }
 });
 
-// node_modules/ink/build/measure-element.js
+// ../phone-a-friend/node_modules/ink/build/measure-element.js
 var init_measure_element = __esm({
-  async "node_modules/ink/build/measure-element.js"() {
+  async "../phone-a-friend/node_modules/ink/build/measure-element.js"() {
     "use strict";
     await init_src();
   }
 });
 
-// node_modules/ink/build/hooks/use-box-metrics.js
+// ../phone-a-friend/node_modules/ink/build/hooks/use-box-metrics.js
 var import_react35;
 var init_use_box_metrics = __esm({
-  async "node_modules/ink/build/hooks/use-box-metrics.js"() {
+  async "../phone-a-friend/node_modules/ink/build/hooks/use-box-metrics.js"() {
     "use strict";
     import_react35 = __toESM(require_react(), 1);
     await init_dom();
@@ -72766,9 +72699,9 @@ var init_use_box_metrics = __esm({
   }
 });
 
-// node_modules/ink/build/index.js
+// ../phone-a-friend/node_modules/ink/build/index.js
 var init_build2 = __esm({
-  async "node_modules/ink/build/index.js"() {
+  async "../phone-a-friend/node_modules/ink/build/index.js"() {
     "use strict";
     await init_render();
     await init_render_to_string();
@@ -72796,9 +72729,9 @@ var init_build2 = __esm({
   }
 });
 
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../phone-a-friend/node_modules/react/cjs/react-jsx-runtime.production.js
 var require_react_jsx_runtime_production = __commonJS({
-  "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
+  "../phone-a-friend/node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
     "use strict";
     var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element");
     var REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment");
@@ -72826,9 +72759,9 @@ var require_react_jsx_runtime_production = __commonJS({
   }
 });
 
-// node_modules/react/cjs/react-jsx-runtime.development.js
+// ../phone-a-friend/node_modules/react/cjs/react-jsx-runtime.development.js
 var require_react_jsx_runtime_development = __commonJS({
-  "node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
+  "../phone-a-friend/node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
     "use strict";
     "production" !== process.env.NODE_ENV && (function() {
       function getComponentNameFromType(type) {
@@ -73097,9 +73030,9 @@ var require_react_jsx_runtime_development = __commonJS({
   }
 });
 
-// node_modules/react/jsx-runtime.js
+// ../phone-a-friend/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = __commonJS({
-  "node_modules/react/jsx-runtime.js"(exports, module) {
+  "../phone-a-friend/node_modules/react/jsx-runtime.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_jsx_runtime_production();
@@ -76245,7 +76178,7 @@ stderr: ${stderrTail(result.stderr)}` : "")
         );
       }
       if (err instanceof SpawnCliError) {
-        throw new AntigravityBackendError(formatAntigravitySpawnError(err));
+        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? "") ?? new AntigravityBackendError(formatAntigravitySpawnError(err));
       }
       if (err instanceof BackendError) {
         throw new AntigravityBackendError(err.message);
@@ -76480,6 +76413,28 @@ stderr: ${stderrTail(stderr)}
 ${antigravityTimeoutRemediation(host)}
 partial output:
 ${partial}`
+  );
+}
+function printTimeoutExitError(err, host) {
+  const stderr = err.stderr ?? "";
+  const stdout = (err.stdout ?? "").trim();
+  let partial = stdout;
+  let finishedReason;
+  try {
+    const payload = JSON.parse(stdout);
+    if (payload && typeof payload === "object") {
+      finishedReason = payload.finished_reason;
+      partial = typeof payload.response === "string" ? payload.response.trim() : "";
+    }
+  } catch {
+  }
+  const timedOut = PRINT_TIMEOUT_PATTERN.test(stderr) || /"reason"\s*:\s*"print_timeout"/.test(stderr) || finishedReason === "print_timeout";
+  if (!timedOut) return null;
+  if (partial) return partialTimeoutError(partial, stderr, host);
+  return new AntigravityBackendError(
+    `antigravity hit its print timeout before it produced an answer; raise --timeout to allow more time
+stderr: ${stderrTail(stderr)}
+${antigravityTimeoutRemediation(host)}`
   );
 }
 function formatAntigravitySpawnError(err) {
@@ -76832,7 +76787,11 @@ function itemEvents(phase, item) {
     }
     case "error": {
       if (phase !== "item.completed") return [];
-      return [{ type: "error", message: String(record.message ?? "Codex item error"), data: { itemId } }];
+      const message = String(record.message ?? "Codex item error");
+      if (record.severity === "warning") {
+        return [{ type: "activity", message: `Warning: ${message}`, data: { itemId, severity: "warning" } }];
+      }
+      return [{ type: "error", message, data: { itemId } }];
     }
     default:
       return [];
@@ -76863,8 +76822,13 @@ function codexEventsFromLine(line) {
       const message = typeof error2?.message === "string" ? error2.message : "unknown error";
       return [{ type: "turn_failed", message: `Codex turn failed: ${message}` }];
     }
-    case "error":
-      return [{ type: "error", message: typeof event.message === "string" ? event.message : "Codex error" }];
+    case "error": {
+      const message = typeof event.message === "string" ? event.message : "Codex error";
+      if (event.severity === "warning") {
+        return [{ type: "activity", message: `Warning: ${message}`, data: { severity: "warning" } }];
+      }
+      return [{ type: "error", message }];
+    }
     case "item.started":
     case "item.updated":
     case "item.completed":
@@ -77632,10 +77596,28 @@ function extractClaudeSchemaOutput(stdout) {
   } catch {
     return stdout;
   }
-  if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) && Object.prototype.hasOwnProperty.call(parsed, "structured_output")) {
-    return JSON.stringify(parsed.structured_output);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return stdout;
+  const envelope = parsed;
+  if (envelope.is_error === true) {
+    throw new ClaudeBackendError(`claude reported an error: ${claudeEnvelopeDetail(envelope)}`);
+  }
+  if (Object.prototype.hasOwnProperty.call(envelope, "structured_output")) {
+    return JSON.stringify(envelope.structured_output);
+  }
+  if (envelope.type === "result") {
+    throw new ClaudeBackendError(
+      `claude returned no structured_output for the requested schema (Claude Code 2.1.353 fixed one cause; run claude --version): ${claudeEnvelopeDetail(envelope)}`
+    );
   }
   return stdout;
+}
+var CLAUDE_ENVELOPE_DETAIL_CHARS = 500;
+function claudeEnvelopeDetail(envelope) {
+  const result = typeof envelope.result === "string" ? envelope.result.trim() : "";
+  if (result) {
+    return result.length > CLAUDE_ENVELOPE_DETAIL_CHARS ? `${result.slice(0, CLAUDE_ENVELOPE_DETAIL_CHARS)}\u2026` : result;
+  }
+  return typeof envelope.subtype === "string" && envelope.subtype ? envelope.subtype : "no detail";
 }
 function claudeMaxTurns(env3) {
   const value = env3.CLAUDE_MAX_TURNS?.trim();
@@ -78265,7 +78247,17 @@ var GrokBackendError = class extends BackendError {
     this.name = "GrokBackendError";
   }
 };
-var FINISHED_STOP_REASONS = /* @__PURE__ */ new Set(["stop", "length", "end_turn"]);
+var FINISHED_STOP_REASONS = /* @__PURE__ */ new Set(["stop", "end_turn"]);
+var TRUNCATED_STOP_REASONS = /* @__PURE__ */ new Set(["max_tokens", "length"]);
+function grokStopFailure(stopReason) {
+  const reason = typeof stopReason === "string" ? stopReason : "missing";
+  if (TRUNCATED_STOP_REASONS.has(reason)) {
+    return new GrokBackendError(
+      `Grok stopped at its output token limit (stopReason: ${reason}), so the answer is incomplete and was not returned. Ask for a shorter answer or narrow the request.`
+    );
+  }
+  return new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
+}
 function isGrokHostEnv(env3) {
   return env3.GROK_AGENT === "1" || env3.PHONE_A_FRIEND_HOST?.toLowerCase() === "grok";
 }
@@ -78334,10 +78326,27 @@ function buildGrokArgs(opts) {
   return args;
 }
 function structuredText(record) {
-  const key = Object.hasOwn(record, "structured_output") ? "structured_output" : "structuredOutput";
-  if (!Object.hasOwn(record, key)) return null;
-  const value = record[key];
+  const error2 = typeof record.structuredOutputError === "string" ? record.structuredOutputError.trim() : "";
+  if (error2) throw new GrokBackendError(`Grok did not produce structured output: ${error2}`);
+  let value;
+  if (Object.hasOwn(record, "structured_output")) {
+    value = record.structured_output;
+  } else if (Object.hasOwn(record, "structuredOutput")) {
+    value = record.structuredOutput;
+    if (value === null || value === void 0) {
+      throw new GrokBackendError("Grok did not produce structured output (structured_output is missing).");
+    }
+  } else {
+    return null;
+  }
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+function grokEnvelopeErrorDetail(record) {
+  for (const key of ["structuredOutputError", "result", "message", "subtype"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim() !== "") return value.trim();
+  }
+  return "no detail";
 }
 function parseGrokEnvelope(stdout, opts = {}) {
   let parsed;
@@ -78355,13 +78364,16 @@ function parseGrokEnvelope(stdout, opts = {}) {
     throw new GrokBackendError(`Grok returned an error: ${message}`);
   }
   const sessionId = typeof record.sessionId === "string" && record.sessionId.trim() !== "" ? record.sessionId : null;
+  if (TRUNCATED_STOP_REASONS.has(record.stopReason)) throw grokStopFailure(record.stopReason);
   const structured = opts.schema ? structuredText(record) : null;
+  if (record.is_error === true) {
+    throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
+  }
   const text = structured ?? record.text;
   if (isFinishedGrokStop(record.stopReason) && typeof text === "string" && text.trim() !== "") {
     return { text, sessionId };
   }
-  const reason = typeof record.stopReason === "string" ? record.stopReason : "missing";
-  throw new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
+  throw grokStopFailure(record.stopReason);
 }
 function textFromAcpUpdate(record) {
   const params = record.params;
@@ -78552,10 +78564,7 @@ var GrokBackend = class {
       if (piece.sessionId) sessionId = piece.sessionId;
       if (piece.finished) {
         finished = true;
-        if (!isFinishedGrokStop(piece.stopReason)) {
-          const reason = piece.stopReason ?? "missing";
-          throw new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
-        }
+        if (!isFinishedGrokStop(piece.stopReason)) throw grokStopFailure(piece.stopReason);
       }
       return piece.text;
     };
@@ -78616,7 +78625,7 @@ registerBackend(GROK_BACKEND);
 import { existsSync as existsSync12, readFileSync as readFileSync13 } from "fs";
 import { spawnSync as spawnSync2 } from "child_process";
 
-// node_modules/commander/lib/error.js
+// ../phone-a-friend/node_modules/commander/lib/error.js
 var CommanderError = class extends Error {
   /**
    * Constructs the CommanderError class
@@ -78645,7 +78654,7 @@ var InvalidArgumentError = class extends CommanderError {
   }
 };
 
-// node_modules/commander/lib/argument.js
+// ../phone-a-friend/node_modules/commander/lib/argument.js
 var Argument = class {
   /**
    * Initialize a new command argument with the given name and description.
@@ -78766,7 +78775,7 @@ function humanReadableArgName(arg) {
   return arg.required ? "<" + nameOutput + ">" : "[" + nameOutput + "]";
 }
 
-// node_modules/commander/lib/command.js
+// ../phone-a-friend/node_modules/commander/lib/command.js
 import { EventEmitter } from "events";
 import childProcess from "child_process";
 import path from "path";
@@ -78774,7 +78783,7 @@ import fs from "fs";
 import process2 from "process";
 import { stripVTControlCharacters as stripVTControlCharacters2 } from "util";
 
-// node_modules/commander/lib/help.js
+// ../phone-a-friend/node_modules/commander/lib/help.js
 import { stripVTControlCharacters } from "util";
 var Help = class {
   constructor() {
@@ -79366,7 +79375,7 @@ ${itemIndentStr}`);
   }
 };
 
-// node_modules/commander/lib/option.js
+// ../phone-a-friend/node_modules/commander/lib/option.js
 var Option = class {
   /**
    * Initialize a new `Option` with the given `flags` and `description`.
@@ -79672,7 +79681,7 @@ function splitOptionFlags(flags) {
   return { shortFlag, longFlag };
 }
 
-// node_modules/commander/lib/suggestSimilar.js
+// ../phone-a-friend/node_modules/commander/lib/suggestSimilar.js
 var maxDistance = 3;
 function editDistance(a, b) {
   if (Math.abs(a.length - b.length) > maxDistance)
@@ -79747,7 +79756,7 @@ function suggestSimilar(word, candidates) {
   return "";
 }
 
-// node_modules/commander/lib/command.js
+// ../phone-a-friend/node_modules/commander/lib/command.js
 var Command = class _Command extends EventEmitter {
   /**
    * Initialize a new `Command`.
@@ -81985,21 +81994,21 @@ function useColor() {
   return void 0;
 }
 
-// node_modules/commander/index.js
+// ../phone-a-friend/node_modules/commander/index.js
 var program = new Command();
 
-// node_modules/ora/index.js
+// ../phone-a-friend/node_modules/ora/index.js
 init_source();
 import process9 from "process";
 import { stripVTControlCharacters as stripVTControlCharacters3 } from "util";
 
-// node_modules/cli-cursor/index.js
+// ../phone-a-friend/node_modules/cli-cursor/index.js
 import process6 from "process";
 
-// node_modules/restore-cursor/index.js
+// ../phone-a-friend/node_modules/restore-cursor/index.js
 import process5 from "process";
 
-// node_modules/mimic-function/index.js
+// ../phone-a-friend/node_modules/mimic-function/index.js
 var copyProperty = (to, from, property, ignoreNonConfigurable) => {
   if (property === "length" || property === "prototype") {
     return;
@@ -82045,7 +82054,7 @@ function mimicFunction(to, from, { ignoreNonConfigurable = false } = {}) {
   return to;
 }
 
-// node_modules/onetime/index.js
+// ../phone-a-friend/node_modules/onetime/index.js
 var calledFunctions = /* @__PURE__ */ new WeakMap();
 var onetime = (function_, options = {}) => {
   if (typeof function_ !== "function") {
@@ -82076,7 +82085,7 @@ onetime.callCount = (function_) => {
 };
 var onetime_default = onetime;
 
-// node_modules/restore-cursor/index.js
+// ../phone-a-friend/node_modules/restore-cursor/index.js
 init_mjs();
 var terminal = process5.stderr.isTTY ? process5.stderr : process5.stdout.isTTY ? process5.stdout : void 0;
 var restoreCursor = terminal ? onetime_default(() => {
@@ -82087,7 +82096,7 @@ var restoreCursor = terminal ? onetime_default(() => {
 };
 var restore_cursor_default = restoreCursor;
 
-// node_modules/cli-cursor/index.js
+// ../phone-a-friend/node_modules/cli-cursor/index.js
 var isHidden = false;
 var cliCursor = {};
 cliCursor.show = (writableStream = process6.stderr) => {
@@ -82117,7 +82126,7 @@ cliCursor.toggle = (force, writableStream) => {
 };
 var cli_cursor_default = cliCursor;
 
-// node_modules/cli-spinners/spinners.json
+// ../phone-a-friend/node_modules/cli-spinners/spinners.json
 var spinners_default = {
   dots: {
     interval: 80,
@@ -83816,11 +83825,11 @@ var spinners_default = {
   }
 };
 
-// node_modules/cli-spinners/index.js
+// ../phone-a-friend/node_modules/cli-spinners/index.js
 var cli_spinners_default = spinners_default;
 var spinnersList = Object.keys(spinners_default);
 
-// node_modules/log-symbols/symbols.js
+// ../phone-a-friend/node_modules/log-symbols/symbols.js
 var symbols_exports = {};
 __export(symbols_exports, {
   error: () => error,
@@ -83829,7 +83838,7 @@ __export(symbols_exports, {
   warning: () => warning
 });
 
-// node_modules/yoctocolors/base.js
+// ../phone-a-friend/node_modules/yoctocolors/base.js
 import tty2 from "tty";
 var hasColors = tty2?.WriteStream?.prototype?.hasColors?.() ?? false;
 var format = (open, close) => {
@@ -83899,7 +83908,7 @@ var bgMagentaBright = format(105, 49);
 var bgCyanBright = format(106, 49);
 var bgWhiteBright = format(107, 49);
 
-// node_modules/is-unicode-supported/index.js
+// ../phone-a-friend/node_modules/is-unicode-supported/index.js
 import process7 from "process";
 function isUnicodeSupported() {
   const { env: env3 } = process7;
@@ -83910,24 +83919,24 @@ function isUnicodeSupported() {
   return Boolean(env3.WT_SESSION) || Boolean(env3.TERMINUS_SUBLIME) || env3.ConEmuTask === "{cmd::Cmder}" || TERM_PROGRAM === "Terminus-Sublime" || TERM_PROGRAM === "vscode" || TERM === "xterm-256color" || TERM === "alacritty" || TERM === "rxvt-unicode" || TERM === "rxvt-unicode-256color" || env3.TERMINAL_EMULATOR === "JetBrains-JediTerm";
 }
 
-// node_modules/log-symbols/symbols.js
+// ../phone-a-friend/node_modules/log-symbols/symbols.js
 var _isUnicodeSupported = isUnicodeSupported();
 var info = blue(_isUnicodeSupported ? "\u2139" : "i");
 var success = green(_isUnicodeSupported ? "\u2714" : "\u221A");
 var warning = yellow(_isUnicodeSupported ? "\u26A0" : "\u203C");
 var error = red(_isUnicodeSupported ? "\u2716" : "\xD7");
 
-// node_modules/ora/index.js
+// ../phone-a-friend/node_modules/ora/index.js
 init_string_width();
 
-// node_modules/is-interactive/index.js
+// ../phone-a-friend/node_modules/is-interactive/index.js
 function isInteractive({ stream = process.stdout } = {}) {
   return Boolean(
     stream && stream.isTTY && process.env.TERM !== "dumb" && !("CI" in process.env)
   );
 }
 
-// node_modules/stdin-discarder/index.js
+// ../phone-a-friend/node_modules/stdin-discarder/index.js
 import process8 from "process";
 var ASCII_ETX_CODE = 3;
 var StdinDiscarder = class {
@@ -83993,7 +84002,7 @@ var StdinDiscarder = class {
 var stdinDiscarder = new StdinDiscarder();
 var stdin_discarder_default = Object.freeze(stdinDiscarder);
 
-// node_modules/ora/index.js
+// ../phone-a-friend/node_modules/ora/index.js
 var SYNCHRONIZED_OUTPUT_ENABLE = "\x1B[?2026h";
 var SYNCHRONIZED_OUTPUT_DISABLE = "\x1B[?2026l";
 var TRUNCATION_MESSAGE = "... (content truncated to fit terminal)";
@@ -84631,7 +84640,7 @@ init_backends();
 init_installer();
 
 // src/setup.ts
-init_dist18();
+init_dist19();
 init_detection();
 init_config();
 init_installer();
@@ -86099,7 +86108,7 @@ async function run(argv) {
       const isFirstRun = !existsSync12(paths.user);
       const isTTY = process.stdout.isTTY && process.env.TERM !== "dumb";
       if (isTTY && isFirstRun) {
-        const { select } = await Promise.resolve().then(() => (init_dist18(), dist_exports));
+        const { select } = await Promise.resolve().then(() => (init_dist19(), dist_exports));
         console.log("");
         console.log(banner("AI coding agent relay"));
         console.log("");
@@ -86143,7 +86152,7 @@ async function run(argv) {
       }
       if (isTTY) {
         if (!isPluginInstalled()) {
-          const { select } = await Promise.resolve().then(() => (init_dist18(), dist_exports));
+          const { select } = await Promise.resolve().then(() => (init_dist19(), dist_exports));
           console.log("");
           console.log(banner("AI coding agent relay"));
           console.log("");

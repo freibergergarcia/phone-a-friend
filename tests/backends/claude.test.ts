@@ -422,15 +422,40 @@ describe('ClaudeBackend', () => {
     expect(JSON.parse(result)).toBe('hello');
   });
 
-  it('schema mode: falls back to raw stdout when structured_output is absent', async () => {
+  it('schema mode: fails when a result envelope has no structured_output, naming its result text', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
-    // Some envelopes may not carry structured_output; do not swallow output.
-    const raw = JSON.stringify({ type: 'result', result: 'plain text' });
+    // Returning the envelope made the wrapper look like the answer.
+    const raw = JSON.stringify({ type: 'result', subtype: 'success', result: 'plain text' });
     mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
 
-    const result = await CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }));
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' })))
+      .rejects.toThrow(/no structured_output for the requested schema.*plain text/);
+  });
 
-    expect(result).toBe(raw);
+  it('schema mode: fails on is_error even when subtype is success', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    // Headless docs: an API error ends the run with is_error true and subtype "success".
+    const raw = JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'API Error: 529 Overloaded' });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' })))
+      .rejects.toThrow('claude reported an error: API Error: 529 Overloaded');
+  });
+
+  it('schema mode: is_error wins over a structured_output that is present', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ type: 'result', is_error: true, result: 'boom', structured_output: { ok: true } });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).rejects.toThrow(/reported an error: boom/);
+  });
+
+  it('schema mode: returns JSON that is not a result envelope as it is', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ ok: true });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).resolves.toBe(raw);
   });
 
   it('schema mode: falls back to raw stdout when stdout is not valid JSON', async () => {
