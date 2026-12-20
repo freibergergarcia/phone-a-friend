@@ -6279,7 +6279,7 @@ function runCodexCommand(args, codexHome) {
     const result = execFileSync4(args[0], args.slice(1), {
       encoding: "utf-8",
       stdio: ["pipe", "pipe", "pipe"],
-      ...codexHome ? { env: { ...process.env, CODEX_HOME: codexHome } } : {}
+      env: { ...process.env, CODEX_HOME: codexConfigRoot(codexHome) }
     });
     return { code: 0, output: result.trim() };
   } catch (err) {
@@ -6309,46 +6309,51 @@ function registeredCodexMarketplace(codexHome) {
     const config = parse(readFileSync9(join10(codexConfigRoot(codexHome), "config.toml"), "utf-8"));
     const marketplaces = config.marketplaces;
     const entry = marketplaces?.[CODEX_MARKETPLACE_NAME];
-    if (!entry || typeof entry.source !== "string") return null;
+    if (!entry || typeof entry.source !== "string" || entry.source.trim() === "") return null;
     if (entry.source_type === "local") return { kind: "local", path: entry.source };
-    if (entry.source_type === "git") return { kind: "git", source: entry.source };
+    if (entry.source_type === "git") {
+      return typeof entry.ref === "string" && entry.ref !== "" ? { kind: "git", source: entry.source, ref: entry.ref } : { kind: "git", source: entry.source };
+    }
     return { kind: "other", type: typeof entry.source_type === "string" ? entry.source_type : "unknown" };
   } catch {
     return null;
   }
 }
-function codexPluginRecorded(codexHome) {
+function codexPluginListed(codexHome) {
+  const list = runCodexCommand(["codex", "plugin", "list", "--json", "-m", CODEX_MARKETPLACE_NAME], codexHome);
+  if (list.code !== 0) return null;
   try {
-    const config = parse(readFileSync9(join10(codexConfigRoot(codexHome), "config.toml"), "utf-8"));
-    const plugins = config.plugins;
-    return Boolean(plugins && Object.hasOwn(plugins, `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`));
+    const parsed = JSON.parse(list.output);
+    if (!Array.isArray(parsed.installed)) return null;
+    return parsed.installed.some((plugin) => {
+      const entry = plugin;
+      return entry?.pluginId === `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}` && entry.installed !== false;
+    });
   } catch {
-    return false;
+    return null;
   }
-}
-function githubSlug(source) {
-  const match = /^(?:https:\/\/github\.com\/|git@github\.com:)?([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(source.trim());
-  return match ? match[1].toLowerCase() : null;
 }
 function describeCodexMarketplace(registration) {
   if (registration.kind === "local") return `folder ${registration.path}`;
   if (registration.kind === "git") {
-    const slug = githubSlug(registration.source);
-    return slug ? `GitHub ${slug}` : `git ${registration.source}`;
+    if (registration.source === CODEX_GITHUB_URL && !registration.ref) return `GitHub ${GITHUB_REPO}`;
+    return `git ${registration.source}${registration.ref ? `#${registration.ref}` : ""}`;
   }
   return `a ${registration.type} source`;
 }
 function describeCodexSource(source) {
   return source === GITHUB_REPO ? `GitHub ${GITHUB_REPO}` : `folder ${source}`;
 }
-function codexRegistrationArgument(registration) {
-  if (registration.kind === "local") return registration.path;
-  if (registration.kind === "git") return registration.source;
+function codexRegistrationArguments(registration) {
+  if (registration?.kind === "local") return [registration.path];
+  if (registration?.kind === "git") {
+    return registration.ref ? [registration.source, "--ref", registration.ref] : [registration.source];
+  }
   return null;
 }
 function sameCodexSource(registration, source) {
   if (source === GITHUB_REPO) {
-    return registration.kind === "git" && githubSlug(registration.source) === GITHUB_REPO.toLowerCase();
+    return registration.kind === "git" && registration.source === CODEX_GITHUB_URL && !registration.ref;
   }
   return registration.kind === "local" && canonicalDir(registration.path) === canonicalDir(source);
 }
@@ -6362,14 +6367,16 @@ function codexMarketplaceStatus(repoRoot, codexHome) {
     expected,
     matches,
     missingPath: registered?.kind === "local" && !existsSync7(registered.path),
-    pafOwned: registered?.kind === "local" && !matches && isPafOwnedRegistration({ kind: "directory", path: registered.path }, resolvedRepo)
+    // Not gated on !matches: if Codex refuses a source PaF reads as this
+    // install's (a hand-edited symlink path, say; Codex 0.179.0 itself stores
+    // a symlinked folder resolved), the folder is still provably PaF's.
+    pafOwned: registered?.kind === "local" && isPafOwnedRegistration({ kind: "directory", path: registered.path }, resolvedRepo)
   };
 }
 function isCodexDifferentSourceRefusal(output) {
   return /already added from a different source/i.test(output);
 }
-function repointCodexMarketplace(opts) {
-  const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
+function repointCodexMarketplace(status, opts) {
   const from = status.registered ? describeCodexMarketplace(status.registered) : "another source";
   const missing = status.missingPath ? " (that folder no longer exists)" : "";
   const to = describeCodexSource(opts.source);
@@ -6382,7 +6389,18 @@ function repointCodexMarketplace(opts) {
       ]
     };
   }
-  const hadPlugin = codexPluginRecorded(opts.codexHome);
+  const previous = codexRegistrationArguments(status.registered);
+  if (previous === null) {
+    const config = join10(codexConfigRoot(opts.codexHome), "config.toml");
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_repoint: skipped (the current registration could not be read from ${config}, so it could not be restored if the switch failed)`,
+        `  Run \`codex plugin marketplace remove ${CODEX_MARKETPLACE_NAME}\`, then this command again.`
+      ]
+    };
+  }
+  const listedBefore = codexPluginListed(opts.codexHome);
   const removed = runCodexCommand(["codex", "plugin", "marketplace", "remove", CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
     return {
@@ -6395,16 +6413,19 @@ function repointCodexMarketplace(opts) {
   }
   const added = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
   if (added.code === 0) return { ok: true, lines: [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`] };
-  const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
-  const restored = previous !== null && runCodexCommand(["codex", "plugin", "marketplace", "add", previous], opts.codexHome).code === 0;
+  const restored = runCodexCommand(["codex", "plugin", "marketplace", "add", ...previous], opts.codexHome).code === 0;
   const lines = [
     `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
     ...added.output ? [`  output: ${added.output}`] : []
   ];
-  if (restored && hadPlugin) {
+  if (restored && listedBefore === true && codexPluginListed(opts.codexHome) === false) {
     const plugin = runCodexCommand(["codex", "plugin", "add", `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
-    lines.push(`- codex_cli_plugin_add: ${plugin.code === 0 || looksLikeCodexAlready(plugin.output) ? "ok" : "failed"} (reinstalled from ${from})`);
-    if (plugin.code !== 0 && plugin.output) lines.push(`  output: ${plugin.output}`);
+    if (plugin.code === 0 || looksLikeCodexAlready(plugin.output)) {
+      lines.push(`- codex_cli_plugin_add: ok (reinstalled from ${from})`);
+    } else {
+      lines.push(`- codex_cli_plugin_add: failed (could not reinstall from ${from})`);
+      if (plugin.output) lines.push(`  output: ${plugin.output}`);
+    }
   }
   return { ok: false, restored, lines };
 }
@@ -6416,21 +6437,28 @@ function syncCodexPluginRegistration(opts) {
     lines.push("- codex_cli: skipped (codex binary not found)");
     return lines;
   }
-  const add = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
-  if (isCodexDifferentSourceRefusal(add.output)) {
-    const repoint = repointCodexMarketplace(opts);
-    lines.push(...repoint.lines);
-    if (!repoint.ok) {
-      if (!repoint.restored) lines.push("- codex_cli_plugin_add: skipped (the marketplace was not switched)");
+  const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
+  let repoint = status.registered !== null && !status.matches;
+  if (!repoint) {
+    const add = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
+    if (isCodexDifferentSourceRefusal(add.output)) {
+      repoint = true;
+    } else if (add.code === 0 || status.matches && looksLikeCodexAlready(add.output)) {
+      lines.push("- codex_cli_marketplace_add: ok");
+    } else {
+      lines.push("- codex_cli_marketplace_add: failed");
+      if (add.output) lines.push(`  output: ${add.output}`);
+      lines.push("- codex_cli_plugin_add: skipped (the marketplace was not added)");
       return lines;
     }
-  } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {
-    lines.push("- codex_cli_marketplace_add: ok");
-  } else {
-    lines.push("- codex_cli_marketplace_add: failed");
-    if (add.output) lines.push(`  output: ${add.output}`);
-    lines.push("- codex_cli_plugin_add: skipped (the marketplace was not added)");
-    return lines;
+  }
+  if (repoint) {
+    const result = repointCodexMarketplace(status, opts);
+    lines.push(...result.lines);
+    if (!result.ok) {
+      if (!result.restored) lines.push("- codex_cli_plugin_add: skipped (the marketplace was not switched)");
+      return lines;
+    }
   }
   const plugin = runCodexCommand(["codex", "plugin", "add", `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
   if (plugin.code === 0 || looksLikeCodexAlready(plugin.output)) {
@@ -7094,7 +7122,7 @@ function verifyBackends() {
     hint: INSTALL_HINTS[name] ?? ""
   }));
 }
-var PLUGIN_NAME, MARKETPLACE_NAME, MOD_PLUGIN_NAME, LEGACY_MARKETPLACE_NAME, GITHUB_REPO, INSTALL_TARGETS, INSTALL_MODES, OPENCODE_SKILLS, CODEX_SKILLS, PI_SKILLS, GROK_SKILLS, PAF_NPM_NAME, PI_INSTALL_MARKER, CODEX_MARKETPLACE_NAME, OPENCODE_LEGACY_SKILLS, CODEX_LEGACY_SKILLS, InstallerError, CODEX_FORCE_SYNC_FIX;
+var PLUGIN_NAME, MARKETPLACE_NAME, MOD_PLUGIN_NAME, LEGACY_MARKETPLACE_NAME, GITHUB_REPO, INSTALL_TARGETS, INSTALL_MODES, OPENCODE_SKILLS, CODEX_SKILLS, PI_SKILLS, GROK_SKILLS, PAF_NPM_NAME, PI_INSTALL_MARKER, CODEX_MARKETPLACE_NAME, OPENCODE_LEGACY_SKILLS, CODEX_LEGACY_SKILLS, InstallerError, CODEX_GITHUB_URL, CODEX_FORCE_SYNC_FIX;
 var init_installer = __esm({
   "src/installer.ts"() {
     "use strict";
@@ -7124,6 +7152,7 @@ var init_installer = __esm({
         this.name = "InstallerError";
       }
     };
+    CODEX_GITHUB_URL = `https://github.com/${GITHUB_REPO}.git`;
     CODEX_FORCE_SYNC_FIX = "`phone-a-friend plugin update --codex --force-marketplace-sync`";
   }
 });

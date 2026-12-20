@@ -528,6 +528,8 @@ describe('doctor', () => {
         mockDetectAll.mockResolvedValue(report);
         const result = await doctor.doctor();
         expect(result.output).toContain('--fast has no effect for --to grok');
+        expect(result.output).toContain('only in folders Grok trusts; `grok inspect` shows whether this one is');
+        expect(result.output).toContain('PaF turns Grok\'s cross-session memory off for relays (GROK_MEMORY=0)');
         expect(result.exitCode).toBe((await doctor.doctor()).exitCode);
 
         const absent = makeReport();

@@ -111,7 +111,7 @@ dist/                Built bundle (committed, self-contained)
   - **Sandbox is an allow list plus a permission mode.** `read-only` and `workspace-write` both send `--permission-mode dontAsk` and `--deny Bash`. `read-only` allows Read and Grep under `--sandbox read-only` and also sends `--deny Edit`. CLI allows merge with project rules, so a project Edit allow would otherwise survive `dontAsk`, and Grok's read-only sandbox still permits writes under `/tmp` and `~/.grok`. `workspace-write` adds Edit under `--sandbox workspace` and does not deny it. On grok 1.0.62 the documented allow filters are Bash, Edit, Read, Grep, MCPTool, WebFetch, and WebSearch; Edit creates files, and there is no Write filter. `deny` wins over `allow`. `danger-full-access` sends `--sandbox off --permission-mode bypassPermissions` with no allow or deny list. `dontAsk` and `bypassPermissions` are values `grok --help` lists on 1.0.62.
   - **Inherited host marker.** Grok sets `GROK_AGENT=1` on every process it starts, so a later `--to grok` from any of those processes is refused. `inferHost()` still prefers an explicit `PHONE_A_FRIEND_HOST`, then `CLAUDECODE=1`, and only then `GROK_AGENT=1`.
   - **Recursion guard.** `--to grok` is refused when `GROK_AGENT=1` (Grok sets it on every child) or `PHONE_A_FRIEND_HOST=grok`, before a second grok process starts.
-  - A missing `grok` binary is optional in doctor, same as pi and OpenCode. When the binary is present, doctor prints an advisory: `--fast` has no effect, and `--cwd` still loads project instructions.
+  - A missing `grok` binary is optional in doctor, same as pi and OpenCode. When the binary is present, doctor prints an advisory: `--fast` has no effect, a relay loads project instructions only in folders Grok trusts (`grok inspect` shows whether one is), and relays run with `GROK_MEMORY=0`.
 - xAI backend in `src/backends/xai.ts` (Responses HTTP API, `XAI_API_KEY` auth, default `grok-4.6`, `store: false`, transcript replay). Web and X search run only on a bare prompt: when the prompt or replayed history has `GIT_DIFF_HEADING`, `CONTEXT_HEADING` or a `diff --git` line, no tools are sent and stderr says so. Other pasted text is not detected. Only assistant messages count as the answer, and a refusal with no answer text is an error
 - Stream parsers in `src/stream-parsers.ts` — SSE (OpenAI-compatible), NDJSON (Ollama), Claude JSON snapshots, OpenCode NDJSON events
 - Backend detection (CLI + Local + API + Host) in `src/detection.ts`
@@ -547,19 +547,33 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   whose name is registered from another source: exit 1, `already added from a
   different source; remove it before adding this source`. PaF used to match
   "already added" in that text and print `ok`. It now reads the registration
-  from `$CODEX_HOME/config.toml` (`[marketplaces.<name>]`, `source_type`
-  `local` or `git`) and applies Claude's rule: a folder PaF can prove it made
-  is repointed automatically, anything else is kept and the fix is printed
-  (`plugin update --codex --force-marketplace-sync`), and, as for Claude,
-  nothing is installed from a catalog PaF declined to switch. Every `codex`
-  command runs with the `CODEX_HOME` PaF read the registration from,
-  uninstall included. A repoint is `marketplace
-  remove`, `marketplace add`, then the usual `plugin add`: `remove` drops the
-  plugin from `codex plugin list` but keeps its `enabled` entry, and `plugin
-  add` installs it from the new source. A failed add re-adds the old source and, when `config.toml` recorded the
-  plugin before the remove, installs it again from that restored catalog.
-  Doctor prints the same advisory (`codexMarketplaceAdvisory()`). npm installs
-  register GitHub (`codexMarketplaceSource`), checkouts their folder.
+  from `$CODEX_HOME/config.toml` first (`[marketplaces.<name>]`, `source_type`
+  `local` or `git`, `source`, optional `ref`) and applies Claude's rule: a
+  folder PaF can prove it made is repointed automatically, anything else is
+  kept and the fix is printed (`plugin update --codex
+  --force-marketplace-sync`), and, as for Claude, nothing is installed from a
+  catalog PaF declined to switch. The refusal text is still caught, for a
+  registration PaF could not read or one Codex compares differently (Codex
+  itself stores a symlinked folder resolved). An "already" error counts as `ok` only when
+  `config.toml` shows this install's source.
+  - **Matching.** Codex stores `owner/repo` and the `.git`-less HTTPS URL as
+    `https://github.com/<owner>/<repo>.git`, compares case-sensitively, and
+    treats a `ref` as part of the source, so PaF matches exactly that URL
+    with no `ref`; an SSH URL, other casing or a ref is a different source.
+  - **Repoint** is `marketplace remove`, `marketplace add`, then the usual
+    `plugin add`. `remove` keeps the plugin's `config.toml` entry and cache,
+    and a re-add lists the plugin again with its old `enabled` value. A
+    failed add re-adds the old source (with `--ref` when it had one) and runs
+    `plugin add` only if `codex plugin list --json` listed the plugin before
+    the remove and no longer does, so a disabled plugin stays disabled. A
+    registration PaF cannot read back is never removed, even with the flag:
+    PaF prints the `codex plugin marketplace remove` command instead.
+  - Every `codex` command runs with `CODEX_HOME` set to the folder PaF read
+    (`codexConfigRoot()`), uninstall included, also when the variable is
+    unset or empty in PaF's environment.
+  - Doctor prints the same advisory (`codexMarketplaceAdvisory()`). npm
+    installs register GitHub (`codexMarketplaceSource`), checkouts their
+    folder.
 - Tests: `tests/installer.test.ts` ("Claude marketplace source and stale
   registrations") stubs `CLAUDE_CONFIG_DIR` and `XDG_CONFIG_HOME` for every
   test, so the suite never reads or writes the real Claude or PaF config.

@@ -684,15 +684,17 @@ export function isGrokInstalled(grokHome?: string): boolean {
 }
 
 /**
- * Run `codex`. With `codexHome`, the child gets that `CODEX_HOME`, so the
- * registry PaF read (see registeredCodexMarketplace) is the one Codex changes.
+ * Run `codex` with `CODEX_HOME` set to the folder PaF reads
+ * (`codexConfigRoot()`), so the registry PaF read (see
+ * registeredCodexMarketplace) is always the one Codex changes, including when
+ * `CODEX_HOME` is unset or empty in PaF's own environment.
  */
 function runCodexCommand(args: string[], codexHome?: string): { code: number; output: string } {
   try {
     const result = execFileSync(args[0], args.slice(1), {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
-      ...(codexHome ? { env: { ...process.env, CODEX_HOME: codexHome } } : {}),
+      env: { ...process.env, CODEX_HOME: codexConfigRoot(codexHome) },
     });
     return { code: 0, output: result.trim() };
   } catch (err: unknown) {
@@ -760,51 +762,72 @@ export function codexMarketplaceSource(resolvedRepo: string): string {
 
 /**
  * A marketplace as Codex records it in `$CODEX_HOME/config.toml`:
- * `[marketplaces.<name>]` with `source_type` (`local` or `git`) and `source`
- * (verified on 0.179.0; a GitHub slug is stored as its https `.git` URL).
+ * `[marketplaces.<name>]` with `source_type` (`local` or `git`), `source`,
+ * and `ref` when one was given (verified on 0.179.0).
  */
 export type CodexMarketplaceRegistration =
   | { kind: 'local'; path: string }
-  | { kind: 'git'; source: string }
+  | { kind: 'git'; source: string; ref?: string }
   | { kind: 'other'; type: string };
 
-/** The registered source of PaF's Codex marketplace, or null when absent or unreadable. */
+/**
+ * The URL Codex stores for this repository. It normalizes `owner/repo` and the
+ * `.git`-less HTTPS URL to it, compares sources case-sensitively, and treats a
+ * `ref` as part of the source (verified on 0.179.0: a mixed-case slug, or the
+ * slug without the registered ref, is "a different source").
+ */
+const CODEX_GITHUB_URL = `https://github.com/${GITHUB_REPO}.git`;
+
+/**
+ * The registered source of PaF's Codex marketplace, or null when absent or
+ * unreadable. A blank `source` is unreadable: it names no folder or URL.
+ */
 export function registeredCodexMarketplace(codexHome?: string): CodexMarketplaceRegistration | null {
   try {
     const config = tomlParse(readFileSync(join(codexConfigRoot(codexHome), 'config.toml'), 'utf-8')) as Record<string, unknown>;
     const marketplaces = config.marketplaces as Record<string, unknown> | undefined;
     const entry = marketplaces?.[CODEX_MARKETPLACE_NAME] as Record<string, unknown> | undefined;
-    if (!entry || typeof entry.source !== 'string') return null;
+    if (!entry || typeof entry.source !== 'string' || entry.source.trim() === '') return null;
     if (entry.source_type === 'local') return { kind: 'local', path: entry.source };
-    if (entry.source_type === 'git') return { kind: 'git', source: entry.source };
+    if (entry.source_type === 'git') {
+      return typeof entry.ref === 'string' && entry.ref !== ''
+        ? { kind: 'git', source: entry.source, ref: entry.ref }
+        : { kind: 'git', source: entry.source };
+    }
     return { kind: 'other', type: typeof entry.source_type === 'string' ? entry.source_type : 'unknown' };
   } catch {
     return null;
   }
 }
 
-/** True when `$CODEX_HOME/config.toml` records PaF's plugin (`[plugins."<plugin>@<marketplace>"]`). */
-function codexPluginRecorded(codexHome?: string): boolean {
+/**
+ * Whether Codex lists PaF's plugin as installed, from
+ * `codex plugin list --json`; null when the list cannot be read. The config
+ * entry is not evidence: `marketplace remove` keeps both the
+ * `[plugins."<plugin>@<marketplace>"]` entry and the plugin cache, and a
+ * re-add of the marketplace lists the plugin again with its old `enabled`
+ * value (verified on 0.179.0).
+ */
+function codexPluginListed(codexHome?: string): boolean | null {
+  const list = runCodexCommand(['codex', 'plugin', 'list', '--json', '-m', CODEX_MARKETPLACE_NAME], codexHome);
+  if (list.code !== 0) return null;
   try {
-    const config = tomlParse(readFileSync(join(codexConfigRoot(codexHome), 'config.toml'), 'utf-8')) as Record<string, unknown>;
-    const plugins = config.plugins as Record<string, unknown> | undefined;
-    return Boolean(plugins && Object.hasOwn(plugins, `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`));
+    const parsed = JSON.parse(list.output) as { installed?: unknown };
+    if (!Array.isArray(parsed.installed)) return null;
+    return parsed.installed.some((plugin) => {
+      const entry = plugin as Record<string, unknown> | null;
+      return entry?.pluginId === `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}` && entry.installed !== false;
+    });
   } catch {
-    return false;
+    return null;
   }
-}
-
-/** `owner/repo` (lowercase) of a GitHub slug or URL, or null for anything else. */
-function githubSlug(source: string): string | null {
-  const match = /^(?:https:\/\/github\.com\/|git@github\.com:)?([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(source.trim());
-  return match ? match[1].toLowerCase() : null;
 }
 
 export function describeCodexMarketplace(registration: CodexMarketplaceRegistration): string {
   if (registration.kind === 'local') return `folder ${registration.path}`;
   if (registration.kind === 'git') {
-    const slug = githubSlug(registration.source);
-    return slug ? `GitHub ${slug}` : `git ${registration.source}`;
+    if (registration.source === CODEX_GITHUB_URL && !registration.ref) return `GitHub ${GITHUB_REPO}`;
+    return `git ${registration.source}${registration.ref ? `#${registration.ref}` : ''}`;
   }
   return `a ${registration.type} source`;
 }
@@ -814,16 +837,19 @@ function describeCodexSource(source: string): string {
   return source === GITHUB_REPO ? `GitHub ${GITHUB_REPO}` : `folder ${source}`;
 }
 
-function codexRegistrationArgument(registration: CodexMarketplaceRegistration): string | null {
-  if (registration.kind === 'local') return registration.path;
-  if (registration.kind === 'git') return registration.source;
+/** The `codex plugin marketplace add` arguments that recreate a registration, or null when PaF cannot. */
+function codexRegistrationArguments(registration: CodexMarketplaceRegistration | null): string[] | null {
+  if (registration?.kind === 'local') return [registration.path];
+  if (registration?.kind === 'git') {
+    return registration.ref ? [registration.source, '--ref', registration.ref] : [registration.source];
+  }
   return null;
 }
 
 /** `source` is a `codexMarketplaceSource()` value: the GitHub slug or an absolute folder. */
 function sameCodexSource(registration: CodexMarketplaceRegistration, source: string): boolean {
   if (source === GITHUB_REPO) {
-    return registration.kind === 'git' && githubSlug(registration.source) === GITHUB_REPO.toLowerCase();
+    return registration.kind === 'git' && registration.source === CODEX_GITHUB_URL && !registration.ref;
   }
   return registration.kind === 'local' && canonicalDir(registration.path) === canonicalDir(source);
 }
@@ -849,7 +875,10 @@ export function codexMarketplaceStatus(repoRoot: string, codexHome?: string): Co
     expected,
     matches,
     missingPath: registered?.kind === 'local' && !existsSync(registered.path),
-    pafOwned: registered?.kind === 'local' && !matches
+    // Not gated on !matches: if Codex refuses a source PaF reads as this
+    // install's (a hand-edited symlink path, say; Codex 0.179.0 itself stores
+    // a symlinked folder resolved), the folder is still provably PaF's.
+    pafOwned: registered?.kind === 'local'
       && isPafOwnedRegistration({ kind: 'directory', path: registered.path }, resolvedRepo),
   };
 }
@@ -867,22 +896,20 @@ function isCodexDifferentSourceRefusal(output: string): boolean {
 const CODEX_FORCE_SYNC_FIX = '`phone-a-friend plugin update --codex --force-marketplace-sync`';
 
 /**
- * Repoint a Codex marketplace Codex refused to replace: remove, then add this
- * install's source. `marketplace remove` drops the plugin from
- * `codex plugin list` but keeps its `enabled` entry, and the caller's
- * `plugin add` installs it again from the new source (verified on 0.179.0).
- * Automatic only when PaF can prove it made the old registration; otherwise
- * the registration is kept and the fix is printed. A failed add re-adds the
- * old source and, when the plugin was recorded before the remove, installs it
- * again from that restored catalog, so a failed repoint leaves Codex as it was.
+ * Repoint a Codex marketplace registered from another source: remove, then
+ * add this install's source. Codex has no "change source", and the caller's
+ * `plugin add` installs the plugin from the new catalog. Automatic only when
+ * PaF can prove it made the old registration; otherwise the registration is
+ * kept and the fix is printed. A registration PaF cannot read back is never
+ * removed, since a failed add could not restore it. A failed add re-adds the
+ * old source; the re-add lists the plugin again from its kept cache, and the
+ * plugin is reinstalled only if Codex listed it before the remove and no
+ * longer does, so a failed repoint leaves Codex as it was.
  */
-function repointCodexMarketplace(opts: {
-  source: string;
-  resolvedRepo: string;
-  force: boolean;
-  codexHome?: string;
-}): { ok: boolean; restored?: boolean; lines: string[] } {
-  const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
+function repointCodexMarketplace(
+  status: CodexMarketplaceStatus,
+  opts: { source: string; force: boolean; codexHome?: string },
+): { ok: boolean; restored?: boolean; lines: string[] } {
   const from = status.registered ? describeCodexMarketplace(status.registered) : 'another source';
   const missing = status.missingPath ? ' (that folder no longer exists)' : '';
   const to = describeCodexSource(opts.source);
@@ -897,7 +924,19 @@ function repointCodexMarketplace(opts: {
     };
   }
 
-  const hadPlugin = codexPluginRecorded(opts.codexHome);
+  const previous = codexRegistrationArguments(status.registered);
+  if (previous === null) {
+    const config = join(codexConfigRoot(opts.codexHome), 'config.toml');
+    return {
+      ok: false,
+      lines: [
+        `- codex_cli_marketplace_repoint: skipped (the current registration could not be read from ${config}, so it could not be restored if the switch failed)`,
+        `  Run \`codex plugin marketplace remove ${CODEX_MARKETPLACE_NAME}\`, then this command again.`,
+      ],
+    };
+  }
+
+  const listedBefore = codexPluginListed(opts.codexHome);
   const removed = runCodexCommand(['codex', 'plugin', 'marketplace', 'remove', CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
     return {
@@ -911,17 +950,19 @@ function repointCodexMarketplace(opts: {
   const added = runCodexCommand(['codex', 'plugin', 'marketplace', 'add', opts.source], opts.codexHome);
   if (added.code === 0) return { ok: true, lines: [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`] };
 
-  const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
-  const restored = previous !== null
-    && runCodexCommand(['codex', 'plugin', 'marketplace', 'add', previous], opts.codexHome).code === 0;
+  const restored = runCodexCommand(['codex', 'plugin', 'marketplace', 'add', ...previous], opts.codexHome).code === 0;
   const lines = [
     `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
     ...(added.output ? [`  output: ${added.output}`] : []),
   ];
-  if (restored && hadPlugin) {
+  if (restored && listedBefore === true && codexPluginListed(opts.codexHome) === false) {
     const plugin = runCodexCommand(['codex', 'plugin', 'add', `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
-    lines.push(`- codex_cli_plugin_add: ${plugin.code === 0 || looksLikeCodexAlready(plugin.output) ? 'ok' : 'failed'} (reinstalled from ${from})`);
-    if (plugin.code !== 0 && plugin.output) lines.push(`  output: ${plugin.output}`);
+    if (plugin.code === 0 || looksLikeCodexAlready(plugin.output)) {
+      lines.push(`- codex_cli_plugin_add: ok (reinstalled from ${from})`);
+    } else {
+      lines.push(`- codex_cli_plugin_add: failed (could not reinstall from ${from})`);
+      if (plugin.output) lines.push(`  output: ${plugin.output}`);
+    }
   }
   return { ok: false, restored, lines };
 }
@@ -941,25 +982,35 @@ function syncCodexPluginRegistration(opts: {
     return lines;
   }
 
-  const add = runCodexCommand(['codex', 'plugin', 'marketplace', 'add', opts.source], opts.codexHome);
-  if (isCodexDifferentSourceRefusal(add.output)) {
-    // Before this was handled, "already added" matched the refusal and PaF
-    // printed `ok` while Codex kept the old source.
-    const repoint = repointCodexMarketplace(opts);
-    lines.push(...repoint.lines);
-    // As for Claude: never install from a catalog PaF declined to switch.
-    if (!repoint.ok) {
-      // A restored rollback already reinstalled the plugin it had removed.
-      if (!repoint.restored) lines.push('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
+  // Read the registration first, as for Claude, rather than trusting the add's
+  // wording: before this, "already added" matched Codex's different-source
+  // refusal and PaF printed `ok` while Codex kept the old source.
+  const status = codexMarketplaceStatus(opts.resolvedRepo, opts.codexHome);
+  let repoint = status.registered !== null && !status.matches;
+  if (!repoint) {
+    const add = runCodexCommand(['codex', 'plugin', 'marketplace', 'add', opts.source], opts.codexHome);
+    if (isCodexDifferentSourceRefusal(add.output)) {
+      // A registration PaF could not read, or one Codex compares differently
+      // than PaF does, is only found out here.
+      repoint = true;
+    } else if (add.code === 0 || (status.matches && looksLikeCodexAlready(add.output))) {
+      lines.push('- codex_cli_marketplace_add: ok');
+    } else {
+      lines.push('- codex_cli_marketplace_add: failed');
+      if (add.output) lines.push(`  output: ${add.output}`);
+      lines.push('- codex_cli_plugin_add: skipped (the marketplace was not added)');
       return lines;
     }
-  } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {
-    lines.push('- codex_cli_marketplace_add: ok');
-  } else {
-    lines.push('- codex_cli_marketplace_add: failed');
-    if (add.output) lines.push(`  output: ${add.output}`);
-    lines.push('- codex_cli_plugin_add: skipped (the marketplace was not added)');
-    return lines;
+  }
+  if (repoint) {
+    const result = repointCodexMarketplace(status, opts);
+    lines.push(...result.lines);
+    // As for Claude: never install from a catalog PaF declined to switch.
+    if (!result.ok) {
+      // A restored rollback left the plugin as it was.
+      if (!result.restored) lines.push('- codex_cli_plugin_add: skipped (the marketplace was not switched)');
+      return lines;
+    }
   }
 
   const plugin = runCodexCommand(['codex', 'plugin', 'add', `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
