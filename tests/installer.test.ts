@@ -2731,6 +2731,16 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(codexEnvs.every((home: string | undefined) => home === codexHome)).toBe(true);
   });
 
+  it('skips plugin add when the marketplace add fails for another reason', () => {
+    mockCodex(['fail']);
+
+    const lines = install();
+
+    expect(lines).toContain('- codex_cli_marketplace_add: failed');
+    expect(lines).toContain('- codex_cli_plugin_add: skipped (the marketplace was not added)');
+    expect(codexCalls()).toEqual([`plugin marketplace add ${path.resolve(repo)}`]);
+  });
+
   it('still reports a re-add from the same source as ok', () => {
     writeRegistration('local', repo);
     mockCodex(['ok']);

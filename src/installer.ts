@@ -941,6 +941,8 @@ function syncCodexPluginRegistration(opts: {
   } else {
     lines.push('- codex_cli_marketplace_add: failed');
     if (add.output) lines.push(`  output: ${add.output}`);
+    lines.push('- codex_cli_plugin_add: skipped (the marketplace was not added)');
+    return lines;
   }
 
   const plugin = runCodexCommand(['codex', 'plugin', 'add', `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
