@@ -6376,6 +6376,12 @@ function codexMarketplaceStatus(repoRoot, codexHome) {
 function isCodexDifferentSourceRefusal(output) {
   return /already added from a different source/i.test(output);
 }
+function codexMarketplaceFix(status) {
+  if (codexRegistrationArguments(status.registered) === null) {
+    return `\`codex plugin marketplace remove ${CODEX_MARKETPLACE_NAME}\`, then \`phone-a-friend plugin update --codex\``;
+  }
+  return status.pafOwned ? "`phone-a-friend plugin update --codex`" : CODEX_FORCE_SYNC_FIX;
+}
 function repointCodexMarketplace(status, opts) {
   const from = status.registered ? describeCodexMarketplace(status.registered) : "another source";
   const missing = status.missingPath ? " (that folder no longer exists)" : "";
@@ -6385,7 +6391,7 @@ function repointCodexMarketplace(status, opts) {
       ok: false,
       lines: [
         `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
-        `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`
+        `  Codex keeps reading the old catalog. Run ${codexMarketplaceFix(status)} to switch it.`
       ]
     };
   }
@@ -85672,8 +85678,7 @@ function codexMarketplaceAdvisory(status) {
   const from = describeCodexMarketplace(status.registered);
   const missing = status.missingPath ? " (that folder no longer exists)" : "";
   const to = status.expected === GITHUB_REPO ? `GitHub ${GITHUB_REPO}` : `folder ${status.expected}`;
-  const fix = status.pafOwned ? "`phone-a-friend plugin update --codex`" : "`phone-a-friend plugin update --codex --force-marketplace-sync`";
-  return `Codex's ${MARKETPLACE_NAME} is registered from ${from}${missing}, but this install uses ${to}. Codex keeps reading the old catalog. Run ${fix} to switch it.`;
+  return `Codex's ${MARKETPLACE_NAME} is registered from ${from}${missing}, but this install uses ${to}. Codex keeps reading the old catalog. Run ${codexMarketplaceFix(status)} to switch it.`;
 }
 function collectOllamaAdvisories(version) {
   if (!version) {

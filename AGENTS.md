@@ -575,8 +575,9 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
     installs register GitHub (`codexMarketplaceSource`), checkouts their
     folder.
 - Tests: `tests/installer.test.ts` ("Claude marketplace source and stale
-  registrations") stubs `CLAUDE_CONFIG_DIR` and `XDG_CONFIG_HOME` for every
-  test, so the suite never reads or writes the real Claude or PaF config.
+  registrations", "Codex marketplace source and stale registrations") stubs
+  `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `XDG_CONFIG_HOME` for every test, so
+  the suite never reads or writes the real Claude, Codex or PaF config.
 
 ### Installing from the marketplace
 

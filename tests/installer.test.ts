@@ -2697,7 +2697,7 @@ describe('Codex marketplace source and stale registrations', () => {
 
   // Codex 0.179.0 stores a symlinked folder resolved; a hand-edited path can still differ.
   it('repoints a PaF-owned folder without asking when Codex refuses a source PaF reads as matching', () => {
-    const link = path.join(makeTempDir('paf-link-'), 'checkout');
+    const link = path.join(fs.mkdtempSync(path.join(isolatedEnvRoot, 'paf-link-')), 'checkout');
     fs.symlinkSync(repo, link);
     writeRegistration('local', link);
     expect(codexMarketplaceStatus(repo, codexHome)).toMatchObject({ matches: true, pafOwned: true });
@@ -2759,7 +2759,7 @@ describe('Codex marketplace source and stale registrations', () => {
   });
 
   it('repoints without asking when the old folder is another npm-style PaF install', () => {
-    const oldInstall = path.join(makeTempDir('paf-old-node-'), 'node_modules', '@freibergergarcia', 'phone-a-friend');
+    const oldInstall = path.join(fs.mkdtempSync(path.join(isolatedEnvRoot, 'paf-old-node-')), 'node_modules', '@freibergergarcia', 'phone-a-friend');
     fs.mkdirSync(oldInstall, { recursive: true });
     fs.writeFileSync(path.join(oldInstall, 'package.json'), JSON.stringify({ name: '@freibergergarcia/phone-a-friend' }));
     writeRegistration('local', oldInstall);
@@ -2863,8 +2863,13 @@ describe('Codex marketplace source and stale registrations', () => {
     fs.writeFileSync(path.join(codexHome, 'config.toml'), 'not = [valid');
     mockCodex(['refuse']);
 
-    expect(install()).toContain(
+    const kept = install();
+    expect(kept).toContain(
       `- codex_cli_marketplace_add: kept (phone-a-friend-marketplace is registered from another source; this install uses folder ${path.resolve(repo)})`,
+    );
+    // The flag would only refuse, so the unforced run names the Codex command.
+    expect(kept).toContain(
+      '  Codex keeps reading the old catalog. Run `codex plugin marketplace remove phone-a-friend-marketplace`, then `phone-a-friend plugin update --codex` to switch it.',
     );
 
     mockExecFileSync.mockClear();

@@ -82,6 +82,7 @@ vi.mock('../src/installer.js', async () => {
     describeClaudeMarketplaceSource: actual.describeClaudeMarketplaceSource,
     codexMarketplaceStatus: mockCodexMarketplaceStatus,
     describeCodexMarketplace: actual.describeCodexMarketplace,
+    codexMarketplaceFix: actual.codexMarketplaceFix,
     MARKETPLACE_NAME: actual.MARKETPLACE_NAME,
     GITHUB_REPO: actual.GITHUB_REPO,
   };
@@ -813,6 +814,20 @@ describe('Codex marketplace advisory', () => {
     expect(text).toContain('(that folder no longer exists)');
     expect(text).toContain('this install uses GitHub freibergergarcia/phone-a-friend');
     expect(text).toContain('`phone-a-friend plugin update --codex`');
+    expect(text).not.toContain('--force-marketplace-sync');
+  });
+
+  it('names the Codex remove command for a registration PaF cannot restore', async () => {
+    const { codexMarketplaceAdvisory } = await import('../src/doctor.js');
+    const text = codexMarketplaceAdvisory({
+      registered: { kind: 'other', type: 'npm' },
+      expected: 'freibergergarcia/phone-a-friend',
+      matches: false,
+      missingPath: false,
+      pafOwned: false,
+    });
+    expect(text).toContain('registered from a npm source');
+    expect(text).toContain('`codex plugin marketplace remove phone-a-friend-marketplace`, then `phone-a-friend plugin update --codex`');
     expect(text).not.toContain('--force-marketplace-sync');
   });
 

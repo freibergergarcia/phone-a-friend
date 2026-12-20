@@ -896,6 +896,18 @@ function isCodexDifferentSourceRefusal(output: string): boolean {
 const CODEX_FORCE_SYNC_FIX = '`phone-a-friend plugin update --codex --force-marketplace-sync`';
 
 /**
+ * The command that switches a stale registration. A registration PaF cannot
+ * read back is never removed by PaF (a failed add could not restore it), so
+ * the flag would only refuse: the user removes it with Codex instead.
+ */
+export function codexMarketplaceFix(status: CodexMarketplaceStatus): string {
+  if (codexRegistrationArguments(status.registered) === null) {
+    return `\`codex plugin marketplace remove ${CODEX_MARKETPLACE_NAME}\`, then \`phone-a-friend plugin update --codex\``;
+  }
+  return status.pafOwned ? '`phone-a-friend plugin update --codex`' : CODEX_FORCE_SYNC_FIX;
+}
+
+/**
  * Repoint a Codex marketplace registered from another source: remove, then
  * add this install's source. Codex has no "change source", and the caller's
  * `plugin add` installs the plugin from the new catalog. Automatic only when
@@ -919,7 +931,7 @@ function repointCodexMarketplace(
       ok: false,
       lines: [
         `- codex_cli_marketplace_add: kept (${CODEX_MARKETPLACE_NAME} is registered from ${from}${missing}; this install uses ${to})`,
-        `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`,
+        `  Codex keeps reading the old catalog. Run ${codexMarketplaceFix(status)} to switch it.`,
       ],
     };
   }
