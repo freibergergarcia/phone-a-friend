@@ -6274,11 +6274,12 @@ function isGrokInstalled(grokHome) {
     return isPafOwnedPiSkill(target, name);
   });
 }
-function runCodexCommand(args) {
+function runCodexCommand(args, codexHome) {
   try {
     const result = execFileSync4(args[0], args.slice(1), {
       encoding: "utf-8",
-      stdio: ["pipe", "pipe", "pipe"]
+      stdio: ["pipe", "pipe", "pipe"],
+      ...codexHome ? { env: { ...process.env, CODEX_HOME: codexHome } } : {}
     });
     return { code: 0, output: result.trim() };
   } catch (err) {
@@ -6369,17 +6370,17 @@ function repointCodexMarketplace(opts) {
       `  Codex keeps reading the old catalog. Run ${CODEX_FORCE_SYNC_FIX} to switch it.`
     ];
   }
-  const removed = runCodexCommand(["codex", "plugin", "marketplace", "remove", CODEX_MARKETPLACE_NAME]);
+  const removed = runCodexCommand(["codex", "plugin", "marketplace", "remove", CODEX_MARKETPLACE_NAME], opts.codexHome);
   if (removed.code !== 0) {
     return [
       `- codex_cli_marketplace_repoint: failed (could not remove the registration from ${from})`,
       ...removed.output ? [`  output: ${removed.output}`] : []
     ];
   }
-  const added = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source]);
+  const added = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
   if (added.code === 0) return [`- codex_cli_marketplace_repoint: ok (${from} -> ${to})`];
   const previous = status.registered ? codexRegistrationArgument(status.registered) : null;
-  const restored = previous !== null && runCodexCommand(["codex", "plugin", "marketplace", "add", previous]).code === 0;
+  const restored = previous !== null && runCodexCommand(["codex", "plugin", "marketplace", "add", previous], opts.codexHome).code === 0;
   return [
     `- codex_cli_marketplace_repoint: failed (${restored ? `restored ${from}` : `${from} could not be restored`})`,
     ...added.output ? [`  output: ${added.output}`] : []
@@ -6393,7 +6394,7 @@ function syncCodexPluginRegistration(opts) {
     lines.push("- codex_cli: skipped (codex binary not found)");
     return lines;
   }
-  const add = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source]);
+  const add = runCodexCommand(["codex", "plugin", "marketplace", "add", opts.source], opts.codexHome);
   if (isCodexDifferentSourceRefusal(add.output)) {
     lines.push(...repointCodexMarketplace(opts));
   } else if (add.code === 0 || looksLikeCodexAlready(add.output)) {
@@ -6402,7 +6403,7 @@ function syncCodexPluginRegistration(opts) {
     lines.push("- codex_cli_marketplace_add: failed");
     if (add.output) lines.push(`  output: ${add.output}`);
   }
-  const plugin = runCodexCommand(["codex", "plugin", "add", `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`]);
+  const plugin = runCodexCommand(["codex", "plugin", "add", `${PLUGIN_NAME}@${CODEX_MARKETPLACE_NAME}`], opts.codexHome);
   if (plugin.code === 0 || looksLikeCodexAlready(plugin.output)) {
     lines.push("- codex_cli_plugin_add: ok");
   } else {

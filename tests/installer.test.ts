@@ -2702,6 +2702,19 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL}`);
   });
 
+  it('runs every codex command against the CODEX_HOME it read the registration from', () => {
+    writeRegistration('git', GITHUB_URL);
+    mockCodex(['refuse', 'ok']);
+
+    install({ forceMarketplaceSync: true });
+
+    const codexEnvs = mockExecFileSync.mock.calls
+      .filter((call: unknown[]) => call[0] === 'codex')
+      .map((call: unknown[]) => (call[2] as { env?: Record<string, string> }).env?.CODEX_HOME);
+    expect(codexEnvs).toHaveLength(4);
+    expect(codexEnvs.every((home: string | undefined) => home === codexHome)).toBe(true);
+  });
+
   it('still reports a re-add from the same source as ok', () => {
     writeRegistration('local', repo);
     mockCodex(['ok']);
