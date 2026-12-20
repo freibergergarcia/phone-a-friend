@@ -153,7 +153,7 @@ export class AntigravityBackend implements Backend {
         );
       }
       if (err instanceof SpawnCliError) {
-        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? '')
+        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? '', jsonEnvelope)
           ?? new AntigravityBackendError(formatAntigravitySpawnError(err));
       }
       if (err instanceof BackendError) {
@@ -479,19 +479,27 @@ function partialTimeoutError(partial: string, stderr: string, host: string): Ant
  * `finished_reason: "print_timeout"`. Older agy exited 0 and the success path
  * caught it. Returns null for any other failure.
  */
-function printTimeoutExitError(err: SpawnCliError, host: string): AntigravityBackendError | null {
+function printTimeoutExitError(
+  err: SpawnCliError,
+  host: string,
+  jsonEnvelope: boolean,
+): AntigravityBackendError | null {
   const stderr = err.stderr ?? '';
   const stdout = (err.stdout ?? '').trim();
+  // Text mode: stdout is the partial answer itself, even when it parses as JSON.
   let partial = stdout;
   let finishedReason: unknown;
-  try {
-    const payload = JSON.parse(stdout) as Record<string, unknown>;
-    if (payload && typeof payload === 'object') {
-      finishedReason = payload.finished_reason;
-      partial = typeof payload.response === 'string' ? payload.response.trim() : '';
+  if (jsonEnvelope) {
+    try {
+      const payload = JSON.parse(stdout) as unknown;
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        const envelope = payload as Record<string, unknown>;
+        finishedReason = envelope.finished_reason;
+        partial = typeof envelope.response === 'string' ? envelope.response.trim() : '';
+      }
+    } catch {
+      // Not an envelope: keep stdout as the partial answer.
     }
-  } catch {
-    // Text mode: stdout is the partial answer itself.
   }
   const timedOut = PRINT_TIMEOUT_PATTERN.test(stderr)
     || /"reason"\s*:\s*"print_timeout"/.test(stderr)

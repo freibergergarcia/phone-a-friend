@@ -363,7 +363,9 @@ describe('grok backend', () => {
     });
   });
 
-  it.each([false, 0, null, { n: 2 }])('serializes structured output %j instead of prose', (value) => {
+  // A string schema's value is the bare string (verified on 1.0.116), so it
+  // must be quoted to stay JSON.
+  it.each([false, 0, null, { n: 2 }, 'hello', ''])('serializes structured output %j instead of prose', (value) => {
     expect(parseGrokEnvelope(envelope('prose', 'end_turn', { structured_output: value }), { schema: true }).text).toBe(JSON.stringify(value));
   });
 
@@ -386,6 +388,22 @@ describe('grok backend', () => {
     it('throws on structuredOutput null without an error field', () => {
       expect(() => parseGrokEnvelope(envelope('prose', 'end_turn', { structuredOutput: null }), { schema: true }))
         .toThrow(/did not produce structured output/);
+    });
+
+    it('throws when a schema run carries neither structured key (no fallback to the text)', () => {
+      expect(() => parseGrokEnvelope(envelope('{"n":2}', 'end_turn'), { schema: true }))
+        .toThrow(/did not produce structured output/);
+    });
+
+    it('reports the upstream error, not a missing schema value, when is_error is set', () => {
+      const failed = envelope('', 'end_turn', {
+        type: 'result',
+        subtype: 'success',
+        is_error: true,
+        result: 'upstream 500',
+        structuredOutput: null,
+      });
+      expect(() => parseGrokEnvelope(failed, { schema: true })).toThrow('Grok reported an error: upstream 500');
     });
 
     it('names structuredOutputError when only is_error is checked (no schema requested)', () => {

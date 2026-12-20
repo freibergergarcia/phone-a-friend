@@ -273,6 +273,27 @@ describe('AntigravityBackend', () => {
     })).rejects.toThrow(/print timeout before it produced an answer/);
   });
 
+  it('recognizes an exit-3 print timeout from the AGY_ERROR reason alone', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    const agyErrorOnly = AGY_TIMEOUT_EXIT_STDERR.split('\n').filter((line) => line.startsWith('AGY_ERROR')).join('\n');
+    mockSpawn.mockImplementation(() => fakeChild(3, '', agyErrorOnly));
+    await expect(ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {},
+    })).rejects.toThrow(/print timeout before it produced an answer/);
+  });
+
+  it.each(['{"step":1}', '[1, 2]'])('keeps a text-mode partial answer that parses as JSON (%s)', async (stdout) => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    mockSpawn.mockImplementation(() => fakeChild(3, stdout, AGY_TIMEOUT_EXIT_STDERR));
+    const error = await ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {},
+    }).catch((err) => err);
+    expect(error.message).toContain('returned partial output; raise --timeout');
+    expect(error.message.endsWith(`partial output:\n${stdout}`)).toBe(true);
+  });
+
   it('keeps only the tail of long stderr in errors', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
     mockSpawn.mockImplementation(() => fakeChild(0, '', `${'x'.repeat(5000)}END`));

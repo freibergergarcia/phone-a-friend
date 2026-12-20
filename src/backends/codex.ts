@@ -492,9 +492,10 @@ function itemEvents(phase: string, item: unknown): BackendEvent[] {
     case 'error': {
       if (phase !== 'item.completed') return [];
       const message = String(record.message ?? 'Codex item error');
-      // Since 0.178.0 Codex sends warnings (config deprecations, a project
-      // AGENTS.md over its byte budget) as `error` items with
-      // `severity: "warning"` on runs that succeed.
+      // Codex 0.178.0 added `severity` (Codex #66906): warnings (config
+      // deprecations, a project AGENTS.md over its byte budget) arrive as
+      // `error` items with `severity: "warning"` on runs that succeed
+      // (verified on 0.179.0).
       if (record.severity === 'warning') {
         return [{ type: 'activity', message: `Warning: ${message}`, data: { itemId, severity: 'warning' } }];
       }

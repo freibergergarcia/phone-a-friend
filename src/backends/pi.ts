@@ -237,6 +237,13 @@ function piMessageText(message: Record<string, unknown>): string {
     .join('\n');
 }
 
+function piTruncatedError(): PiBackendError {
+  return new PiBackendError(
+    "pi's model stopped at its output token limit (stopReason: \"length\"), so the answer is incomplete " +
+      "and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.",
+  );
+}
+
 /**
  * The final answer of a finished run, failing closed. JSON mode exits 0 even
  * when the response failed, so the verdict comes from the last assistant
@@ -264,12 +271,7 @@ function piAnswer(transcript: PiTranscript, ctx: { stderr?: string } = {}): stri
   }
 
   const stopReason = finalAssistant.stopReason;
-  if (stopReason === 'length') {
-    throw new PiBackendError(
-      "pi's model stopped at its output token limit (stopReason: \"length\"), so the answer is incomplete " +
-        "and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.",
-    );
-  }
+  if (stopReason === 'length') throw piTruncatedError();
   if (stopReason !== 'stop') {
     const shown = typeof stopReason === 'string' ? `"${stopReason}"` : 'no stop reason';
     throw new PiBackendError(`pi ended with ${shown} instead of a final answer.`);
@@ -1000,6 +1002,9 @@ function piExitError(
 ): PiBackendError {
   const failure = piFailureDetail(finalAssistant);
   if (failure) return new PiBackendError(`pi reported an error: ${describePiFailure(failure)}`);
+  // pi -p exits 1 on a cut-off answer (since 1.2.0); JSON mode is not known to,
+  // but if it does the cause is the same.
+  if (finalAssistant?.stopReason === 'length') return piTruncatedError();
   if (isPiProviderWithoutModel(stderr)) return new PiBackendError(PI_PROVIDER_NEEDS_MODEL);
   const tail = stderrTail(stderr);
   return new PiBackendError(`pi exited with code ${exitCode ?? 'unknown'}${tail ? `: ${tail}` : '.'}`);

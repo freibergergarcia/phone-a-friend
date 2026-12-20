@@ -2816,6 +2816,11 @@ function piMessageText(message) {
   if (!Array.isArray(message.content)) return "";
   return message.content.map((block) => asRecord(block)).filter((block) => block?.type === "text" && typeof block.text === "string").map((block) => block.text).join("\n");
 }
+function piTruncatedError() {
+  return new PiBackendError(
+    `pi's model stopped at its output token limit (stopReason: "length"), so the answer is incomplete and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.`
+  );
+}
 function piAnswer(transcript, ctx = {}) {
   const { finalAssistant } = transcript;
   if (!finalAssistant) {
@@ -2827,11 +2832,7 @@ function piAnswer(transcript, ctx = {}) {
     throw new PiBackendError(`pi reported an error: ${describePiFailure(failure)}`);
   }
   const stopReason = finalAssistant.stopReason;
-  if (stopReason === "length") {
-    throw new PiBackendError(
-      `pi's model stopped at its output token limit (stopReason: "length"), so the answer is incomplete and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.`
-    );
-  }
+  if (stopReason === "length") throw piTruncatedError();
   if (stopReason !== "stop") {
     const shown = typeof stopReason === "string" ? `"${stopReason}"` : "no stop reason";
     throw new PiBackendError(`pi ended with ${shown} instead of a final answer.`);
@@ -3271,6 +3272,7 @@ function isPiProviderWithoutModel(stderr) {
 function piExitError(exitCode, finalAssistant, stderr) {
   const failure = piFailureDetail(finalAssistant);
   if (failure) return new PiBackendError(`pi reported an error: ${describePiFailure(failure)}`);
+  if (finalAssistant?.stopReason === "length") return piTruncatedError();
   if (isPiProviderWithoutModel(stderr)) return new PiBackendError(PI_PROVIDER_NEEDS_MODEL);
   const tail = stderrTail2(stderr);
   return new PiBackendError(`pi exited with code ${exitCode ?? "unknown"}${tail ? `: ${tail}` : "."}`);
@@ -76250,7 +76252,7 @@ stderr: ${stderrTail(result.stderr)}` : "")
         );
       }
       if (err instanceof SpawnCliError) {
-        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? "") ?? new AntigravityBackendError(formatAntigravitySpawnError(err));
+        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? "", jsonEnvelope) ?? new AntigravityBackendError(formatAntigravitySpawnError(err));
       }
       if (err instanceof BackendError) {
         throw new AntigravityBackendError(err.message);
@@ -76487,18 +76489,21 @@ partial output:
 ${partial}`
   );
 }
-function printTimeoutExitError(err, host) {
+function printTimeoutExitError(err, host, jsonEnvelope) {
   const stderr = err.stderr ?? "";
   const stdout = (err.stdout ?? "").trim();
   let partial = stdout;
   let finishedReason;
-  try {
-    const payload = JSON.parse(stdout);
-    if (payload && typeof payload === "object") {
-      finishedReason = payload.finished_reason;
-      partial = typeof payload.response === "string" ? payload.response.trim() : "";
+  if (jsonEnvelope) {
+    try {
+      const payload = JSON.parse(stdout);
+      if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+        const envelope = payload;
+        finishedReason = envelope.finished_reason;
+        partial = typeof envelope.response === "string" ? envelope.response.trim() : "";
+      }
+    } catch {
     }
-  } catch {
   }
   const timedOut = PRINT_TIMEOUT_PATTERN.test(stderr) || /"reason"\s*:\s*"print_timeout"/.test(stderr) || finishedReason === "print_timeout";
   if (!timedOut) return null;
@@ -78398,20 +78403,12 @@ function buildGrokArgs(opts) {
   return args;
 }
 function structuredText(record) {
-  const error2 = typeof record.structuredOutputError === "string" ? record.structuredOutputError.trim() : "";
-  if (error2) throw new GrokBackendError(`Grok did not produce structured output: ${error2}`);
-  let value;
-  if (Object.hasOwn(record, "structured_output")) {
-    value = record.structured_output;
-  } else if (Object.hasOwn(record, "structuredOutput")) {
-    value = record.structuredOutput;
-    if (value === null || value === void 0) {
-      throw new GrokBackendError("Grok did not produce structured output (structured_output is missing).");
-    }
-  } else {
-    return null;
+  if (Object.hasOwn(record, "structured_output")) return JSON.stringify(record.structured_output);
+  const value = record.structuredOutput;
+  if (value === null || value === void 0) {
+    throw new GrokBackendError("Grok did not produce structured output (structured_output is missing).");
   }
-  return typeof value === "string" ? value : JSON.stringify(value);
+  return JSON.stringify(value);
 }
 function grokEnvelopeErrorDetail(record) {
   for (const key of ["structuredOutputError", "result", "message", "subtype"]) {
@@ -78437,11 +78434,12 @@ function parseGrokEnvelope(stdout, opts = {}) {
   }
   const sessionId = typeof record.sessionId === "string" && record.sessionId.trim() !== "" ? record.sessionId : null;
   if (TRUNCATED_STOP_REASONS.has(record.stopReason)) throw grokStopFailure(record.stopReason);
-  const structured = opts.schema ? structuredText(record) : null;
+  const schemaError = typeof record.structuredOutputError === "string" ? record.structuredOutputError.trim() : "";
+  if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
   if (record.is_error === true) {
     throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
   }
-  const text = structured ?? record.text;
+  const text = opts.schema ? structuredText(record) : record.text;
   if (isFinishedGrokStop(record.stopReason) && typeof text === "string" && text.trim() !== "") {
     return { text, sessionId };
   }

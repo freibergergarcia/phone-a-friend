@@ -151,30 +151,25 @@ export interface GrokParsedResult {
 }
 
 /**
- * The schema value of an envelope, or null when the envelope carries no schema
- * field at all (the answer is then the envelope text).
+ * The schema answer of an envelope, as JSON text.
  *
- * When no answer fits the schema, Grok omits `structured_output`, sets
- * `structuredOutput: null` and `structuredOutputError`, and still exits 0
- * (Grok's headless docs). That is a failure, never the text `null`. A
- * `structured_output` that is present and null is a value: a schema may
- * allow a null root.
+ * Grok 1.0.116 sets both `structured_output` and `structuredOutput` on every
+ * schema run, as parsed values: an object schema gives an object, a string
+ * schema the bare string (verified live). So the value is always serialized,
+ * and an envelope with neither key is not an answer. When no answer fits the
+ * schema, Grok omits `structured_output`, sets `structuredOutput: null` and
+ * `structuredOutputError`, and still exits 0 (Grok's headless docs);
+ * `structuredOutputError` is checked by the caller before this runs. A
+ * `structured_output` that is present and null is a value: a schema may allow
+ * a null root.
  */
-function structuredText(record: Record<string, unknown>): string | null {
-  const error = typeof record.structuredOutputError === 'string' ? record.structuredOutputError.trim() : '';
-  if (error) throw new GrokBackendError(`Grok did not produce structured output: ${error}`);
-  let value: unknown;
-  if (Object.hasOwn(record, 'structured_output')) {
-    value = record.structured_output;
-  } else if (Object.hasOwn(record, 'structuredOutput')) {
-    value = record.structuredOutput;
-    if (value === null || value === undefined) {
-      throw new GrokBackendError('Grok did not produce structured output (structured_output is missing).');
-    }
-  } else {
-    return null;
+function structuredText(record: Record<string, unknown>): string {
+  if (Object.hasOwn(record, 'structured_output')) return JSON.stringify(record.structured_output);
+  const value = record.structuredOutput;
+  if (value === null || value === undefined) {
+    throw new GrokBackendError('Grok did not produce structured output (structured_output is missing).');
   }
-  return typeof value === 'string' ? value : JSON.stringify(value);
+  return JSON.stringify(value);
 }
 
 /** The most specific detail an `is_error: true` envelope offers. */
@@ -189,7 +184,7 @@ function grokEnvelopeErrorDetail(record: Record<string, unknown>): string {
 /**
  * Pull the answer out of Grok's `--output-format json` envelope.
  * Exit 0 is not success: only a finished stop reason with text is an answer.
- * With `--json-schema`, `structured_output` is the answer when Grok sets it.
+ * With `--json-schema`, the schema value is the answer and the text is never used.
  */
 export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {}): GrokParsedResult {
   let parsed: unknown;
@@ -212,14 +207,16 @@ export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {
     ? record.sessionId
     : null;
   if (TRUNCATED_STOP_REASONS.has(record.stopReason as string)) throw grokStopFailure(record.stopReason);
-  // A schema failure throws its own message before the generic is_error one.
-  const structured = opts.schema ? structuredText(record) : null;
-  // The 1.0.96 envelope also carries `is_error` and `subtype`, and a failed
-  // run can still exit 0 with a finished stop reason.
+  // Most specific first: the schema failure Grok names, then any error the
+  // envelope reports (1.0.96 and later carry `is_error`, and a failed run can
+  // exit 0 with a finished stop reason), and only then a missing schema value,
+  // so an upstream error is never reported as "structured output is missing".
+  const schemaError = typeof record.structuredOutputError === 'string' ? record.structuredOutputError.trim() : '';
+  if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
   if (record.is_error === true) {
     throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
   }
-  const text = structured ?? record.text;
+  const text = opts.schema ? structuredText(record) : record.text;
   if (
     isFinishedGrokStop(record.stopReason) &&
     typeof text === 'string' &&

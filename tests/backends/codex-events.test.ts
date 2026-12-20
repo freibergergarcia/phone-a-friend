@@ -91,8 +91,8 @@ describe('codexEventsFromLine', () => {
   });
 
   it('reports warning-severity error items as activity, not errors (Codex 0.178.0+)', () => {
-    // Seen on 0.177.4/0.179.0 on a successful run: config deprecations and an
-    // AGENTS.md over project_doc_max_bytes arrive as `error` items.
+    // Verified on 0.179.0 on a successful run: config deprecations and an
+    // AGENTS.md over project_doc_max_bytes arrive as warning `error` items.
     const message = 'Loaded only 32768 of 86996 bytes from `AGENTS.md`.';
     expect(codexEventsFromLine(line({ type: 'item.completed', item: { id: 'w1', type: 'error', severity: 'warning', message } })))
       .toEqual([{ type: 'activity', message: `Warning: ${message}`, data: { itemId: 'w1', severity: 'warning' } }]);
