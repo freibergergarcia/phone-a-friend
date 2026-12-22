@@ -28,6 +28,7 @@ import {
   claudePeerName,
   defaultClaudeRemediation,
   isClaudeAuthError,
+  extractClaudeSchemaOutput,
   isClaudeTurnLimit,
   supportsClaudePeerMessaging,
 } from '../../src/backends/claude.js';
@@ -442,6 +443,32 @@ describe('ClaudeBackend', () => {
       .rejects.toThrow('claude reported an error: API Error: 529 Overloaded');
   });
 
+  // `"verbose": true` in the user's settings: the transcript, not the envelope (2.1.354).
+  describe('schema mode with a verbose transcript', () => {
+    const transcript = (...tail: unknown[]) => JSON.stringify([
+      { type: 'system', subtype: 'init', session_id: 's' },
+      { type: 'assistant', message: { content: [] } },
+      ...tail,
+    ]);
+
+    it('returns the structured_output of the result event', () => {
+      expect(extractClaudeSchemaOutput(transcript({ type: 'result', subtype: 'success', structured_output: { ok: true } })))
+        .toBe('{"ok":true}');
+    });
+
+    it('fails on an is_error result, a result without structured_output, and no result at all', () => {
+      expect(() => extractClaudeSchemaOutput(transcript({ type: 'result', is_error: true, result: 'boom' })))
+        .toThrow('claude reported an error: boom');
+      expect(() => extractClaudeSchemaOutput(transcript({ type: 'result', result: 'plain text' })))
+        .toThrow(/no structured_output for the requested schema.*plain text/);
+      expect(() => extractClaudeSchemaOutput(transcript())).toThrow(/ended without a result/);
+    });
+
+    it('leaves an array that is not a transcript unchanged', () => {
+      for (const raw of ['[1,2,3]', '[]', '[null]']) expect(extractClaudeSchemaOutput(raw)).toBe(raw);
+    });
+  });
+
   it('schema mode: is_error wins over a structured_output that is present', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
     const raw = JSON.stringify({ type: 'result', is_error: true, result: 'boom', structured_output: { ok: true } });
@@ -611,6 +638,8 @@ describe('ClaudeBackend', () => {
     it('recognizes the text and JSON forms, and nothing else', () => {
       expect(isClaudeTurnLimit(TURN_LIMIT_TEXT_STDOUT)).toBe(true);
       expect(isClaudeTurnLimit(JSON.stringify(TURN_LIMIT_RESULT))).toBe(true);
+      expect(isClaudeTurnLimit(JSON.stringify([{ type: 'system' }, TURN_LIMIT_RESULT]))).toBe(true);
+      expect(isClaudeTurnLimit(JSON.stringify([{ type: 'system' }]))).toBe(false);
       expect(isClaudeTurnLimit('')).toBe(false);
       expect(isClaudeTurnLimit('The log says "Error: Reached max turns (3)" on line 4.')).toBe(false);
       expect(isClaudeTurnLimit(JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' }))).toBe(false);

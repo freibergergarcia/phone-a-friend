@@ -417,6 +417,46 @@ describe('grok backend', () => {
     });
   });
 
+  // Grok's headless docs: `result` is the same text as `text`; a hook stop adds
+  // `error`; a run that ended early has `subtype: "error"` and no reason.
+  describe('is_error reasons', () => {
+    const failed = (text: string, stopReason: string, extra: Record<string, unknown> = {}) =>
+      envelope(text, stopReason, { type: 'result', subtype: 'error', is_error: true, result: text, ...extra });
+    const messageOf = (stdout: string, opts = {}): string => {
+      try {
+        parseGrokEnvelope(stdout, opts);
+      } catch (err) {
+        return (err as Error).message;
+      }
+      return 'no error';
+    };
+
+    it.each(['max_turn_requests', 'cancelled'])('names the stop reason %s, never the partial answer', (reason) => {
+      expect(messageOf(failed('half a review', reason)))
+        .toBe(`Grok did not return a finished answer (stopReason: ${reason}).`);
+    });
+
+    it('names the hook message and the errors list', () => {
+      expect(messageOf(failed('half', 'hook_stopped', { error: 'Agent stopped by guard: build is frozen' })))
+        .toBe('Grok reported an error: Agent stopped by guard: build is frozen');
+      expect(messageOf(failed('half', 'end_turn', { errors: ['no answer fits'] })))
+        .toBe('Grok reported an error: no answer fits');
+    });
+
+    it('still fails when a finished run reports an error without a reason', () => {
+      expect(messageOf(failed('an answer', 'end_turn'))).toBe('Grok reported an error without a reason.');
+    });
+
+    it('bounds the reason', () => {
+      expect(messageOf(failed('', 'end_turn', { error: 'x'.repeat(2000) })).length).toBeLessThan(600);
+    });
+
+    it('names the output token limit before the schema error it causes', () => {
+      const cut = envelope('{"a":', 'max_tokens', { structuredOutput: null, structuredOutputError: 'not valid JSON' });
+      expect(messageOf(cut, { schema: true })).toMatch(/output token limit/);
+    });
+  });
+
   describe('isGrokHostEnv()', () => {
     it('matches the Grok child marker and the explicit host marker only', () => {
       expect(isGrokHostEnv({ GROK_AGENT: '1' })).toBe(true);

@@ -172,13 +172,25 @@ function structuredText(record: Record<string, unknown>): string {
   return JSON.stringify(value);
 }
 
-/** The most specific detail an `is_error: true` envelope offers. */
-function grokEnvelopeErrorDetail(record: Record<string, unknown>): string {
-  for (const key of ['structuredOutputError', 'result', 'message', 'subtype']) {
-    const value = record[key];
-    if (typeof value === 'string' && value.trim() !== '') return value.trim();
-  }
-  return 'no detail';
+const GROK_ERROR_DETAIL_CHARS = 500;
+
+/**
+ * The reason an `is_error: true` envelope gives, bounded, or null when it
+ * gives none. A hook stop puts its message in `error` and a schema failure
+ * lists its reason in `errors` (Grok's headless docs). `result` is documented
+ * as the same text as `text`, the partial answer of a run that ended early, so
+ * it counts only when it says something else.
+ */
+function grokEnvelopeErrorDetail(record: Record<string, unknown>): string | null {
+  const text = typeof record.text === 'string' ? record.text.trim() : '';
+  const errors = Array.isArray(record.errors) ? record.errors : [];
+  const candidates = [record.error, ...errors, record.structuredOutputError, record.message];
+  if (typeof record.result === 'string' && record.result.trim() !== text) candidates.push(record.result);
+  const detail = candidates
+    .find((value): value is string => typeof value === 'string' && value.trim() !== '')
+    ?.trim();
+  if (!detail) return null;
+  return detail.length > GROK_ERROR_DETAIL_CHARS ? `${detail.slice(0, GROK_ERROR_DETAIL_CHARS)}…` : detail;
 }
 
 /**
@@ -206,18 +218,19 @@ export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {
   const sessionId = typeof record.sessionId === 'string' && record.sessionId.trim() !== ''
     ? record.sessionId
     : null;
-  if (TRUNCATED_STOP_REASONS.has(record.stopReason as string)) throw grokStopFailure(record.stopReason);
-  // Most specific first: the schema failure Grok names, then any error the
-  // envelope reports (1.0.96 and later carry `is_error`, and a failed run can
+  // The cause first: the output token limit (a cut-off schema answer reports a
+  // schema error too), then the schema failure Grok names, then any error the
+  // envelope explains (1.0.96 and later carry `is_error`, and a failed run can
   // exit 0 with a finished stop reason), then an unfinished stop reason, and
   // only then a missing schema value, so an upstream error or an unfinished
   // run is never reported as "structured output is missing".
+  if (TRUNCATED_STOP_REASONS.has(record.stopReason as string)) throw grokStopFailure(record.stopReason);
   const schemaError = typeof record.structuredOutputError === 'string' ? record.structuredOutputError.trim() : '';
   if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
-  if (record.is_error === true) {
-    throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
-  }
+  const errorDetail = record.is_error === true ? grokEnvelopeErrorDetail(record) : null;
+  if (errorDetail) throw new GrokBackendError(`Grok reported an error: ${errorDetail}`);
   if (!isFinishedGrokStop(record.stopReason)) throw grokStopFailure(record.stopReason);
+  if (record.is_error === true) throw new GrokBackendError('Grok reported an error without a reason.');
   const text = opts.schema ? structuredText(record) : record.text;
   if (typeof text === 'string' && text.trim() !== '') return { text, sessionId };
   throw grokStopFailure(record.stopReason);

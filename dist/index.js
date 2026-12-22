@@ -77666,6 +77666,10 @@ function claudePeerName(sessionLabel, sessionId) {
   if (!slug) return "paf-relay";
   return slug.startsWith("paf-") ? slug : `paf-${slug}`;
 }
+function claudeResultEnvelope(parsed) {
+  if (!Array.isArray(parsed)) return parsed;
+  return parsed.filter((event) => event?.type === "result").at(-1);
+}
 function extractClaudeSchemaOutput(stdout) {
   let parsed;
   try {
@@ -77673,8 +77677,12 @@ function extractClaudeSchemaOutput(stdout) {
   } catch {
     return stdout;
   }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return stdout;
-  const envelope = parsed;
+  const result = claudeResultEnvelope(parsed);
+  if (result === void 0 && parsed[0]?.type === "system") {
+    throw new ClaudeBackendError("claude ended without a result for the requested schema");
+  }
+  if (typeof result !== "object" || result === null) return stdout;
+  const envelope = result;
   if (envelope.type === "result" && envelope.is_error === true) {
     throw new ClaudeBackendError(`claude reported an error: ${claudeEnvelopeDetail(envelope)}`);
   }
@@ -77703,8 +77711,7 @@ function claudeMaxTurns(env3) {
 function isClaudeTurnLimit(stdout) {
   if (/^Error: Reached max turns \(\d+\)\s*$/m.test(stdout)) return true;
   try {
-    const parsed = JSON.parse(stdout);
-    return isClaudeTurnLimitResult(parsed);
+    return isClaudeTurnLimitResult(claudeResultEnvelope(JSON.parse(stdout)));
   } catch {
     return false;
   }
@@ -78410,12 +78417,15 @@ function structuredText(record) {
   }
   return JSON.stringify(value);
 }
+var GROK_ERROR_DETAIL_CHARS = 500;
 function grokEnvelopeErrorDetail(record) {
-  for (const key of ["structuredOutputError", "result", "message", "subtype"]) {
-    const value = record[key];
-    if (typeof value === "string" && value.trim() !== "") return value.trim();
-  }
-  return "no detail";
+  const text = typeof record.text === "string" ? record.text.trim() : "";
+  const errors = Array.isArray(record.errors) ? record.errors : [];
+  const candidates = [record.error, ...errors, record.structuredOutputError, record.message];
+  if (typeof record.result === "string" && record.result.trim() !== text) candidates.push(record.result);
+  const detail = candidates.find((value) => typeof value === "string" && value.trim() !== "")?.trim();
+  if (!detail) return null;
+  return detail.length > GROK_ERROR_DETAIL_CHARS ? `${detail.slice(0, GROK_ERROR_DETAIL_CHARS)}\u2026` : detail;
 }
 function parseGrokEnvelope(stdout, opts = {}) {
   let parsed;
@@ -78436,10 +78446,10 @@ function parseGrokEnvelope(stdout, opts = {}) {
   if (TRUNCATED_STOP_REASONS.has(record.stopReason)) throw grokStopFailure(record.stopReason);
   const schemaError = typeof record.structuredOutputError === "string" ? record.structuredOutputError.trim() : "";
   if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
-  if (record.is_error === true) {
-    throw new GrokBackendError(`Grok reported an error: ${grokEnvelopeErrorDetail(record)}`);
-  }
+  const errorDetail = record.is_error === true ? grokEnvelopeErrorDetail(record) : null;
+  if (errorDetail) throw new GrokBackendError(`Grok reported an error: ${errorDetail}`);
   if (!isFinishedGrokStop(record.stopReason)) throw grokStopFailure(record.stopReason);
+  if (record.is_error === true) throw new GrokBackendError("Grok reported an error without a reason.");
   const text = opts.schema ? structuredText(record) : record.text;
   if (typeof text === "string" && text.trim() !== "") return { text, sessionId };
   throw grokStopFailure(record.stopReason);
