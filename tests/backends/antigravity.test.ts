@@ -225,6 +225,75 @@ describe('AntigravityBackend', () => {
     expect(onSessionCreated).not.toHaveBeenCalled();
   });
 
+  // agy 1.5.0+ exits 3 on its print timeout (stderr reproduced on 1.5.31).
+  const AGY_TIMEOUT_EXIT_STDERR =
+    '[agy] print timeout after 8s with turn in progress; returning partial output\n' +
+    'error: print timeout after 8s with the turn still in progress; the response is partial\n' +
+    'AGY_ERROR: {"short_error":"print timeout after 8s with the turn still in progress; the response is partial",' +
+    '"status":"DEADLINE_EXCEEDED","retryable":false,"reason":"print_timeout"}\n';
+
+  it.each([false, true])('turns an exit-3 print timeout with no output into the timeout remediation (session=%s)', async (persistSession) => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    mockSpawn.mockImplementation(() => fakeChild(3, '', AGY_TIMEOUT_EXIT_STDERR));
+    const error = await ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: { PHONE_A_FRIEND_HOST: 'codex' }, persistSession,
+    }).catch((err) => err);
+    expect(error).toBeInstanceOf(AntigravityBackendError);
+    expect(error.message).toMatch(/^antigravity hit its print timeout before it produced an answer; raise --timeout/);
+    expect(error.message).toContain('stderr: [agy] print timeout after 8s');
+    expect(error.message).toContain('danger-full-access');
+    expect(error.message).not.toContain('exited with code 3');
+  });
+
+  it.each([
+    [false, 'Unix began in 1969 at Bell Lab'],
+    [true, JSON.stringify({ conversation_id: 'agy-thread', status: 'DEADLINE_EXCEEDED', finished_reason: 'print_timeout', response: 'Unix began in 1969 at Bell Lab' })],
+  ])('reports the partial answer of an exit-3 print timeout (session=%s)', async (persistSession, stdout) => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    mockSpawn.mockImplementation(() => fakeChild(3, stdout, AGY_TIMEOUT_EXIT_STDERR));
+    const onSessionCreated = vi.fn();
+    const error = await ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {}, persistSession, onSessionCreated,
+    }).catch((err) => err);
+    expect(error).toBeInstanceOf(AntigravityBackendError);
+    expect(error.message).toContain('returned partial output; raise --timeout');
+    expect(error.message).toMatch(/partial output:\nUnix began in 1969 at Bell Lab$/);
+    expect(onSessionCreated).not.toHaveBeenCalled();
+  });
+
+  it('recognizes an exit-3 print timeout from the envelope finished_reason alone', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    const stdout = JSON.stringify({ status: 'DEADLINE_EXCEEDED', finished_reason: 'print_timeout', response: '' });
+    mockSpawn.mockImplementation(() => fakeChild(3, stdout, ''));
+    await expect(ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {}, persistSession: true,
+    })).rejects.toThrow(/print timeout before it produced an answer/);
+  });
+
+  it('recognizes an exit-3 print timeout from the AGY_ERROR reason alone', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    const agyErrorOnly = AGY_TIMEOUT_EXIT_STDERR.split('\n').filter((line) => line.startsWith('AGY_ERROR')).join('\n');
+    mockSpawn.mockImplementation(() => fakeChild(3, '', agyErrorOnly));
+    await expect(ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {},
+    })).rejects.toThrow(/print timeout before it produced an answer/);
+  });
+
+  it.each(['{"step":1}', '[1, 2]'])('keeps a text-mode partial answer that parses as JSON (%s)', async (stdout) => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
+    mockSpawn.mockImplementation(() => fakeChild(3, stdout, AGY_TIMEOUT_EXIT_STDERR));
+    const error = await ANTIGRAVITY_BACKEND.run({
+      prompt: 'x', repoPath: '/repo', sandbox: 'read-only', model: null,
+      timeoutSeconds: 8, env: {},
+    }).catch((err) => err);
+    expect(error.message).toContain('returned partial output; raise --timeout');
+    expect(error.message.endsWith(`partial output:\n${stdout}`)).toBe(true);
+  });
+
   it('keeps only the tail of long stderr in errors', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/agy');
     mockSpawn.mockImplementation(() => fakeChild(0, '', `${'x'.repeat(5000)}END`));

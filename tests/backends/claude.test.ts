@@ -28,6 +28,7 @@ import {
   claudePeerName,
   defaultClaudeRemediation,
   isClaudeAuthError,
+  extractClaudeSchemaOutput,
   isClaudeTurnLimit,
   supportsClaudePeerMessaging,
 } from '../../src/backends/claude.js';
@@ -422,15 +423,74 @@ describe('ClaudeBackend', () => {
     expect(JSON.parse(result)).toBe('hello');
   });
 
-  it('schema mode: falls back to raw stdout when structured_output is absent', async () => {
+  it('schema mode: fails when a result envelope has no structured_output, naming its result text', async () => {
     mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
-    // Some envelopes may not carry structured_output; do not swallow output.
-    const raw = JSON.stringify({ type: 'result', result: 'plain text' });
+    // Returning the envelope made the wrapper look like the answer.
+    const raw = JSON.stringify({ type: 'result', subtype: 'success', result: 'plain text' });
     mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
 
-    const result = await CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }));
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' })))
+      .rejects.toThrow(/no structured_output for the requested schema.*plain text/);
+  });
 
-    expect(result).toBe(raw);
+  it('schema mode: fails on is_error even when subtype is success', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    // Headless docs: an API error ends the run with is_error true and subtype "success".
+    const raw = JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'API Error: 529 Overloaded' });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' })))
+      .rejects.toThrow('claude reported an error: API Error: 529 Overloaded');
+  });
+
+  // `"verbose": true` in the user's settings: the transcript, not the envelope (2.1.354).
+  describe('schema mode with a verbose transcript', () => {
+    const transcript = (...tail: unknown[]) => JSON.stringify([
+      { type: 'system', subtype: 'init', session_id: 's' },
+      { type: 'assistant', message: { content: [] } },
+      ...tail,
+    ]);
+
+    it('returns the structured_output of the result event', () => {
+      expect(extractClaudeSchemaOutput(transcript({ type: 'result', subtype: 'success', structured_output: { ok: true } })))
+        .toBe('{"ok":true}');
+    });
+
+    it('fails on an is_error result, a result without structured_output, and no result at all', () => {
+      expect(() => extractClaudeSchemaOutput(transcript({ type: 'result', is_error: true, result: 'boom' })))
+        .toThrow('claude reported an error: boom');
+      expect(() => extractClaudeSchemaOutput(transcript({ type: 'result', result: 'plain text' })))
+        .toThrow(/no structured_output for the requested schema.*plain text/);
+      expect(() => extractClaudeSchemaOutput(transcript())).toThrow(/ended without a result/);
+    });
+
+    it('leaves an array that is not a transcript unchanged', () => {
+      for (const raw of ['[1,2,3]', '[]', '[null]']) expect(extractClaudeSchemaOutput(raw)).toBe(raw);
+    });
+  });
+
+  it('schema mode: is_error wins over a structured_output that is present', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ type: 'result', is_error: true, result: 'boom', structured_output: { ok: true } });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).rejects.toThrow(/reported an error: boom/);
+  });
+
+  it('schema mode: does not treat is_error in JSON that is not a result envelope as a failure', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ is_error: true, detail: 'a caller value' });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).resolves.toBe(raw);
+  });
+
+  it('schema mode: returns JSON that is not a result envelope as it is', async () => {
+    mockExecFileSync.mockReturnValue('/usr/local/bin/claude');
+    const raw = JSON.stringify({ ok: true });
+    mockSpawn.mockReturnValue(mockChildProcess(raw, 0));
+
+    await expect(CLAUDE_BACKEND.run(makeOpts({ schema: '{"type":"object"}' }))).resolves.toBe(raw);
   });
 
   it('schema mode: falls back to raw stdout when stdout is not valid JSON', async () => {
@@ -578,6 +638,8 @@ describe('ClaudeBackend', () => {
     it('recognizes the text and JSON forms, and nothing else', () => {
       expect(isClaudeTurnLimit(TURN_LIMIT_TEXT_STDOUT)).toBe(true);
       expect(isClaudeTurnLimit(JSON.stringify(TURN_LIMIT_RESULT))).toBe(true);
+      expect(isClaudeTurnLimit(JSON.stringify([{ type: 'system' }, TURN_LIMIT_RESULT]))).toBe(true);
+      expect(isClaudeTurnLimit(JSON.stringify([{ type: 'system' }]))).toBe(false);
       expect(isClaudeTurnLimit('')).toBe(false);
       expect(isClaudeTurnLimit('The log says "Error: Reached max turns (3)" on line 4.')).toBe(false);
       expect(isClaudeTurnLimit(JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' }))).toBe(false);

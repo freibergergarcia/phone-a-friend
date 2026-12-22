@@ -153,7 +153,8 @@ export class AntigravityBackend implements Backend {
         );
       }
       if (err instanceof SpawnCliError) {
-        throw new AntigravityBackendError(formatAntigravitySpawnError(err));
+        throw printTimeoutExitError(err, opts.env.PHONE_A_FRIEND_HOST ?? '', jsonEnvelope)
+          ?? new AntigravityBackendError(formatAntigravitySpawnError(err));
       }
       if (err instanceof BackendError) {
         throw new AntigravityBackendError(err.message);
@@ -468,6 +469,46 @@ function partialTimeoutError(partial: string, stderr: string, host: string): Ant
   return new AntigravityBackendError(
     'antigravity hit its print timeout and returned partial output; raise --timeout to allow more time\n' +
       `stderr: ${stderrTail(stderr)}\n${antigravityTimeoutRemediation(host)}\npartial output:\n${partial}`,
+  );
+}
+
+/**
+ * agy 1.5.0 and later exit 3 when `--print-timeout` fires (reproduced on
+ * 1.5.31): stderr carries `[agy] print timeout after …` and an `AGY_ERROR`
+ * line with `"reason":"print_timeout"`, and a JSON envelope on stdout carries
+ * `finished_reason: "print_timeout"`. Older agy exited 0 and the success path
+ * caught it. Returns null for any other failure.
+ */
+function printTimeoutExitError(
+  err: SpawnCliError,
+  host: string,
+  jsonEnvelope: boolean,
+): AntigravityBackendError | null {
+  const stderr = err.stderr ?? '';
+  const stdout = (err.stdout ?? '').trim();
+  // Text mode: stdout is the partial answer itself, even when it parses as JSON.
+  let partial = stdout;
+  let finishedReason: unknown;
+  if (jsonEnvelope) {
+    try {
+      const payload = JSON.parse(stdout) as unknown;
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        const envelope = payload as Record<string, unknown>;
+        finishedReason = envelope.finished_reason;
+        partial = typeof envelope.response === 'string' ? envelope.response.trim() : '';
+      }
+    } catch {
+      // Not an envelope: keep stdout as the partial answer.
+    }
+  }
+  const timedOut = PRINT_TIMEOUT_PATTERN.test(stderr)
+    || /"reason"\s*:\s*"print_timeout"/.test(stderr)
+    || finishedReason === 'print_timeout';
+  if (!timedOut) return null;
+  if (partial) return partialTimeoutError(partial, stderr, host);
+  return new AntigravityBackendError(
+    'antigravity hit its print timeout before it produced an answer; raise --timeout to allow more time\n' +
+      `stderr: ${stderrTail(stderr)}\n${antigravityTimeoutRemediation(host)}`,
   );
 }
 

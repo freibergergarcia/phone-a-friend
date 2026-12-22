@@ -208,6 +208,25 @@ describe('pi backend streaming', () => {
       }
     });
 
+    it('fails a cut-off answer after streaming it (stopReason length)', async () => {
+      const stream = [HEADER, assistantStart(), textDelta('partial'), assistantEnd('partial', 'length')].join('\n') + '\n';
+      mockSpawn.mockReturnValue(chunkedChild([stream]));
+      const chunks: string[] = [];
+      const error = await (async () => {
+        for await (const chunk of PI_BACKEND.runStream(makeOpts())) chunks.push(chunk);
+      })().catch((err) => err);
+      // The text already printed stays printed; the run still fails.
+      expect(chunks.join('')).toBe('partial');
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).toMatch(/output token limit \(stopReason: "length"\)/);
+    });
+
+    it('names the token limit when pi exits non-zero on a cut-off answer', async () => {
+      const stream = [HEADER, assistantStart(), textDelta('partial'), assistantEnd('partial', 'length')].join('\n') + '\n';
+      mockSpawn.mockReturnValue(chunkedChild([stream], 1));
+      await expect(collect()).rejects.toThrow(/output token limit/);
+    });
+
     it('handles CRLF record endings', async () => {
       const stream = [HEADER, assistantStart(), textDelta('hi'), assistantEnd('hi')].join('\r\n') + '\r\n';
       mockSpawn.mockReturnValue(chunkedChild([stream]));
