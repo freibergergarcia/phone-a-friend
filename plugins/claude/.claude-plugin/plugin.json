@@ -2,7 +2,7 @@
   "name": "phone-a-friend",
   "displayName": "Phone a Friend",
   "description": "Get a second opinion on your code, refine a plan, or explore a topic with another AI. Requires the phone-a-friend CLI (Node.js 22.14+ on 22.x or 23.6+) and your own backend accounts or model servers. Prompts and repository context go to the backend you choose.",
-  "version": "4.17.12",
+  "version": "4.17.13",
   "author": {
     "name": "Bruno Freiberger"
   },
