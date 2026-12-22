@@ -56,6 +56,23 @@ export class OllamaBackendError extends BackendError {
   }
 }
 
+/**
+ * Throws when Ollama's final response says the answer was cut off. Ollama ends
+ * such a run normally (HTTP 200, `done: true`) with `done_reason: "length"`
+ * when generation stopped at a limit: the model's `num_predict` or, when that
+ * is unset, Ollama's own cap of several times the context length (0.40.14
+ * source; a repeating model runs into it). Any other value, and no value at
+ * all, is a finished answer.
+ */
+function assertNotTruncated(final: Record<string, unknown>): void {
+  if (final.done_reason !== 'length') return;
+  throw new OllamaBackendError(
+    'Ollama stopped at a token limit (done_reason: "length"), so the answer is incomplete. ' +
+      'Ask for a shorter answer, or raise the limit: num_predict if the model\'s Modelfile sets it, otherwise the ' +
+      'context length (OLLAMA_CONTEXT_LENGTH on the Ollama server, or num_ctx in the Modelfile).',
+  );
+}
+
 export class OllamaBackend implements Backend {
   readonly name = 'ollama';
   readonly localFileAccess = false;
@@ -136,6 +153,7 @@ export class OllamaBackend implements Backend {
     if (data.done === false) {
       throw new OllamaBackendError('Ollama returned an incomplete response');
     }
+    assertNotTruncated(data);
 
     const message = data.message as Record<string, unknown> | undefined;
     const content = typeof message?.content === 'string' ? message.content.trim() : '';
@@ -199,10 +217,12 @@ export class OllamaBackend implements Backend {
 
     try {
       let hasText = false;
-      for await (const chunk of parseNDJSONStream(resp.body, controller.signal)) {
+      let final: Record<string, unknown> = {};
+      for await (const chunk of parseNDJSONStream(resp.body, controller.signal, { onDone: (event) => { final = event; } })) {
         if (chunk.trim()) hasText = true;
         yield chunk;
       }
+      assertNotTruncated(final);
       if (!hasText) {
         throw new OllamaBackendError('Ollama completed without producing output');
       }
