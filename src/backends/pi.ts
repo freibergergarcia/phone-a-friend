@@ -237,13 +237,22 @@ function piMessageText(message: Record<string, unknown>): string {
     .join('\n');
 }
 
+function piTruncatedError(): PiBackendError {
+  return new PiBackendError(
+    "pi's model stopped at its output token limit (stopReason: \"length\"), so the answer is incomplete " +
+      "and was not returned. Raise the model's maxTokens in pi's models.json, or ask for a shorter answer.",
+  );
+}
+
 /**
  * The final answer of a finished run, failing closed. JSON mode exits 0 even
  * when the response failed, so the verdict comes from the last assistant
  * `message_end`:
  *
  * - `stopReason` `error` or `aborted` throws with `errorMessage`;
- * - only `stop` and `length` are an answer; any other stop reason throws;
+ * - `length` (the model hit its output token limit) throws: the answer is
+ *   incomplete, and pi's own `-p` mode fails on it too (since 1.2.0);
+ * - only `stop` is an answer; any other stop reason throws;
  * - the text blocks are joined and trimmed, and empty text throws.
  *
  * It never falls back to an earlier assistant message.
@@ -262,7 +271,8 @@ function piAnswer(transcript: PiTranscript, ctx: { stderr?: string } = {}): stri
   }
 
   const stopReason = finalAssistant.stopReason;
-  if (stopReason !== 'stop' && stopReason !== 'length') {
+  if (stopReason === 'length') throw piTruncatedError();
+  if (stopReason !== 'stop') {
     const shown = typeof stopReason === 'string' ? `"${stopReason}"` : 'no stop reason';
     throw new PiBackendError(`pi ended with ${shown} instead of a final answer.`);
   }
@@ -992,6 +1002,9 @@ function piExitError(
 ): PiBackendError {
   const failure = piFailureDetail(finalAssistant);
   if (failure) return new PiBackendError(`pi reported an error: ${describePiFailure(failure)}`);
+  // pi -p exits 1 on a cut-off answer (since 1.2.0); JSON mode is not known to,
+  // but if it does the cause is the same.
+  if (finalAssistant?.stopReason === 'length') return piTruncatedError();
   if (isPiProviderWithoutModel(stderr)) return new PiBackendError(PI_PROVIDER_NEEDS_MODEL);
   const tail = stderrTail(stderr);
   return new PiBackendError(`pi exited with code ${exitCode ?? 'unknown'}${tail ? `: ${tail}` : '.'}`);

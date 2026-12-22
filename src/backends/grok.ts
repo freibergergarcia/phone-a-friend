@@ -40,8 +40,24 @@ export class GrokBackendError extends BackendError {
   }
 }
 
-// grok 1.0.62 reports end_turn; retain the existing stop/length contract.
-const FINISHED_STOP_REASONS = new Set(['stop', 'length', 'end_turn']);
+// grok reports end_turn for a normal answer (verified on 1.0.62 and 1.0.96);
+// `stop` is kept for older builds. A cut-off answer is not an answer: Grok
+// documents `max_tokens` for it, and `length` is the same case under the name
+// other providers use. See grokStopFailure().
+const FINISHED_STOP_REASONS = new Set(['stop', 'end_turn']);
+const TRUNCATED_STOP_REASONS = new Set(['max_tokens', 'length']);
+
+/** The error for a run that did not end on a finished stop reason. */
+function grokStopFailure(stopReason: unknown): GrokBackendError {
+  const reason = typeof stopReason === 'string' ? stopReason : 'missing';
+  if (TRUNCATED_STOP_REASONS.has(reason)) {
+    return new GrokBackendError(
+      `Grok stopped at its output token limit (stopReason: ${reason}), so the answer is incomplete ` +
+        'and was not returned. Ask for a shorter answer or narrow the request.',
+    );
+  }
+  return new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
+}
 
 /**
  * Grok sets `GROK_AGENT=1` on every child it launches. `PHONE_A_FRIEND_HOST=grok`
@@ -134,17 +150,53 @@ export interface GrokParsedResult {
   sessionId: string | null;
 }
 
-function structuredText(record: Record<string, unknown>): string | null {
-  const key = Object.hasOwn(record, 'structured_output') ? 'structured_output' : 'structuredOutput';
-  if (!Object.hasOwn(record, key)) return null;
-  const value = record[key];
-  return typeof value === 'string' ? value : JSON.stringify(value);
+/**
+ * The schema answer of an envelope, as JSON text.
+ *
+ * Grok 1.0.116 sets both `structured_output` and `structuredOutput` on every
+ * schema run, as parsed values: an object schema gives an object, a string
+ * schema the bare string (verified live). So the value is always serialized,
+ * and an envelope with neither key is not an answer. When no answer fits the
+ * schema, Grok omits `structured_output`, sets `structuredOutput: null` and
+ * `structuredOutputError`, and still exits 0 (Grok's headless docs);
+ * `structuredOutputError` is checked by the caller before this runs. A
+ * `structured_output` that is present and null is a value: a schema may allow
+ * a null root.
+ */
+function structuredText(record: Record<string, unknown>): string {
+  if (Object.hasOwn(record, 'structured_output')) return JSON.stringify(record.structured_output);
+  const value = record.structuredOutput;
+  if (value === null || value === undefined) {
+    throw new GrokBackendError('Grok did not produce structured output (structured_output is missing).');
+  }
+  return JSON.stringify(value);
+}
+
+const GROK_ERROR_DETAIL_CHARS = 500;
+
+/**
+ * The reason an `is_error: true` envelope gives, bounded, or null when it
+ * gives none. A hook stop puts its message in `error` and a schema failure
+ * lists its reason in `errors` (Grok's headless docs). `result` is documented
+ * as the same text as `text`, the partial answer of a run that ended early, so
+ * it counts only when it says something else.
+ */
+function grokEnvelopeErrorDetail(record: Record<string, unknown>): string | null {
+  const text = typeof record.text === 'string' ? record.text.trim() : '';
+  const errors = Array.isArray(record.errors) ? record.errors : [];
+  const candidates = [record.error, ...errors, record.structuredOutputError, record.message];
+  if (typeof record.result === 'string' && record.result.trim() !== text) candidates.push(record.result);
+  const detail = candidates
+    .find((value): value is string => typeof value === 'string' && value.trim() !== '')
+    ?.trim();
+  if (!detail) return null;
+  return detail.length > GROK_ERROR_DETAIL_CHARS ? `${detail.slice(0, GROK_ERROR_DETAIL_CHARS)}…` : detail;
 }
 
 /**
  * Pull the answer out of Grok's `--output-format json` envelope.
  * Exit 0 is not success: only a finished stop reason with text is an answer.
- * With `--json-schema`, `structured_output` is the answer when Grok sets it.
+ * With `--json-schema`, the schema value is the answer and the text is never used.
  */
 export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {}): GrokParsedResult {
   let parsed: unknown;
@@ -166,17 +218,22 @@ export function parseGrokEnvelope(stdout: string, opts: { schema?: boolean } = {
   const sessionId = typeof record.sessionId === 'string' && record.sessionId.trim() !== ''
     ? record.sessionId
     : null;
-  const structured = opts.schema ? structuredText(record) : null;
-  const text = structured ?? record.text;
-  if (
-    isFinishedGrokStop(record.stopReason) &&
-    typeof text === 'string' &&
-    text.trim() !== ''
-  ) {
-    return { text, sessionId };
-  }
-  const reason = typeof record.stopReason === 'string' ? record.stopReason : 'missing';
-  throw new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
+  // The cause first: the output token limit (a cut-off schema answer reports a
+  // schema error too), then the schema failure Grok names, then any error the
+  // envelope explains (1.0.96 and later carry `is_error`, and a failed run can
+  // exit 0 with a finished stop reason), then an unfinished stop reason, and
+  // only then a missing schema value, so an upstream error or an unfinished
+  // run is never reported as "structured output is missing".
+  if (TRUNCATED_STOP_REASONS.has(record.stopReason as string)) throw grokStopFailure(record.stopReason);
+  const schemaError = typeof record.structuredOutputError === 'string' ? record.structuredOutputError.trim() : '';
+  if (opts.schema && schemaError) throw new GrokBackendError(`Grok did not produce structured output: ${schemaError}`);
+  const errorDetail = record.is_error === true ? grokEnvelopeErrorDetail(record) : null;
+  if (errorDetail) throw new GrokBackendError(`Grok reported an error: ${errorDetail}`);
+  if (!isFinishedGrokStop(record.stopReason)) throw grokStopFailure(record.stopReason);
+  if (record.is_error === true) throw new GrokBackendError('Grok reported an error without a reason.');
+  const text = opts.schema ? structuredText(record) : record.text;
+  if (typeof text === 'string' && text.trim() !== '') return { text, sessionId };
+  throw grokStopFailure(record.stopReason);
 }
 
 export function parseGrokResult(stdout: string): string {
@@ -409,10 +466,7 @@ export class GrokBackend implements Backend {
       if (piece.sessionId) sessionId = piece.sessionId;
       if (piece.finished) {
         finished = true;
-        if (!isFinishedGrokStop(piece.stopReason)) {
-          const reason = piece.stopReason ?? 'missing';
-          throw new GrokBackendError(`Grok did not return a finished answer (stopReason: ${reason}).`);
-        }
+        if (!isFinishedGrokStop(piece.stopReason)) throw grokStopFailure(piece.stopReason);
       }
       return piece.text;
     };

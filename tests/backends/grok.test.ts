@@ -221,17 +221,32 @@ describe('grok backend', () => {
       await expect(GROK_BACKEND.run(makeOpts())).resolves.toBe('2');
     });
 
-    it('returns text for stopReason length and reports the envelope session id', async () => {
+    it('returns text for stopReason stop and reports the envelope session id', async () => {
       const onSessionCreated = vi.fn();
-      mockSpawn.mockReturnValue(mockChild(envelope('partial', 'length')));
-      await expect(GROK_BACKEND.run(makeOpts({ onSessionCreated }))).resolves.toBe('partial');
+      mockSpawn.mockReturnValue(mockChild(envelope('done', 'stop')));
+      await expect(GROK_BACKEND.run(makeOpts({ onSessionCreated }))).resolves.toBe('done');
       expect(onSessionCreated).toHaveBeenCalledWith('01a14fbf-0000-7000-8000-000000000001');
+    });
+
+    it.each([
+      ['max_tokens', envelope('partial', 'max_tokens')],
+      ['length', envelope('partial', 'length')],
+    ])('rejects a truncated answer (stopReason %s) without returning it', async (_label, stdout) => {
+      const onSessionCreated = vi.fn();
+      mockSpawn.mockReturnValue(mockChild(stdout));
+      const run = GROK_BACKEND.run(makeOpts({ onSessionCreated }));
+      await expect(run).rejects.toThrow(/output token limit .*incomplete/);
+      await expect(run).rejects.not.toThrow(/partial/);
+      expect(onSessionCreated).not.toHaveBeenCalled();
     });
 
     it.each([
       ['empty text', envelope('   '), /finished answer/],
       ['failed stop reason', envelope('nope', 'error'), /stopReason: error/],
       ['non-JSON stdout', 'hello', /not JSON/],
+      ['an is_error envelope with a finished stop reason',
+        envelope('{"x":1}', 'end_turn', { type: 'result', subtype: 'success', is_error: true, result: 'upstream 500' }),
+        /Grok reported an error: upstream 500/],
     ])('rejects %s', async (_label, stdout, pattern) => {
       mockSpawn.mockReturnValue(mockChild(stdout));
       await expect(GROK_BACKEND.run(makeOpts())).rejects.toThrow(pattern);
@@ -348,8 +363,98 @@ describe('grok backend', () => {
     });
   });
 
-  it.each([false, 0, null, { n: 2 }])('serializes structured output %j instead of prose', (value) => {
+  // A string schema's value is the bare string (verified on 1.0.116), so it
+  // must be quoted to stay JSON.
+  it.each([false, 0, null, { n: 2 }, 'hello', ''])('serializes structured output %j instead of prose', (value) => {
     expect(parseGrokEnvelope(envelope('prose', 'end_turn', { structured_output: value }), { schema: true }).text).toBe(JSON.stringify(value));
+  });
+
+  it('reads the camelCase structuredOutput when structured_output is absent', () => {
+    expect(parseGrokEnvelope(envelope('prose', 'end_turn', { structuredOutput: { n: 2 } }), { schema: true }).text)
+      .toBe('{"n":2}');
+  });
+
+  describe('schema failure (documented shape: exit 0, structured_output omitted)', () => {
+    it('throws on structuredOutputError instead of returning the text null', () => {
+      const failed = envelope('I could not comply.', 'end_turn', {
+        structuredOutput: null,
+        structuredOutputError: 'model did not produce structured output',
+        is_error: true,
+      });
+      expect(() => parseGrokEnvelope(failed, { schema: true }))
+        .toThrow('Grok did not produce structured output: model did not produce structured output');
+    });
+
+    it('throws on structuredOutput null without an error field', () => {
+      expect(() => parseGrokEnvelope(envelope('prose', 'end_turn', { structuredOutput: null }), { schema: true }))
+        .toThrow(/did not produce structured output/);
+    });
+
+    it('throws when a schema run carries neither structured key (no fallback to the text)', () => {
+      expect(() => parseGrokEnvelope(envelope('{"n":2}', 'end_turn'), { schema: true }))
+        .toThrow(/did not produce structured output/);
+    });
+
+    it('names an unfinished stop reason, not a missing schema value', () => {
+      expect(() => parseGrokEnvelope(envelope('', 'error'), { schema: true }))
+        .toThrow('Grok did not return a finished answer (stopReason: error).');
+    });
+
+    it('reports the upstream error, not a missing schema value, when is_error is set', () => {
+      const failed = envelope('', 'end_turn', {
+        type: 'result',
+        subtype: 'success',
+        is_error: true,
+        result: 'upstream 500',
+        structuredOutput: null,
+      });
+      expect(() => parseGrokEnvelope(failed, { schema: true })).toThrow('Grok reported an error: upstream 500');
+    });
+
+    it('names structuredOutputError when only is_error is checked (no schema requested)', () => {
+      const failed = envelope('prose', 'end_turn', { is_error: true, structuredOutputError: 'no fit' });
+      expect(() => parseGrokEnvelope(failed)).toThrow('Grok reported an error: no fit');
+    });
+  });
+
+  // Grok's headless docs: `result` is the same text as `text`; a hook stop adds
+  // `error`; a run that ended early has `subtype: "error"` and no reason.
+  describe('is_error reasons', () => {
+    const failed = (text: string, stopReason: string, extra: Record<string, unknown> = {}) =>
+      envelope(text, stopReason, { type: 'result', subtype: 'error', is_error: true, result: text, ...extra });
+    const messageOf = (stdout: string, opts = {}): string => {
+      try {
+        parseGrokEnvelope(stdout, opts);
+      } catch (err) {
+        return (err as Error).message;
+      }
+      return 'no error';
+    };
+
+    it.each(['max_turn_requests', 'cancelled'])('names the stop reason %s, never the partial answer', (reason) => {
+      expect(messageOf(failed('half a review', reason)))
+        .toBe(`Grok did not return a finished answer (stopReason: ${reason}).`);
+    });
+
+    it('names the hook message and the errors list', () => {
+      expect(messageOf(failed('half', 'hook_stopped', { error: 'Agent stopped by guard: build is frozen' })))
+        .toBe('Grok reported an error: Agent stopped by guard: build is frozen');
+      expect(messageOf(failed('half', 'end_turn', { errors: ['no answer fits'] })))
+        .toBe('Grok reported an error: no answer fits');
+    });
+
+    it('still fails when a finished run reports an error without a reason', () => {
+      expect(messageOf(failed('an answer', 'end_turn'))).toBe('Grok reported an error without a reason.');
+    });
+
+    it('bounds the reason', () => {
+      expect(messageOf(failed('', 'end_turn', { error: 'x'.repeat(2000) })).length).toBeLessThan(600);
+    });
+
+    it('names the output token limit before the schema error it causes', () => {
+      const cut = envelope('{"a":', 'max_tokens', { structuredOutput: null, structuredOutputError: 'not valid JSON' });
+      expect(messageOf(cut, { schema: true })).toMatch(/output token limit/);
+    });
   });
 
   describe('isGrokHostEnv()', () => {
@@ -451,6 +556,7 @@ describe('grok backend', () => {
     it.each([
       ['{"type":"error","message":"auth required"}', 0, /auth required/],
       ['{"type":"text","data":"partial"}\n{"type":"end","stopReason":"error"}', 0, /stopReason: error/],
+      ['{"type":"text","data":"partial"}\n{"type":"end","stopReason":"max_tokens"}', 0, /output token limit/],
       ['{"type":"end","stopReason":"end_turn"}', 0, /finished answer/],
       ['{"type":"text","data":"2"}\n{"type":"end","stopReason":"end_turn"}', 1, /exited with code 1/],
     ])('rejects unsuccessful stream %s', async (stdout, code, message) => {

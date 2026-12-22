@@ -491,7 +491,15 @@ function itemEvents(phase: string, item: unknown): BackendEvent[] {
     }
     case 'error': {
       if (phase !== 'item.completed') return [];
-      return [{ type: 'error', message: String(record.message ?? 'Codex item error'), data: { itemId } }];
+      const message = String(record.message ?? 'Codex item error');
+      // Codex 0.178.0 added `severity` (Codex #66906): warnings (config
+      // deprecations, a project AGENTS.md over its byte budget) arrive as
+      // `error` items with `severity: "warning"` on runs that succeed
+      // (verified on 0.179.0).
+      if (record.severity === 'warning') {
+        return [{ type: 'activity', message: `Warning: ${message}`, data: { itemId, severity: 'warning' } }];
+      }
+      return [{ type: 'error', message, data: { itemId } }];
     }
     default:
       // reasoning, todo_list, collab_tool_call: not surfaced.
@@ -528,8 +536,13 @@ export function codexEventsFromLine(line: string): BackendEvent[] {
       const message = typeof error?.message === 'string' ? error.message : 'unknown error';
       return [{ type: 'turn_failed', message: `Codex turn failed: ${message}` }];
     }
-    case 'error':
-      return [{ type: 'error', message: typeof event.message === 'string' ? event.message : 'Codex error' }];
+    case 'error': {
+      const message = typeof event.message === 'string' ? event.message : 'Codex error';
+      if (event.severity === 'warning') {
+        return [{ type: 'activity', message: `Warning: ${message}`, data: { severity: 'warning' } }];
+      }
+      return [{ type: 'error', message }];
+    }
     case 'item.started':
     case 'item.updated':
     case 'item.completed':

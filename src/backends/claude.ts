@@ -134,6 +134,20 @@ export function claudePeerName(sessionLabel?: string | null, sessionId?: string 
 }
 
 /**
+ * The result envelope in parsed `--output-format json` output. With
+ * `"verbose": true` in the user's settings Claude prints the whole transcript,
+ * an array of events ending with the `result` one, instead of that object
+ * (verified on 2.1.354). Returns undefined for an array without a result, and
+ * anything else as it is.
+ */
+function claudeResultEnvelope(parsed: unknown): unknown {
+  if (!Array.isArray(parsed)) return parsed;
+  return parsed
+    .filter((event) => (event as Record<string, unknown> | null)?.type === 'result')
+    .at(-1);
+}
+
+/**
  * Extract the schema payload from Claude's `--output-format json` envelope.
  *
  * With `--json-schema`, Claude Code returns the full result envelope
@@ -145,8 +159,15 @@ export function claudePeerName(sessionLabel?: string | null, sessionId?: string 
  * We extract `.structured_output` whenever the parsed envelope owns that key,
  * serializing whatever value it holds — JSON Schema roots can be objects,
  * arrays, strings, numbers, booleans, or null, so we must NOT restrict to
- * object values. If the envelope can't be parsed or has no `structured_output`
- * key, we fall back to the raw stdout rather than swallowing output.
+ * object values.
+ *
+ * A result envelope (`type: "result"`) without `structured_output`, or with
+ * `is_error: true`, is a failure and throws: the headless docs say an API
+ * error ends the run with `is_error: true` while `subtype` stays `success`,
+ * and Claude Code before 2.1.353 could drop `structured_output`. Returning the
+ * envelope made the wrapper look like the answer. A verbose transcript is read
+ * through its result envelope, and one without a result throws. Output that is
+ * neither (not JSON, or another shape) is still returned as it is.
  *
  * Only used in schema mode; plain-text runs return stdout verbatim.
  */
@@ -157,15 +178,40 @@ export function extractClaudeSchemaOutput(stdout: string): string {
   } catch {
     return stdout;
   }
-  if (
-    typeof parsed === 'object' &&
-    parsed !== null &&
-    !Array.isArray(parsed) &&
-    Object.prototype.hasOwnProperty.call(parsed, 'structured_output')
-  ) {
-    return JSON.stringify((parsed as Record<string, unknown>).structured_output);
+  const result = claudeResultEnvelope(parsed);
+  if (result === undefined && (parsed as Array<Record<string, unknown> | null>)[0]?.type === 'system') {
+    throw new ClaudeBackendError('claude ended without a result for the requested schema');
+  }
+  if (typeof result !== 'object' || result === null) return stdout;
+  const envelope = result as Record<string, unknown>;
+  // Only a result envelope's is_error is Claude's: any other JSON is the
+  // caller's value and may have a field of that name.
+  if (envelope.type === 'result' && envelope.is_error === true) {
+    throw new ClaudeBackendError(`claude reported an error: ${claudeEnvelopeDetail(envelope)}`);
+  }
+  if (Object.prototype.hasOwnProperty.call(envelope, 'structured_output')) {
+    return JSON.stringify(envelope.structured_output);
+  }
+  if (envelope.type === 'result') {
+    throw new ClaudeBackendError(
+      'claude returned no structured_output for the requested schema ' +
+        `(Claude Code 2.1.353 fixed one cause; run claude --version): ${claudeEnvelopeDetail(envelope)}`,
+    );
   }
   return stdout;
+}
+
+const CLAUDE_ENVELOPE_DETAIL_CHARS = 500;
+
+/** The `result` text (or `subtype`) of a result envelope, bounded for an error message. */
+function claudeEnvelopeDetail(envelope: Record<string, unknown>): string {
+  const result = typeof envelope.result === 'string' ? envelope.result.trim() : '';
+  if (result) {
+    return result.length > CLAUDE_ENVELOPE_DETAIL_CHARS
+      ? `${result.slice(0, CLAUDE_ENVELOPE_DETAIL_CHARS)}…`
+      : result;
+  }
+  return typeof envelope.subtype === 'string' && envelope.subtype ? envelope.subtype : 'no detail';
 }
 
 /**
@@ -184,14 +230,14 @@ function claudeMaxTurns(env: Record<string, string>): string | null {
  * Whether Claude's stdout says the run ended at `--max-turns`. Claude exits 1
  * and reports it on stdout only: `Error: Reached max turns (N)` in text mode,
  * a result envelope with `subtype: "error_max_turns"` in JSON mode (verified
- * on 2.1.322). stderr holds unrelated warnings at that point, which is what
- * the relay printed before this check.
+ * on 2.1.322), alone or at the end of a verbose transcript. stderr holds
+ * unrelated warnings at that point, which is what the relay printed before
+ * this check.
  */
 export function isClaudeTurnLimit(stdout: string): boolean {
   if (/^Error: Reached max turns \(\d+\)\s*$/m.test(stdout)) return true;
   try {
-    const parsed = JSON.parse(stdout) as unknown;
-    return isClaudeTurnLimitResult(parsed);
+    return isClaudeTurnLimitResult(claudeResultEnvelope(JSON.parse(stdout)));
   } catch {
     return false;
   }

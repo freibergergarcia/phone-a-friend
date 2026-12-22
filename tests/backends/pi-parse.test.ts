@@ -85,9 +85,10 @@ describe('parsePiJsonl() against captured pi 0.87.1 streams', () => {
 });
 
 describe('parsePiJsonl() end-state rules', () => {
-  it('accepts "length" as a (truncated) answer', () => {
+  it('rejects "length" as a truncated answer and does not return the partial text', () => {
     const out = stream(HEADER, assistantEnd({ content: [{ type: 'text', text: 'partial' }], stopReason: 'length' }));
-    expect(parsePiJsonl(out).text).toBe('partial');
+    expect(() => parsePiJsonl(out)).toThrow(/output token limit.*incomplete.*maxTokens/s);
+    expect(() => parsePiJsonl(out)).not.toThrow(/partial/);
   });
 
   it('throws on a stop reason it does not know, naming it', () => {
