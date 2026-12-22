@@ -111,6 +111,10 @@ export async function* parseSSEStream(
 export async function* parseNDJSONStream(
   body: ReadableStream<Uint8Array>,
   signal?: AbortSignal,
+  hooks: {
+    /** The terminal `done: true` line, after its content was yielded. */
+    onDone?: (event: Record<string, unknown>) => void;
+  } = {},
 ): AsyncGenerator<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -146,6 +150,7 @@ export async function* parseNDJSONStream(
       // Consume its content before stopping, including when EOF has no newline.
       if (parsed.done === true) {
         receivedDone = true;
+        hooks.onDone?.(parsed);
         return;
       }
     }

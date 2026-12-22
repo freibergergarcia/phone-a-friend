@@ -63,6 +63,24 @@ describe('OllamaBackend', () => {
     expect(body.messages[0].content).toContain('Hello Ollama');
   });
 
+  it.each([
+    ['a cut-off answer', 'Half an ans', {}],
+    ['a cut-off schema answer', '{"a":', { schema: '{"type":"object"}' }],
+    ['a run cut off before any text', '', {}],
+  ])('fails on %s (done_reason: length)', async (_label, content, extra) => {
+    mockFetch.mockResolvedValueOnce(mockResponse({ message: { content }, done: true, done_reason: 'length' }));
+    const err = await backend.run(makeOpts(extra)).catch((e) => e);
+    expect(err).toBeInstanceOf(OllamaBackendError);
+    expect(err.message).toMatch(/stopped at a token limit \(done_reason: "length"\).*incomplete/);
+    expect(err.message).toContain('OLLAMA_CONTEXT_LENGTH');
+  });
+
+  // Ollama's own docs show finished answers without the field.
+  it.each([{ done_reason: 'stop' }, { done_reason: '' }, {}])('returns an answer that finished with %j', async (extra) => {
+    mockFetch.mockResolvedValueOnce(mockResponse({ message: { content: 'All of it' }, done: true, ...extra }));
+    await expect(backend.run(makeOpts())).resolves.toBe('All of it');
+  });
+
   it('passes model when provided via --model', async () => {
     mockFetch.mockResolvedValueOnce(mockResponse({
       message: { content: 'response' },
@@ -309,6 +327,23 @@ describe('OllamaBackend.runStream', () => {
       { message: { role: 'assistant', content: 'PONG' }, done: true, done_reason: 'stop' },
     ]));
     expect(await collectStream(backend.runStream(makeOpts()))).toEqual(['PONG']);
+  });
+
+  it('yields the text of a cut-off answer, then fails (done_reason: length)', async () => {
+    mockFetch.mockResolvedValueOnce(mockStreamResponse([
+      { message: { content: 'Half an' }, done: false },
+      { message: { content: ' ans' }, done: true, done_reason: 'length' },
+    ]));
+    const chunks: string[] = [];
+    await expect((async () => {
+      for await (const chunk of backend.runStream(makeOpts())) chunks.push(chunk);
+    })()).rejects.toThrow(/stopped at a token limit \(done_reason: "length"\).*incomplete/);
+    expect(chunks).toEqual(['Half an', ' ans']);
+  });
+
+  it('names the limit, not empty output, when the stream was cut off before any text', async () => {
+    mockFetch.mockResolvedValueOnce(mockStreamResponse([{ message: { content: '' }, done: true, done_reason: 'length' }]));
+    await expect(collectStream(backend.runStream(makeOpts()))).rejects.toThrow(/stopped at a token limit/);
   });
 
   it.each(['', '   '])('rejects completed streams without an answer (%j)', content => {

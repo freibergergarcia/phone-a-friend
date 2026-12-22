@@ -467,7 +467,7 @@ var init_http_fetch = __esm({
 });
 
 // src/stream-parsers.ts
-async function* parseNDJSONStream(body, signal) {
+async function* parseNDJSONStream(body, signal, hooks = {}) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -492,6 +492,7 @@ async function* parseNDJSONStream(body, signal) {
       }
       if (parsed.done === true) {
         receivedDone = true;
+        hooks.onDone?.(parsed);
         return;
       }
     }
@@ -669,6 +670,12 @@ function ollamaBaseUrl(raw) {
   if (!/:\d+$/.test(hostport)) hostport = `${hostport}:${DEFAULT_PORT}`;
   return `http://${hostport}${path4}`;
 }
+function assertNotTruncated(final) {
+  if (final.done_reason !== "length") return;
+  throw new OllamaBackendError(
+    `Ollama stopped at a token limit (done_reason: "length"), so the answer is incomplete. Ask for a shorter answer, or raise the limit: num_predict if the model's Modelfile sets it, otherwise the context length (OLLAMA_CONTEXT_LENGTH on the Ollama server, or num_ctx in the Modelfile).`
+  );
+}
 function injectSchemaPrompt2(prompt, schema) {
   return `${prompt}
 
@@ -771,6 +778,7 @@ var init_ollama = __esm({
         if (data.done === false) {
           throw new OllamaBackendError("Ollama returned an incomplete response");
         }
+        assertNotTruncated(data);
         const message = data.message;
         const content = typeof message?.content === "string" ? message.content.trim() : "";
         if (!content) {
@@ -823,10 +831,14 @@ var init_ollama = __esm({
         }
         try {
           let hasText = false;
-          for await (const chunk of parseNDJSONStream(resp.body, controller.signal)) {
+          let final = {};
+          for await (const chunk of parseNDJSONStream(resp.body, controller.signal, { onDone: (event) => {
+            final = event;
+          } })) {
             if (chunk.trim()) hasText = true;
             yield chunk;
           }
+          assertNotTruncated(final);
           if (!hasText) {
             throw new OllamaBackendError("Ollama completed without producing output");
           }
