@@ -14,14 +14,19 @@ import { formatBackendLine, formatBackendModels } from './display.js';
 import { theme, banner } from './theme.js';
 import {
   claudeMarketplaceStatus,
+  codexMarketplaceStatus,
   describeClaudeMarketplaceSource,
+  describeCodexMarketplace,
+  codexMarketplaceFix,
   isCodexInstalled,
   isOpenCodeInstalled,
   isGrokInstalled,
   isPiInstalled,
   isPluginInstalled,
+  GITHUB_REPO,
   MARKETPLACE_NAME,
   type ClaudeMarketplaceStatus,
+  type CodexMarketplaceStatus,
 } from './installer.js';
 import { defaultCachePath, readSnapshot, type UpdateCheckSnapshot } from './updates.js';
 import { parseOpenCodeMajor } from './backends/opencode.js';
@@ -456,7 +461,9 @@ async function collectAdvisories(report: DetectionReport): Promise<string[]> {
   const grok = report.cli.find(b => b.name === 'grok' && b.available);
   if (grok) {
     out.push(
-      'Grok Build is installed. --fast has no effect for --to grok; a relay still loads project instructions through --cwd.',
+      'Grok Build is installed. --fast has no effect for --to grok. A relay loads project instructions (AGENTS.md and ' +
+        'similar) only in folders Grok trusts; `grok inspect` shows whether this one is. PaF turns Grok\'s ' +
+        'cross-session memory off for relays (GROK_MEMORY=0).',
     );
   }
   return out;
@@ -479,6 +486,22 @@ export function claudeMarketplaceAdvisory(status: ClaudeMarketplaceStatus): stri
     `${describeClaudeMarketplaceSource(status.expected)}. Claude keeps reading the old catalog, so plugins ` +
     `added since then (such as paf-tasks) are missing. Run ${fix} to switch it; installed ` +
     `phone-a-friend and paf-tasks plugins are reinstalled.`
+  );
+}
+
+/**
+ * A Codex marketplace registered from another source keeps serving that
+ * catalog: `codex plugin marketplace add` refuses to replace it. Read-only
+ * (reads `$CODEX_HOME/config.toml`); `plugin update --codex` repairs it.
+ */
+export function codexMarketplaceAdvisory(status: CodexMarketplaceStatus): string | null {
+  if (!status.registered || status.matches) return null;
+  const from = describeCodexMarketplace(status.registered);
+  const missing = status.missingPath ? ' (that folder no longer exists)' : '';
+  const to = status.expected === GITHUB_REPO ? `GitHub ${GITHUB_REPO}` : `folder ${status.expected}`;
+  return (
+    `Codex's ${MARKETPLACE_NAME} is registered from ${from}${missing}, but this install uses ${to}. ` +
+    `Codex keeps reading the old catalog. Run ${codexMarketplaceFix(status)} to switch it.`
   );
 }
 
@@ -510,10 +533,12 @@ export async function doctor(opts?: DoctorOptions): Promise<DoctorResult> {
   const paf = inspectPafIdentity();
 
   const marketplaceAdvisory = claudeMarketplaceAdvisory(claudeMarketplaceStatus(getPackageRoot()));
+  const codexAdvisory = codexMarketplaceAdvisory(codexMarketplaceStatus(getPackageRoot()));
   const advisories = [
     ...(await collectAdvisories(report)),
     ...collectDiagnosticAdvisories(report, paf),
     ...(marketplaceAdvisory ? [marketplaceAdvisory] : []),
+    ...(codexAdvisory ? [codexAdvisory] : []),
   ];
   const hostInstallations = {
     claude: isPluginInstalled(),

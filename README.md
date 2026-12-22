@@ -87,7 +87,7 @@ Claude `/phone-a-team` orchestrates rounds with Agent Teams: the lead spawns nam
 - [Ollama](https://ollama.com/download)
 - [OpenCode](https://opencode.ai/docs)
 - [pi](https://github.com/earendil-works/pi) 0.79.0 or newer (`npm install -g @earendil-works/pi-coding-agent`), for tool-using relays to local models
-- [Grok Build](https://docs.x.ai/build/overview) (`npm install -g @xai-official/grok`), optional. `--fast` adds no flag, and a relay loads project instructions through `--cwd`
+- [Grok Build](https://docs.x.ai/build/overview) (`npm install -g @xai-official/grok`), optional. `--fast` adds no flag, a relay loads project instructions only in folders Grok trusts, and Grok's memory is off for relays
 
 **Install:**
 

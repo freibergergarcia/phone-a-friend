@@ -29,6 +29,18 @@ const { mockClaudeMarketplaceStatus } = vi.hoisted(() => ({
   })),
 }));
 
+const { mockCodexMarketplaceStatus } = vi.hoisted(() => ({
+  // Default: not registered, so no Codex marketplace advisory, and the real
+  // $CODEX_HOME/config.toml is never read.
+  mockCodexMarketplaceStatus: vi.fn(() => ({
+    registered: null,
+    expected: 'freibergergarcia/phone-a-friend',
+    matches: false,
+    missingPath: false,
+    pafOwned: false,
+  })),
+}));
+
 const { mockIsPluginInstalled, mockIsOpenCodeInstalled, mockIsCodexInstalled, mockIsPiInstalled, mockIsGrokInstalled } = vi.hoisted(() => ({
   mockIsPluginInstalled: vi.fn(),
   mockIsOpenCodeInstalled: vi.fn(),
@@ -68,7 +80,11 @@ vi.mock('../src/installer.js', async () => {
     isGrokInstalled: mockIsGrokInstalled,
     claudeMarketplaceStatus: mockClaudeMarketplaceStatus,
     describeClaudeMarketplaceSource: actual.describeClaudeMarketplaceSource,
+    codexMarketplaceStatus: mockCodexMarketplaceStatus,
+    describeCodexMarketplace: actual.describeCodexMarketplace,
+    codexMarketplaceFix: actual.codexMarketplaceFix,
     MARKETPLACE_NAME: actual.MARKETPLACE_NAME,
+    GITHUB_REPO: actual.GITHUB_REPO,
   };
 });
 
@@ -513,6 +529,8 @@ describe('doctor', () => {
         mockDetectAll.mockResolvedValue(report);
         const result = await doctor.doctor();
         expect(result.output).toContain('--fast has no effect for --to grok');
+        expect(result.output).toContain('only in folders Grok trusts; `grok inspect` shows whether this one is');
+        expect(result.output).toContain('PaF turns Grok\'s cross-session memory off for relays (GROK_MEMORY=0)');
         expect(result.exitCode).toBe((await doctor.doctor()).exitCode);
 
         const absent = makeReport();
@@ -756,6 +774,79 @@ describe('doctor', () => {
       expect(parsed).not.toHaveProperty('config');
       expect(raw).not.toContain('"PATH"');
     });
+  });
+});
+
+describe('Codex marketplace advisory', () => {
+  const checkout = '/Users/me/src/phone-a-friend';
+
+  it('says nothing when the marketplace is unregistered or matches', async () => {
+    const { codexMarketplaceAdvisory } = await import('../src/doctor.js');
+    expect(codexMarketplaceAdvisory({ registered: null, expected: checkout, matches: false, missingPath: false, pafOwned: false })).toBeNull();
+    expect(codexMarketplaceAdvisory({
+      registered: { kind: 'local', path: checkout }, expected: checkout, matches: true, missingPath: false, pafOwned: false,
+    })).toBeNull();
+  });
+
+  it('names a GitHub registration and asks for --force-marketplace-sync from a checkout', async () => {
+    const { codexMarketplaceAdvisory } = await import('../src/doctor.js');
+    const text = codexMarketplaceAdvisory({
+      registered: { kind: 'git', source: 'https://github.com/freibergergarcia/phone-a-friend.git' },
+      expected: checkout,
+      matches: false,
+      missingPath: false,
+      pafOwned: false,
+    });
+    expect(text).toContain("Codex's phone-a-friend-marketplace is registered from GitHub freibergergarcia/phone-a-friend");
+    expect(text).toContain(`this install uses folder ${checkout}`);
+    expect(text).toContain('`phone-a-friend plugin update --codex --force-marketplace-sync`');
+  });
+
+  it('names a missing folder and the plain update when PaF owns it', async () => {
+    const { codexMarketplaceAdvisory } = await import('../src/doctor.js');
+    const text = codexMarketplaceAdvisory({
+      registered: { kind: 'local', path: '/old/node_modules/@freibergergarcia/phone-a-friend' },
+      expected: 'freibergergarcia/phone-a-friend',
+      matches: false,
+      missingPath: true,
+      pafOwned: true,
+    });
+    expect(text).toContain('(that folder no longer exists)');
+    expect(text).toContain('this install uses GitHub freibergergarcia/phone-a-friend');
+    expect(text).toContain('`phone-a-friend plugin update --codex`');
+    expect(text).not.toContain('--force-marketplace-sync');
+  });
+
+  it('names the Codex remove command for a registration PaF cannot restore', async () => {
+    const { codexMarketplaceAdvisory } = await import('../src/doctor.js');
+    const text = codexMarketplaceAdvisory({
+      registered: { kind: 'other', type: 'npm' },
+      expected: 'freibergergarcia/phone-a-friend',
+      matches: false,
+      missingPath: false,
+      pafOwned: false,
+    });
+    expect(text).toContain('registered from a npm source');
+    expect(text).toContain('`codex plugin marketplace remove phone-a-friend-marketplace`, then `phone-a-friend plugin update --codex`');
+    expect(text).not.toContain('--force-marketplace-sync');
+  });
+
+  it('appears in doctor --json advisories', async () => {
+    mockCodexMarketplaceStatus.mockReturnValueOnce({
+      registered: { kind: 'git', source: 'https://github.com/freibergergarcia/phone-a-friend.git' },
+      expected: checkout,
+      matches: false,
+      missingPath: false,
+      pafOwned: false,
+    } as never);
+    mockDetectAll.mockResolvedValue(makeReport());
+    mockLoadConfig.mockReturnValue({ defaults: { backend: 'codex', sandbox: 'read-only', timeout: 600, include_diff: false } });
+    mockConfigPaths.mockReturnValue({ user: '/home/test/.config/phone-a-friend/config.toml', repo: null });
+    const { doctor } = await import('../src/doctor.js');
+    const result = await doctor({ json: true });
+    expect(JSON.parse(result.output).advisories).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^Codex's phone-a-friend-marketplace is registered from GitHub/)]),
+    );
   });
 });
 
