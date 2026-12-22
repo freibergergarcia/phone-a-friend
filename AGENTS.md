@@ -548,7 +548,7 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   different source; remove it before adding this source`. PaF used to match
   "already added" in that text and print `ok`. It now reads the registration
   from `$CODEX_HOME/config.toml` first (`[marketplaces.<name>]`, `source_type`
-  `local` or `git`, `source`, optional `ref`) and applies Claude's rule: a
+  `local` or `git`, `source`, optional `ref` and `sparse_paths`) and applies Claude's rule: a
   folder PaF can prove it made is repointed automatically, anything else is
   kept and the fix is printed (`plugin update --codex
   --force-marketplace-sync`), and, as for Claude, nothing is installed from a
@@ -558,19 +558,22 @@ The pure decision logic (`decideBanner`) is testable in isolation in `tests/upda
   `config.toml` shows this install's source.
   - **Matching.** Codex stores `owner/repo` and the `.git`-less HTTPS URL as
     `https://github.com/<owner>/<repo>.git`, compares case-sensitively, and
-    treats a `ref` as part of the source, so PaF matches exactly that URL
-    with no `ref`; an SSH URL, other casing or a ref is a different source.
+    treats a `ref` and `--sparse` paths as part of the source, so PaF matches
+    exactly that URL with neither; an SSH URL, other casing, a ref or sparse
+    paths make a different source.
   - **Repoint** is `marketplace remove`, `marketplace add`, then the usual
     `plugin add`. `remove` keeps the plugin's `config.toml` entry and cache,
     and a re-add lists the plugin again with its old `enabled` value. A
-    failed add re-adds the old source (with `--ref` when it had one) and runs
+    failed add re-adds the old source (with the `--ref` and `--sparse` paths
+    it had) and runs
     `plugin add` only if `codex plugin list --json` listed the plugin before
     the remove and no longer does, so a disabled plugin stays disabled. A
     registration PaF cannot read back is never removed, even with the flag:
     PaF prints the `codex plugin marketplace remove` command instead.
   - Every `codex` command runs with `CODEX_HOME` set to the folder PaF read
     (`codexConfigRoot()`), uninstall included, also when the variable is
-    unset or empty in PaF's environment.
+    unset or empty in PaF's environment. Codex refuses to start when that
+    folder does not exist, so uninstall then skips its `codex` commands.
   - Doctor prints the same advisory (`codexMarketplaceAdvisory()`). npm
     installs register GitHub (`codexMarketplaceSource`), checkouts their
     folder.

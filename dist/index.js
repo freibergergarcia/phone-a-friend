@@ -6312,7 +6312,13 @@ function registeredCodexMarketplace(codexHome) {
     if (!entry || typeof entry.source !== "string" || entry.source.trim() === "") return null;
     if (entry.source_type === "local") return { kind: "local", path: entry.source };
     if (entry.source_type === "git") {
-      return typeof entry.ref === "string" && entry.ref !== "" ? { kind: "git", source: entry.source, ref: entry.ref } : { kind: "git", source: entry.source };
+      const sparsePaths = Array.isArray(entry.sparse_paths) ? entry.sparse_paths.filter((path4) => typeof path4 === "string") : [];
+      return {
+        kind: "git",
+        source: entry.source,
+        ...typeof entry.ref === "string" && entry.ref !== "" ? { ref: entry.ref } : {},
+        ...sparsePaths.length > 0 ? { sparsePaths } : {}
+      };
     }
     return { kind: "other", type: typeof entry.source_type === "string" ? entry.source_type : "unknown" };
   } catch {
@@ -6333,11 +6339,16 @@ function codexPluginListed(codexHome) {
     return null;
   }
 }
+function isPlainCodexGithub(registration) {
+  return registration.kind === "git" && registration.source === CODEX_GITHUB_URL && !registration.ref && !registration.sparsePaths;
+}
 function describeCodexMarketplace(registration) {
   if (registration.kind === "local") return `folder ${registration.path}`;
   if (registration.kind === "git") {
-    if (registration.source === CODEX_GITHUB_URL && !registration.ref) return `GitHub ${GITHUB_REPO}`;
-    return `git ${registration.source}${registration.ref ? `#${registration.ref}` : ""}`;
+    if (isPlainCodexGithub(registration)) return `GitHub ${GITHUB_REPO}`;
+    const ref = registration.ref ? `#${registration.ref}` : "";
+    const sparse = registration.sparsePaths ? ` (sparse: ${registration.sparsePaths.join(", ")})` : "";
+    return `git ${registration.source}${ref}${sparse}`;
   }
   return `a ${registration.type} source`;
 }
@@ -6347,14 +6358,16 @@ function describeCodexSource(source) {
 function codexRegistrationArguments(registration) {
   if (registration?.kind === "local") return [registration.path];
   if (registration?.kind === "git") {
-    return registration.ref ? [registration.source, "--ref", registration.ref] : [registration.source];
+    return [
+      registration.source,
+      ...registration.ref ? ["--ref", registration.ref] : [],
+      ...(registration.sparsePaths ?? []).flatMap((path4) => ["--sparse", path4])
+    ];
   }
   return null;
 }
 function sameCodexSource(registration, source) {
-  if (source === GITHUB_REPO) {
-    return registration.kind === "git" && registration.source === CODEX_GITHUB_URL && !registration.ref;
-  }
+  if (source === GITHUB_REPO) return isPlainCodexGithub(registration);
   return registration.kind === "local" && canonicalDir(registration.path) === canonicalDir(source);
 }
 function codexMarketplaceStatus(repoRoot, codexHome) {
@@ -6481,6 +6494,11 @@ function unsyncCodexPluginRegistration(codexHome) {
     execFileSync4("which", ["codex"], { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
   } catch {
     lines.push("- codex_cli: skipped (codex binary not found)");
+    return lines;
+  }
+  const home = codexConfigRoot(codexHome);
+  if (!existsSync7(home)) {
+    lines.push(`- codex_cli: skipped (${home} does not exist, so nothing is registered)`);
     return lines;
   }
   const commands = [

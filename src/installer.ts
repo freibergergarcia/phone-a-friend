@@ -763,18 +763,19 @@ export function codexMarketplaceSource(resolvedRepo: string): string {
 /**
  * A marketplace as Codex records it in `$CODEX_HOME/config.toml`:
  * `[marketplaces.<name>]` with `source_type` (`local` or `git`), `source`,
- * and `ref` when one was given (verified on 0.179.0).
+ * and `ref` and `sparse_paths` when given (verified on 0.179.0).
  */
 export type CodexMarketplaceRegistration =
   | { kind: 'local'; path: string }
-  | { kind: 'git'; source: string; ref?: string }
+  | { kind: 'git'; source: string; ref?: string; sparsePaths?: string[] }
   | { kind: 'other'; type: string };
 
 /**
  * The URL Codex stores for this repository. It normalizes `owner/repo` and the
  * `.git`-less HTTPS URL to it, compares sources case-sensitively, and treats a
- * `ref` as part of the source (verified on 0.179.0: a mixed-case slug, or the
- * slug without the registered ref, is "a different source").
+ * `ref` and the sparse paths as part of the source (verified on 0.179.0: a
+ * mixed-case slug, or the slug without the registered ref or sparse paths, is
+ * "a different source").
  */
 const CODEX_GITHUB_URL = `https://github.com/${GITHUB_REPO}.git`;
 
@@ -790,9 +791,15 @@ export function registeredCodexMarketplace(codexHome?: string): CodexMarketplace
     if (!entry || typeof entry.source !== 'string' || entry.source.trim() === '') return null;
     if (entry.source_type === 'local') return { kind: 'local', path: entry.source };
     if (entry.source_type === 'git') {
-      return typeof entry.ref === 'string' && entry.ref !== ''
-        ? { kind: 'git', source: entry.source, ref: entry.ref }
-        : { kind: 'git', source: entry.source };
+      const sparsePaths = Array.isArray(entry.sparse_paths)
+        ? entry.sparse_paths.filter((path): path is string => typeof path === 'string')
+        : [];
+      return {
+        kind: 'git',
+        source: entry.source,
+        ...(typeof entry.ref === 'string' && entry.ref !== '' ? { ref: entry.ref } : {}),
+        ...(sparsePaths.length > 0 ? { sparsePaths } : {}),
+      };
     }
     return { kind: 'other', type: typeof entry.source_type === 'string' ? entry.source_type : 'unknown' };
   } catch {
@@ -823,11 +830,21 @@ function codexPluginListed(codexHome?: string): boolean | null {
   }
 }
 
+/** What Codex records for `marketplace add <slug>`: the URL, with no ref and no sparse paths. */
+function isPlainCodexGithub(registration: CodexMarketplaceRegistration): boolean {
+  return registration.kind === 'git'
+    && registration.source === CODEX_GITHUB_URL
+    && !registration.ref
+    && !registration.sparsePaths;
+}
+
 export function describeCodexMarketplace(registration: CodexMarketplaceRegistration): string {
   if (registration.kind === 'local') return `folder ${registration.path}`;
   if (registration.kind === 'git') {
-    if (registration.source === CODEX_GITHUB_URL && !registration.ref) return `GitHub ${GITHUB_REPO}`;
-    return `git ${registration.source}${registration.ref ? `#${registration.ref}` : ''}`;
+    if (isPlainCodexGithub(registration)) return `GitHub ${GITHUB_REPO}`;
+    const ref = registration.ref ? `#${registration.ref}` : '';
+    const sparse = registration.sparsePaths ? ` (sparse: ${registration.sparsePaths.join(', ')})` : '';
+    return `git ${registration.source}${ref}${sparse}`;
   }
   return `a ${registration.type} source`;
 }
@@ -841,16 +858,18 @@ function describeCodexSource(source: string): string {
 function codexRegistrationArguments(registration: CodexMarketplaceRegistration | null): string[] | null {
   if (registration?.kind === 'local') return [registration.path];
   if (registration?.kind === 'git') {
-    return registration.ref ? [registration.source, '--ref', registration.ref] : [registration.source];
+    return [
+      registration.source,
+      ...(registration.ref ? ['--ref', registration.ref] : []),
+      ...(registration.sparsePaths ?? []).flatMap((path) => ['--sparse', path]),
+    ];
   }
   return null;
 }
 
 /** `source` is a `codexMarketplaceSource()` value: the GitHub slug or an absolute folder. */
 function sameCodexSource(registration: CodexMarketplaceRegistration, source: string): boolean {
-  if (source === GITHUB_REPO) {
-    return registration.kind === 'git' && registration.source === CODEX_GITHUB_URL && !registration.ref;
-  }
+  if (source === GITHUB_REPO) return isPlainCodexGithub(registration);
   return registration.kind === 'local' && canonicalDir(registration.path) === canonicalDir(source);
 }
 
@@ -1043,6 +1062,14 @@ function unsyncCodexPluginRegistration(codexHome?: string): string[] {
     execFileSync('which', ['codex'], { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] });
   } catch {
     lines.push('- codex_cli: skipped (codex binary not found)');
+    return lines;
+  }
+
+  // Codex refuses to start with CODEX_HOME set to a folder that does not exist,
+  // and without that folder nothing is registered.
+  const home = codexConfigRoot(codexHome);
+  if (!existsSync(home)) {
+    lines.push(`- codex_cli: skipped (${home} does not exist, so nothing is registered)`);
     return lines;
   }
 

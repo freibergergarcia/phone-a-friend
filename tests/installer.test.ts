@@ -2589,11 +2589,12 @@ describe('Codex marketplace source and stale registrations', () => {
     fs.rmSync(codexHome, { recursive: true, force: true });
   });
 
-  function writeRegistration(sourceType: string, source: string, ref?: string): void {
+  function writeRegistration(sourceType: string, source: string, ref?: string, sparse?: string[]): void {
     fs.writeFileSync(
       path.join(codexHome, 'config.toml'),
       `[marketplaces.phone-a-friend-marketplace]\nsource_type = "${sourceType}"\nsource = "${source}"\n`
-        + (ref ? `ref = "${ref}"\n` : ''),
+        + (ref ? `ref = "${ref}"\n` : '')
+        + (sparse ? `sparse_paths = ${JSON.stringify(sparse)}\n` : ''),
     );
   }
 
@@ -2656,6 +2657,8 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'git', source: GITHUB_URL });
     writeRegistration('git', GITHUB_URL, 'main');
     expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'git', source: GITHUB_URL, ref: 'main' });
+    writeRegistration('git', GITHUB_URL, undefined, ['.agents', 'plugins']);
+    expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'git', source: GITHUB_URL, sparsePaths: ['.agents', 'plugins'] });
     writeRegistration('local', '/some/checkout');
     expect(registeredCodexMarketplace(codexHome)).toEqual({ kind: 'local', path: '/some/checkout' });
     // A blank source names nothing, so it is unreadable, never the cwd.
@@ -2680,13 +2683,14 @@ describe('Codex marketplace source and stale registrations', () => {
 
   // Codex 0.179.0 refuses each of these as "a different source" of the slug.
   it.each([
-    ['a ref', GITHUB_URL, 'main', `git ${GITHUB_URL}#main`],
-    ['different case', 'https://github.com/FreibergerGarcia/Phone-A-Friend.git', undefined, 'git https://github.com/FreibergerGarcia/Phone-A-Friend.git'],
-    ['an SSH URL', 'git@github.com:freibergergarcia/phone-a-friend.git', undefined, 'git git@github.com:freibergergarcia/phone-a-friend.git'],
-  ])('does not match a GitHub registration with %s, and names it as Codex stores it', (_label, source, ref, described) => {
+    ['a ref', GITHUB_URL, 'main', undefined, `git ${GITHUB_URL}#main`],
+    ['sparse paths', GITHUB_URL, undefined, ['.agents', 'plugins'], `git ${GITHUB_URL} (sparse: .agents, plugins)`],
+    ['different case', 'https://github.com/FreibergerGarcia/Phone-A-Friend.git', undefined, undefined, 'git https://github.com/FreibergerGarcia/Phone-A-Friend.git'],
+    ['an SSH URL', 'git@github.com:freibergergarcia/phone-a-friend.git', undefined, undefined, 'git git@github.com:freibergergarcia/phone-a-friend.git'],
+  ])('does not match a GitHub registration with %s, and names it as Codex stores it', (_label, source, ref, sparse, described) => {
     const scoped = makeRepo('phone-a-friend-@freibergergarcia-');
     try {
-      writeRegistration('git', source, ref);
+      writeRegistration('git', source, ref, sparse);
       const status = codexMarketplaceStatus(scoped, codexHome);
       expect(status.matches).toBe(false);
       expect(describeCodexMarketplace(status.registered!)).toBe(described);
@@ -2834,6 +2838,16 @@ describe('Codex marketplace source and stale registrations', () => {
     expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL} --ref main`);
   });
 
+  it('restores a registration with sparse paths using --sparse, after --ref', () => {
+    writeRegistration('git', GITHUB_URL, 'main', ['.agents', 'plugins']);
+    mockCodex(['fail', 'ok'], { listed: [false] });
+
+    const lines = install({ forceMarketplaceSync: true });
+
+    expect(lines).toContain(`- codex_cli_marketplace_repoint: failed (restored git ${GITHUB_URL}#main (sparse: .agents, plugins))`);
+    expect(codexCalls()).toContain(`plugin marketplace add ${GITHUB_URL} --ref main --sparse .agents --sparse plugins`);
+  });
+
   it('reports a rollback that could not restore the old source and installs nothing', () => {
     writeRegistration('git', GITHUB_URL);
     mockCodex(['fail', 'fail'], { listed: [true] });
@@ -2909,6 +2923,16 @@ describe('Codex marketplace source and stale registrations', () => {
       'plugin marketplace remove phone-a-friend-marketplace',
     ]);
     expect(calls.every((call: unknown[]) => (call[2] as { env?: Record<string, string> }).env?.CODEX_HOME === codexHome)).toBe(true);
+  });
+
+  it('runs no codex command on uninstall when the Codex folder does not exist', () => {
+    const missing = path.join(codexHome, 'never-created');
+    mockCodex([]);
+
+    const lines = uninstallHosts({ target: 'codex', codexHome: missing, repoRoot: repo });
+
+    expect(lines).toContain(`- codex_cli: skipped (${missing} does not exist, so nothing is registered)`);
+    expect(codexCalls()).toEqual([]);
   });
 
   it('runs every codex command against the CODEX_HOME it read the registration from', () => {
